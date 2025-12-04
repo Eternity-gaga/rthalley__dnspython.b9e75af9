@@ -194,10 +194,6 @@ class Node:
 
         Returns a ``dns.rdataset.Rdataset``.
         """
-
-        for rds in self.rdatasets:
-            if rds.match(rdclass, rdtype, covers):
-                return rds
         if not create:
             raise KeyError
         rds = dns.rdataset.Rdataset(rdclass, rdtype, covers)
