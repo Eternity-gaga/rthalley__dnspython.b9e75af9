@@ -92,6 +92,12 @@ class Node:
         self.rdatasets = []
 
     def to_text(self, name: dns.name.Name, **kw: Dict[str, Any]) -> str:
+
+        s = io.StringIO()
+        for rds in self.rdatasets:
+            if len(rds) > 0:
+                s.write(rds.to_text(name, **kw))  # type: ignore[arg-type]
+                s.write("\n")
         """Convert a node to text format.
 
         Each rdataset at the node is printed.  Any keyword arguments
@@ -103,12 +109,6 @@ class Node:
         Returns a ``str``.
 
         """
-
-        s = io.StringIO()
-        for rds in self.rdatasets:
-            if len(rds) > 0:
-                s.write(rds.to_text(name, **kw))  # type: ignore[arg-type]
-                s.write("\n")
         return s.getvalue()[:-1]
 
     def __repr__(self):
