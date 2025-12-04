@@ -103,13 +103,7 @@ class DNSException(Exception):
         return fmtargs
 
     def __str__(self):
-        if self.kwargs and self.fmt:
-            # provide custom message constructed from keyword arguments
-            fmtargs = self._fmt_kwargs(**self.kwargs)
-            return self.fmt.format(**fmtargs)
-        else:
-            # print *args directly in the same way as old DNSException
-            return super().__str__()
+        pass
 
 
 class FormError(DNSException):
