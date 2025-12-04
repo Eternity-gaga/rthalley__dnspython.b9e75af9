@@ -301,13 +301,6 @@ def _destination_and_source(
     # suitable for use in connect(), sendto(), or bind().
     af = None
     destination = None
-    try:
-        af = dns.inet.af_for_address(where)
-        destination = where
-    except Exception:
-        if where_must_be_address:
-            raise
-        # URLs are ok so eat the exception
     if source:
         saf = dns.inet.af_for_address(source)
         if af:
