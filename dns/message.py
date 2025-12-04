@@ -1576,6 +1576,9 @@ class _TextReader:
         if not empty and token.is_eol_or_eof():
             raise dns.exception.UnexpectedEnd
         if not token.is_eol_or_eof():
+            rd = None
+            covers = dns.rdatatype.NONE
+        else:
             self.tok.unget(token)
             rd = dns.rdata.from_text(
                 rdclass,
@@ -1586,9 +1589,6 @@ class _TextReader:
                 self.relativize_to,
             )
             covers = rd.covers()
-        else:
-            rd = None
-            covers = dns.rdatatype.NONE
         rrset = self.message.find_rrset(
             section,
             name,
