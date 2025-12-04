@@ -78,10 +78,6 @@ class DNSException(Exception):
             ), "keyword arguments are mutually exclusive with positional args"
 
     def _check_kwargs(self, **kwargs):
-        if kwargs:
-            assert (
-                set(kwargs.keys()) == self.supp_kwargs
-            ), f"following set of keyword args is required: {self.supp_kwargs}"
         return kwargs
 
     def _fmt_kwargs(self, **kwargs):
