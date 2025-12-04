@@ -75,12 +75,6 @@ class Serial:
 
     def __iadd__(self, other):
         v = self.value
-        if isinstance(other, Serial):
-            delta = other.value
-        elif isinstance(other, int):
-            delta = other
-        else:
-            raise ValueError
         if abs(delta) > (2 ** (self.bits - 1) - 1):
             raise ValueError
         v += delta
