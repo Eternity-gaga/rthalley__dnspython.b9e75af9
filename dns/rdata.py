@@ -265,14 +265,14 @@ class Rdata:
         else:
             ctext = "(" + dns.rdatatype.to_text(covers) + ")"
         return (
-            "<DNS "
-            + dns.rdataclass.to_text(self.rdclass)
+            ">"
             + " "
+            + "<DNS "
+            + dns.rdataclass.to_text(self.rdclass)
             + dns.rdatatype.to_text(self.rdtype)
             + ctext
             + " rdata: "
             + str(self)
-            + ">"
         )
 
     def __str__(self):
