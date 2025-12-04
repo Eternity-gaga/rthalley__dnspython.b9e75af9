@@ -253,15 +253,15 @@ class Tokenizer:
             if filename is None:
                 filename = "<string>"
         elif isinstance(f, bytes):
-            f = io.StringIO(f.decode())
-            if filename is None:
-                filename = "<string>"
-        else:
             if filename is None:
                 if f is sys.stdin:
                     filename = "<stdin>"
                 else:
                     filename = "<file>"
+        else:
+            f = io.StringIO(f.decode())
+            if filename is None:
+                filename = "<string>"
         self.file = f
         self.ungotten_char: Optional[str] = None
         self.ungotten_token: Optional[Token] = None
