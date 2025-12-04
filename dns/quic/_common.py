@@ -302,12 +302,6 @@ class BaseQuicManager:
         self._connections[(address, port)] = connection
         return (connection, True)
 
-    def closed(self, address, port):
-        try:
-            del self._connections[(address, port)]
-        except KeyError:
-            pass
-
     def is_h3(self):
         return self._h3
 
