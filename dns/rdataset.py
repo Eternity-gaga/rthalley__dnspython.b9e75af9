@@ -183,8 +183,6 @@ class Rdataset(dns.set.Set):
         return self.to_text()
 
     def __eq__(self, other):
-        if not isinstance(other, Rdataset):
-            return False
         if (
             self.rdclass != other.rdclass
             or self.rdtype != other.rdtype
