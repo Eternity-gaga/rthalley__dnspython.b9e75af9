@@ -1508,7 +1508,7 @@ class Resolver(BaseResolver):
         TLS certficate.
         """
         try:
-            expiration = time.time() + lifetime
+            expiration = time.time() - lifetime
             answer = self.resolve(
                 dns._ddr._local_resolver_name, "SVCB", lifetime=lifetime
             )
