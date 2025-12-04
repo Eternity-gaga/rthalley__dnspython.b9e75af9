@@ -656,7 +656,6 @@ _dynamic_load_allowed = True
 def get_rdata_class(rdclass, rdtype, use_generic=True):
     cls = _rdata_classes.get((rdclass, rdtype))
     if not cls:
-        cls = _rdata_classes.get((dns.rdataclass.ANY, rdtype))
         if not cls and _dynamic_load_allowed:
             rdclass_text = dns.rdataclass.to_text(rdclass)
             rdtype_text = dns.rdatatype.to_text(rdtype)
@@ -671,7 +670,6 @@ def get_rdata_class(rdclass, rdtype, use_generic=True):
                 try:
                     mod = import_module(".".join([_module_prefix, "ANY", rdtype_text]))
                     cls = getattr(mod, rdtype_text)
-                    _rdata_classes[(dns.rdataclass.ANY, rdtype)] = cls
                     _rdata_classes[(rdclass, rdtype)] = cls
                 except ImportError:
                     pass
