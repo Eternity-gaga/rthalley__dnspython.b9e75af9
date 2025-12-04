@@ -70,7 +70,7 @@ class NXDOMAIN(dns.exception.DNSException):
         if len(qnames) == 0:
             raise AttributeError("qnames must contain at least one element")
         if responses is None:
-            responses = {}
+            pass
         elif not isinstance(responses, dict):
             raise AttributeError("responses must be a dict(qname=response)")
         kwargs = dict(qnames=qnames, responses=responses)
