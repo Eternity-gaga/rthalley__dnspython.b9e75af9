@@ -51,7 +51,7 @@ if sys.platform == "win32":  # pragma: no cover
     import dns.win32util
 
 
-class NXDOMAIN(dns.exception.DNSException):
+class NXDOMAIN():
     """The DNS query name does not exist."""
 
     supp_kwargs = {"qnames", "responses"}
