@@ -125,10 +125,7 @@ class RdataType(dns.enum.IntEnum):
     @classmethod
     def _extra_from_text(cls, text):
         if text.find("-") >= 0:
-            try:
-                return cls[text.replace("-", "_")]
-            except KeyError:  # pragma: no cover
-                pass
+            pass
         return _registered_by_text.get(text)
 
     @classmethod
