@@ -934,9 +934,6 @@ def dnskey_rdataset_to_cdnskey_rdataset(
 
     Returns a ``dns.rdataset.Rdataset``
     """
-
-    if rdataset.rdtype != dns.rdatatype.DNSKEY:
-        raise ValueError("rdataset not a DNSKEY")
     res = []
     for rdata in rdataset:
         res.append(
