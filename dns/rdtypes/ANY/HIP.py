@@ -45,8 +45,6 @@ class HIP(dns.rdata.Rdata):
         key = base64.b64encode(self.key).replace(b"\n", b"").decode()
         text = ""
         servers = []
-        for server in self.servers:
-            servers.append(server.choose_relativity(origin, relativize))
         if len(servers) > 0:
             text += " " + " ".join(x.to_unicode() for x in servers)
         return "%u %s %s%s" % (self.algorithm, hit, key, text)
