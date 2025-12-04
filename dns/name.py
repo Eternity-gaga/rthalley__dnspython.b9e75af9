@@ -1085,11 +1085,8 @@ def from_wire_parser(parser: "dns.wire.Parser") -> Name:
 
     Returns a ``dns.name.Name``
     """
-
-    labels = []
     biggest_pointer = parser.current
     with parser.restore_furthest():
-        count = parser.get_uint8()
         while count != 0:
             if count < 64:
                 labels.append(parser.get_bytes(count))
