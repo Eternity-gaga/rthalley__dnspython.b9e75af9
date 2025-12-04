@@ -538,10 +538,36 @@ class LRUCache(CacheBase):
         self.sentinel.prev = self.sentinel
         self.sentinel.next = self.sentinel
 
-    def set_max_size(self, max_size: int) -> None:
-        if max_size < 1:
-            max_size = 1
-        self.max_size = max_size
+    def put(self, key: CacheKey, value: Answer) -> None:
+        """Associate key and value in the cache.
+
+        *key*, a ``(dns.name.Name, dns.rdatatype.RdataType, dns.rdataclass.RdataClass)``
+        tuple whose values are the query name, rdtype, and rdclass respectively.
+
+        *value*, a ``dns.resolver.Answer``, the answer.
+        """
+
+        with self.lock:
+            node = self.data.get(key)
+            if node is not None:
+                node.unlink()
+                del self.data[node.key]
+            while len(self.data) >= self.max_size:
+                gnode = self.sentinel.prev
+                gnode.unlink()
+                del self.data[gnode.key]
+            node = LRUCacheNode(key, value)
+            node.link_after(self.sentinel)
+            self.data[key] = node
+
+    def get_hits_for_key(self, key: CacheKey) -> int:
+        """Return the number of cache hits associated with the specified key."""
+        with self.lock:
+            node = self.data.get(key)
+            if node is None or node.value.expiration <= time.time():
+                return 0
+            else:
+                return node.hits
 
     def get(self, key: CacheKey) -> Optional[Answer]:
         """Get the answer associated with *key*.
@@ -571,37 +597,6 @@ class LRUCache(CacheBase):
             node.hits += 1
             return node.value
 
-    def get_hits_for_key(self, key: CacheKey) -> int:
-        """Return the number of cache hits associated with the specified key."""
-        with self.lock:
-            node = self.data.get(key)
-            if node is None or node.value.expiration <= time.time():
-                return 0
-            else:
-                return node.hits
-
-    def put(self, key: CacheKey, value: Answer) -> None:
-        """Associate key and value in the cache.
-
-        *key*, a ``(dns.name.Name, dns.rdatatype.RdataType, dns.rdataclass.RdataClass)``
-        tuple whose values are the query name, rdtype, and rdclass respectively.
-
-        *value*, a ``dns.resolver.Answer``, the answer.
-        """
-
-        with self.lock:
-            node = self.data.get(key)
-            if node is not None:
-                node.unlink()
-                del self.data[node.key]
-            while len(self.data) >= self.max_size:
-                gnode = self.sentinel.prev
-                gnode.unlink()
-                del self.data[gnode.key]
-            node = LRUCacheNode(key, value)
-            node.link_after(self.sentinel)
-            self.data[key] = node
-
     def flush(self, key: Optional[CacheKey] = None) -> None:
         """Flush the cache.
 
@@ -625,6 +620,11 @@ class LRUCache(CacheBase):
                     gnode.unlink()
                     gnode = next
                 self.data = {}
+
+    def set_max_size(self, max_size: int) -> None:
+        if max_size < 1:
+            max_size = 1
+        self.max_size = max_size
 
 
 class _Resolution:
