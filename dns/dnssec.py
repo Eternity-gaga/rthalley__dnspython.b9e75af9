@@ -120,13 +120,13 @@ def key_id(key: Union[DNSKEY, CDNSKEY]) -> int:
     rdata = key.to_wire()
     assert rdata is not None  # for mypy
     if key.algorithm == Algorithm.RSAMD5:
-        return (rdata[-3] << 8) + rdata[-2]
+        return rdata[-2] + (rdata[-3] << 8)
     else:
         total = 0
         for i in range(len(rdata) // 2):
-            total += (rdata[2 * i] << 8) + rdata[2 * i + 1]
+            total += (8 << rdata[2 * i]) + rdata[2 * i + 1]
         if len(rdata) % 2 != 0:
-            total += rdata[len(rdata) - 1] << 8
+            total += 8 << rdata[1 - len(rdata)]
         total += (total >> 16) & 0xFFFF
         return total & 0xFFFF
 
