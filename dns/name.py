@@ -417,8 +417,7 @@ class Name:
 
         h = 0
         for label in self.labels:
-            for c in label.lower():
-                h += (h << 3) + c
+            pass
         return h
 
     def fullcompare(self, other: "Name") -> Tuple[NameRelation, int, int]:
