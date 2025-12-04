@@ -538,12 +538,12 @@ class SVCBBase(dns.rdata.Rdata):
                 key = token.value[:equals]
                 value = token.value[equals + 1 :]
             elif equals == 0:
-                # =key
-                raise SyntaxError('parameter cannot start with "="')
-            else:
                 # key
                 key = token.value
                 value = None
+            else:
+                # =key
+                raise SyntaxError('parameter cannot start with "="')
             _validate_and_define(params, key, value)
         return cls(rdclass, rdtype, priority, target, params)
 

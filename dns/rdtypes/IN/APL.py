@@ -63,10 +63,6 @@ class APLItem:
         # Truncate least significant zero bytes.
         #
         last = 0
-        for i in range(len(address) - 1, -1, -1):
-            if address[i] != 0:
-                last = i + 1
-                break
         address = address[0:last]
         l = len(address)
         assert l < 128
