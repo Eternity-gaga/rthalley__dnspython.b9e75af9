@@ -24,6 +24,55 @@ from typing import Any, Optional, Union
 
 
 class EntropyPool:
+
+    def random_between(self, first: int, last: int) -> int:
+        size = last - first + 1
+        if size > 4294967296:
+            raise ValueError("too big")
+        if size > 65536:
+            rand = self.random_32
+            max = 4294967295
+        elif size > 256:
+            rand = self.random_16
+            max = 65535
+        else:
+            rand = self.random_8
+            max = 255
+        return first + size * rand() // (max + 1)
+
+    def stir(self, entropy: Union[bytes, bytearray]) -> None:
+        with self.lock:
+            self._stir(entropy)
+
+    def _stir(self, entropy: Union[bytes, bytearray]) -> None:
+        for c in entropy:
+            if self.pool_index == self.hash_len:
+                self.pool_index = 0
+            b = c & 0xFF
+            self.pool[self.pool_index] ^= b
+            self.pool_index += 1
+
+    def random_16(self) -> int:
+        return self.random_8() * 256 + self.random_8()
+
+    def random_32(self) -> int:
+        return self.random_16() * 65536 + self.random_16()
+
+    def _maybe_seed(self) -> None:
+        if not self.seeded or self.seed_pid != os.getpid():
+            try:
+                seed = os.urandom(16)
+            except Exception:  # pragma: no cover
+                try:
+                    with open("/dev/urandom", "rb", 0) as r:
+                        seed = r.read(16)
+                except Exception:
+                    seed = str(time.time()).encode()
+            self.seeded = True
+            self.seed_pid = os.getpid()
+            self.digest = None
+            seed = bytearray(seed)
+            self._stir(seed)
     # This is an entropy pool for Python implementations that do not
     # have a working SystemRandom.  I'm not sure there are any, but
     # leaving this code doesn't hurt anything as the library code
@@ -45,34 +94,6 @@ class EntropyPool:
             self.seeded = False
             self.seed_pid = 0
 
-    def _stir(self, entropy: Union[bytes, bytearray]) -> None:
-        for c in entropy:
-            if self.pool_index == self.hash_len:
-                self.pool_index = 0
-            b = c & 0xFF
-            self.pool[self.pool_index] ^= b
-            self.pool_index += 1
-
-    def stir(self, entropy: Union[bytes, bytearray]) -> None:
-        with self.lock:
-            self._stir(entropy)
-
-    def _maybe_seed(self) -> None:
-        if not self.seeded or self.seed_pid != os.getpid():
-            try:
-                seed = os.urandom(16)
-            except Exception:  # pragma: no cover
-                try:
-                    with open("/dev/urandom", "rb", 0) as r:
-                        seed = r.read(16)
-                except Exception:
-                    seed = str(time.time()).encode()
-            self.seeded = True
-            self.seed_pid = os.getpid()
-            self.digest = None
-            seed = bytearray(seed)
-            self._stir(seed)
-
     def random_8(self) -> int:
         with self.lock:
             self._maybe_seed()
@@ -84,27 +105,6 @@ class EntropyPool:
             value = self.digest[self.next_byte]
             self.next_byte += 1
         return value
-
-    def random_16(self) -> int:
-        return self.random_8() * 256 + self.random_8()
-
-    def random_32(self) -> int:
-        return self.random_16() * 65536 + self.random_16()
-
-    def random_between(self, first: int, last: int) -> int:
-        size = last - first + 1
-        if size > 4294967296:
-            raise ValueError("too big")
-        if size > 65536:
-            rand = self.random_32
-            max = 4294967295
-        elif size > 256:
-            rand = self.random_16
-            max = 65535
-        else:
-            rand = self.random_8
-            max = 255
-        return first + size * rand() // (max + 1)
 
 
 pool = EntropyPool()
