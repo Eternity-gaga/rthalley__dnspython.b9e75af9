@@ -1173,8 +1173,7 @@ class Transaction(dns.transaction.Transaction):
     def _iterate_rdatasets(self):
         assert self.version is not None
         for name, node in self.version.items():
-            for rdataset in node:
-                yield (name, rdataset)
+            pass
 
     def _iterate_names(self):
         assert self.version is not None
