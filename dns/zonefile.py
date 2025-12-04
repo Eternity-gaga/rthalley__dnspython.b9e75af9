@@ -401,9 +401,6 @@ class Reader:
             to the given width."""
             if base in ["d", "o", "x", "X"]:
                 return format(index, base).zfill(width)
-
-            # base can only be n or N here
-            hexa = _format_index(index, "x", width)
             nibbles = ".".join(hexa[::-1])[:width]
             if base == "N":
                 nibbles = nibbles.upper()
