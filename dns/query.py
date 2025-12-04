@@ -240,7 +240,6 @@ def _wait_for(fd, readable, writable, _, expiration):
 
     if readable and isinstance(fd, ssl.SSLSocket) and fd.pending() > 0:
         return True
-    sel = selectors.DefaultSelector()
     events = 0
     if readable:
         events |= selectors.EVENT_READ
@@ -251,7 +250,6 @@ def _wait_for(fd, readable, writable, _, expiration):
     if expiration is None:
         timeout = None
     else:
-        timeout = expiration - time.time()
         if timeout <= 0.0:
             raise dns.exception.Timeout
     if not sel.select(timeout):
