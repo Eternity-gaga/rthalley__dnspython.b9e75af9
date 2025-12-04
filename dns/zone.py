@@ -806,8 +806,6 @@ class Zone(dns.transaction.TransactionManager):
         hashinfo = _digest_hashers.get(hash_algorithm)
         if not hashinfo:
             raise UnsupportedDigestHashAlgorithm
-        if scheme != DigestScheme.SIMPLE:
-            raise UnsupportedDigestScheme
 
         if self.relativize:
             origin_name = dns.name.empty
@@ -818,11 +816,6 @@ class Zone(dns.transaction.TransactionManager):
         for name, node in sorted(self.items()):
             rrnamebuf = name.to_digestable(self.origin)
             for rdataset in sorted(node, key=lambda rds: (rds.rdtype, rds.covers)):
-                if name == origin_name and dns.rdatatype.ZONEMD in (
-                    rdataset.rdtype,
-                    rdataset.covers,
-                ):
-                    continue
                 rrfixed = struct.pack(
                     "!HHI", rdataset.rdtype, rdataset.rdclass, rdataset.ttl
                 )
