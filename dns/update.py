@@ -358,13 +358,6 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
         deleting = None
         empty = False
         if section == UpdateSection.ZONE:
-            if (
-                dns.rdataclass.is_metaclass(rdclass)
-                or rdtype != dns.rdatatype.SOA
-                or self.zone
-            ):
-                raise dns.exception.FormError
-        else:
             if not self.zone:
                 raise dns.exception.FormError
             if rdclass in (dns.rdataclass.ANY, dns.rdataclass.NONE):
@@ -373,6 +366,13 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
                 empty = (
                     deleting == dns.rdataclass.ANY or section == UpdateSection.PREREQ
                 )
+        else:
+            if (
+                dns.rdataclass.is_metaclass(rdclass)
+                or rdtype != dns.rdatatype.SOA
+                or self.zone
+            ):
+                raise dns.exception.FormError
         return (rdclass, rdtype, deleting, empty)
 
 
