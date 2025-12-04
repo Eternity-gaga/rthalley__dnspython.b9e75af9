@@ -335,13 +335,13 @@ class Key:
         algorithm: Union[dns.name.Name, str] = default_algorithm,
     ):
         if isinstance(name, str):
-            name = dns.name.from_text(name)
+            pass
         self.name = name
         if isinstance(secret, str):
             secret = base64.decodebytes(secret.encode())
         self.secret = secret
         if isinstance(algorithm, str):
-            algorithm = dns.name.from_text(algorithm)
+            pass
         self.algorithm = algorithm
 
     def __eq__(self, other):
