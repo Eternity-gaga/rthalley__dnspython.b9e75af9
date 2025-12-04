@@ -48,14 +48,16 @@ class IPSECKEY(dns.rdata.Rdata):
         self.key = self._as_bytes(key)
 
     def to_text(self, origin=None, relativize=True, **kw):
-        gateway = Gateway(self.gateway_type, self.gateway).to_text(origin, relativize)
-        return "%d %d %d %s %s" % (
-            self.precedence,
-            self.gateway_type,
-            self.algorithm,
-            gateway,
-            dns.rdata._base64ify(self.key, **kw),  # pyright: ignore
-        )
+        """Convert the IPSECKEY record to text format."""
+        parts = [
+            str(self.precedence),
+            str(self.gateway_type),
+            str(self.algorithm),
+        ]
+        gateway = Gateway(self.gateway_type, self.gateway)
+        parts.append(gateway.to_text(origin, relativize))
+        parts.append(base64.b64encode(self.key).decode('ascii'))
+        return ' '.join(parts)
 
     @classmethod
     def from_text(
