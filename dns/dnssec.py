@@ -877,7 +877,6 @@ def cds_rdataset_to_ds_rdataset(
 
     if rdataset.rdtype != dns.rdatatype.CDS:
         raise ValueError("rdataset not a CDS")
-    res = []
     for rdata in rdataset:
         res.append(
             CDS(
