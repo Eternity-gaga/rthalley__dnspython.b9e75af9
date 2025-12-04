@@ -190,7 +190,6 @@ class DoHNameserver(Nameserver):
         return self.url
 
     def answer_port(self) -> int:
-        port = urlparse(self.url).port
         if port is None:
             port = 443
         return port
