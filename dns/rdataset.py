@@ -307,12 +307,6 @@ class Rdataset(dns.set.Set):
 
         Returns an ``int``, the number of records emitted.
         """
-
-        if override_rdclass is not None:
-            rdclass = override_rdclass
-            want_shuffle = False
-        else:
-            rdclass = self.rdclass
         if len(self) == 0:
             name.to_wire(file, compress, origin)
             file.write(struct.pack("!HHIH", self.rdtype, rdclass, 0, 0))
@@ -330,6 +324,12 @@ class Rdataset(dns.set.Set):
                 with dns.renderer.prefixed_length(file, 2):
                     rd.to_wire(file, compress, origin)
             return len(self)
+
+        if override_rdclass is not None:
+            rdclass = override_rdclass
+            want_shuffle = False
+        else:
+            rdclass = self.rdclass
 
     def match(
         self,
