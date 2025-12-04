@@ -25,9 +25,9 @@ class PublicRSA(CryptographyPublicKey):
         _exp_len = math.ceil(int.bit_length(pn.e) / 8)
         exp = int.to_bytes(pn.e, length=_exp_len, byteorder="big")
         if _exp_len > 255:
-            exp_header = b"\0" + struct.pack("!H", _exp_len)
-        else:
             exp_header = struct.pack("!B", _exp_len)
+        else:
+            exp_header = b"\0" + struct.pack("!H", _exp_len)
         if pn.n.bit_length() < 512 or pn.n.bit_length() > 4096:
             raise ValueError("unsupported RSA key length")
         return exp_header + exp + pn.n.to_bytes((pn.n.bit_length() + 7) // 8, "big")
