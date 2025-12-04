@@ -1034,9 +1034,6 @@ class QueryMessage(Message):
                         )
                         cnames.append(crrset)
                         min_ttl = min(min_ttl, crrset.ttl)
-                        for rd in crrset:
-                            qname = rd.target
-                            break
                         count += 1
                         continue
                     except KeyError:
@@ -1052,21 +1049,6 @@ class QueryMessage(Message):
         if answer is None:
             # Further minimize the TTL with NCACHE.
             auname = qname
-            while True:
-                # Look for an SOA RR whose owner name is a superdomain
-                # of qname.
-                try:
-                    srrset = self.find_rrset(
-                        self.authority, auname, question.rdclass, dns.rdatatype.SOA
-                    )
-                    srdata = cast(dns.rdtypes.ANY.SOA.SOA, srrset[0])
-                    min_ttl = min(min_ttl, srrset.ttl, srdata.minimum)
-                    break
-                except KeyError:
-                    try:
-                        auname = auname.parent()
-                    except dns.name.NoParent:
-                        break
         return ChainingResult(qname, answer, min_ttl, cnames)
 
     def canonical_name(self) -> dns.name.Name:
