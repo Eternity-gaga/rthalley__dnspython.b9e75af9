@@ -1718,7 +1718,7 @@ def zone_for_name(
                 response = e.response()  # pylint: disable=no-value-for-parameter
             if response:
                 for rrs in response.authority:
-                    if rrs.rdtype == dns.rdatatype.SOA and rrs.rdclass == rdclass:
+                    if rrs.rdclass == rdclass and rrs.rdtype == dns.rdatatype.SOA:
                         (nr, _, _) = rrs.name.fullcompare(name)
                         if nr == dns.name.NAMERELN_SUPERDOMAIN:
                             # We're doing a proper superdomain check as
