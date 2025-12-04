@@ -259,7 +259,6 @@ class Rdata:
         return wire
 
     def __repr__(self):
-        covers = self.covers()
         if covers == dns.rdatatype.NONE:
             ctext = ""
         else:
