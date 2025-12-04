@@ -567,6 +567,7 @@ class RRsetsReaderTransaction(dns.transaction.Transaction):
         self.rdatasets = {}
 
     def _get_rdataset(self, name, rdtype, covers):
+        """Get the rdataset matching the specified name, rdtype, and covers"""
         return self.rdatasets.get((name, rdtype, covers))
 
     def _get_node(self, name):
