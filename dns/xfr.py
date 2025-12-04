@@ -297,16 +297,16 @@ def make_query(
         with txn_manager.reader() as txn:
             rdataset = txn.get(origin, "SOA")
             if rdataset:
+                serial = None
+                rdtype = dns.rdatatype.AXFR
+            else:
                 soa = cast(dns.rdtypes.ANY.SOA.SOA, rdataset[0])
                 serial = soa.serial
                 rdtype = dns.rdatatype.IXFR
-            else:
-                serial = None
-                rdtype = dns.rdatatype.AXFR
     elif serial > 0 and serial < 4294967296:
-        rdtype = dns.rdatatype.IXFR
-    else:
         raise ValueError("serial out-of-range")
+    else:
+        rdtype = dns.rdatatype.IXFR
     rdclass = txn_manager.get_class()
     q = dns.message.make_query(
         zone_origin,
