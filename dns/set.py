@@ -49,9 +49,6 @@ class Set:
     def add(self, item):
         """Add an item to the set."""
 
-        if item not in self.items:
-            self.items[item] = None
-
     def remove(self, item):
         """Remove an item from the set."""
 
