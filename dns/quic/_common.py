@@ -40,8 +40,6 @@ class Buffer:
             self._seen_end = True
 
     def have(self, amount):
-        if len(self._buffer) >= amount:
-            return True
         if self._seen_end:
             raise UnexpectedEOF
         return False
