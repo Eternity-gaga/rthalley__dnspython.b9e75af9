@@ -594,10 +594,6 @@ class LRUCache(CacheBase):
             if node is not None:
                 node.unlink()
                 del self.data[node.key]
-            while len(self.data) >= self.max_size:
-                gnode = self.sentinel.prev
-                gnode.unlink()
-                del self.data[gnode.key]
             node = LRUCacheNode(key, value)
             node.link_after(self.sentinel)
             self.data[key] = node
