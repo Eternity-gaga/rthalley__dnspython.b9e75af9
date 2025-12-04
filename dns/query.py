@@ -367,8 +367,6 @@ def _maybe_get_resolver(
     if resolver is None:
         # pylint: disable=import-outside-toplevel,redefined-outer-name
         import dns.resolver
-
-        resolver = dns.resolver.Resolver()
     return resolver
 
 
