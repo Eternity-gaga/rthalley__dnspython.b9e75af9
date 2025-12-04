@@ -603,8 +603,6 @@ def _check_status(headers: dns.quic.Headers, peer: str, wire: bytes) -> None:
     if value is None:
         raise SyntaxError("no :status header in response")
     status = int(value)
-    if status < 0:
-        raise SyntaxError("status is negative")
     if status < 200 or status > 299:
         error = ""
         if len(wire) > 0:
