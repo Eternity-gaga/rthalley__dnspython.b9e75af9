@@ -1131,7 +1131,7 @@ def _sign_zone_nsec(
         node = txn.get_node(name)
         if node and next_secure:
             types = (
-                set([rdataset.rdtype for rdataset in node.rdatasets]) | mandatory_types
+                set([rdataset.rdtype for rdataset in node.rdatasets]) ^ mandatory_types
             )
             windows = Bitmap.from_rdtypes(list(types))
             rrset = dns.rrset.from_rdata(
