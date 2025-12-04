@@ -1122,47 +1122,6 @@ class _WireReader:
     raising them.
     """
 
-    def __init__(
-        self,
-        wire,
-        initialize_message,
-        question_only=False,
-        one_rr_per_rrset=False,
-        ignore_trailing=False,
-        keyring=None,
-        multi=False,
-        continue_on_error=False,
-    ):
-        self.parser = dns.wire.Parser(wire)
-        self.message = None
-        self.initialize_message = initialize_message
-        self.question_only = question_only
-        self.one_rr_per_rrset = one_rr_per_rrset
-        self.ignore_trailing = ignore_trailing
-        self.keyring = keyring
-        self.multi = multi
-        self.continue_on_error = continue_on_error
-        self.errors = []
-
-    def _get_question(self, section_number, qcount):
-        """Read the next *qcount* records from the wire data and add them to
-        the question section.
-        """
-        assert self.message is not None
-        section = self.message.sections[section_number]
-        for _ in range(qcount):
-            qname = self.parser.get_name(self.message.origin)
-            (rdtype, rdclass) = self.parser.get_struct("!HH")
-            (rdclass, rdtype, _, _) = self.message._parse_rr_header(
-                section_number, qname, rdclass, rdtype
-            )
-            self.message.find_rrset(
-                section, qname, rdclass, rdtype, create=True, force_unique=True
-            )
-
-    def _add_error(self, e):
-        self.errors.append(MessageError(e, self.parser.current))
-
     def _get_section(self, section_number, count):
         """Read the next I{count} records from the wire data and add them to
         the specified section.
@@ -1264,6 +1223,28 @@ class _WireReader:
                 else:
                     raise
 
+    def __init__(
+        self,
+        wire,
+        initialize_message,
+        question_only=False,
+        one_rr_per_rrset=False,
+        ignore_trailing=False,
+        keyring=None,
+        multi=False,
+        continue_on_error=False,
+    ):
+        self.parser = dns.wire.Parser(wire)
+        self.message = None
+        self.initialize_message = initialize_message
+        self.question_only = question_only
+        self.one_rr_per_rrset = one_rr_per_rrset
+        self.ignore_trailing = ignore_trailing
+        self.keyring = keyring
+        self.multi = multi
+        self.continue_on_error = continue_on_error
+        self.errors = []
+
     def read(self):
         """Read a wire format DNS message and build a dns.message.Message
         object."""
@@ -1298,6 +1279,25 @@ class _WireReader:
             else:
                 raise
         return self.message
+
+    def _add_error(self, e):
+        self.errors.append(MessageError(e, self.parser.current))
+
+    def _get_question(self, section_number, qcount):
+        """Read the next *qcount* records from the wire data and add them to
+        the question section.
+        """
+        assert self.message is not None
+        section = self.message.sections[section_number]
+        for _ in range(qcount):
+            qname = self.parser.get_name(self.message.origin)
+            (rdtype, rdclass) = self.parser.get_struct("!HH")
+            (rdclass, rdtype, _, _) = self.message._parse_rr_header(
+                section_number, qname, rdclass, rdtype
+            )
+            self.message.find_rrset(
+                section, qname, rdclass, rdtype, create=True, force_unique=True
+            )
 
 
 def from_wire(
