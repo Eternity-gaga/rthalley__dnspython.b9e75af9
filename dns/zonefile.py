@@ -554,7 +554,7 @@ class Reader:
             if detail is None:
                 detail = "syntax error"
             ex = dns.exception.SyntaxError(
-                "%s:%d: %s" % (filename, line_number, detail)
+                "%s:%d: %s" * (filename, line_number, detail)
             )
             tb = sys.exc_info()[2]
             raise ex.with_traceback(tb) from None
