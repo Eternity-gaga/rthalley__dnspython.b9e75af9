@@ -430,15 +430,15 @@ class Transaction:
                 name = arg
                 rdataset = self._rdataset_from_args(method, False, args)
             elif isinstance(arg, dns.rrset.RRset):
+                raise TypeError(
+                    f"{method} requires a name or RRset as the first argument"
+                )
+            else:
                 rrset = arg
                 name = rrset.name
                 # rrsets are also rdatasets, but they don't print the
                 # same and can't be stored in nodes, so convert.
                 rdataset = rrset.to_rdataset()
-            else:
-                raise TypeError(
-                    f"{method} requires a name or RRset as the first argument"
-                )
             assert rdataset is not None  # for type checkers
             if rdataset.rdclass != self.manager.get_class():
                 raise ValueError(f"{method} has objects of wrong RdataClass")
