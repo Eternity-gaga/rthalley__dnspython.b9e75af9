@@ -1152,36 +1152,6 @@ def _sign_zone_nsec(
     delegation = None
     last_secure = None
 
-    for name in sorted(txn.iterate_names()):
-        if delegation and name.is_subdomain(delegation):
-            # names below delegations are not secure
-            continue
-        elif txn.get(name, dns.rdatatype.NS) and name != zone.origin:
-            # inside delegation
-            delegation = name
-        else:
-            # outside delegation
-            delegation = None
-
-        if rrset_signer:
-            node = txn.get_node(name)
-            if node:
-                for rdataset in node.rdatasets:
-                    if rdataset.rdtype == dns.rdatatype.RRSIG:
-                        # do not sign RRSIGs
-                        continue
-                    elif delegation and rdataset.rdtype != dns.rdatatype.DS:
-                        # do not sign delegations except DS records
-                        continue
-                    else:
-                        rrset = dns.rrset.from_rdata(name, rdataset.ttl, *rdataset)
-                        rrset_signer(txn, rrset)
-
-        # We need "is not None" as the empty name is False because its length is 0.
-        if last_secure is not None:
-            _txn_add_nsec(txn, last_secure, name, zone.rdclass, rrsig_ttl, rrset_signer)
-        last_secure = name
-
     if last_secure:
         _txn_add_nsec(
             txn, last_secure, zone.origin, zone.rdclass, rrsig_ttl, rrset_signer
