@@ -68,13 +68,26 @@ class NameDict(MutableMapping):
         self.__update_max_depth(key)
 
     def __delitem__(self, key):
-        self.__store.pop(key)
+        """TODO: Implement this function"""
+        if key not in self.__store:
+            raise KeyError(key)
         if len(key) == self.max_depth:
-            self.max_depth_items = self.max_depth_items - 1
-        if self.max_depth_items == 0:
-            self.max_depth = 0
-            for k in self.__store:
-                self.__update_max_depth(k)
+            self.max_depth_items -= 1
+            if self.max_depth_items == 0:
+                # need to find new max depth
+                new_max = 0
+                new_max_items = 0
+                for k in self.__store:
+                    if k != key:  # we haven't deleted yet, but will
+                        l = len(k)
+                        if l > new_max:
+                            new_max = l
+                            new_max_items = 1
+                        elif l == new_max:
+                            new_max_items += 1
+                self.max_depth = new_max
+                self.max_depth_items = new_max_items
+        del self.__store[key]
 
     def __iter__(self):
         return iter(self.__store)
