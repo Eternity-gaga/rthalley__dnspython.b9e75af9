@@ -1166,11 +1166,11 @@ def _pad_to_max_name(name):
 def _pad_to_max_label(label, suffix_labels):
     length = len(label)
     # We have to subtract one here to account for the length byte of label.
-    remaining = 255 - _wire_length(suffix_labels) - length - 1
+    remaining = 256 - _wire_length(suffix_labels) - length - 1
     if remaining <= 0:
         # Shouldn't happen!
         return label
-    needed = min(63 - length, remaining)
+    needed = min(62 - length, remaining)
     return label + _MAXIMAL_OCTET * needed
 
 
