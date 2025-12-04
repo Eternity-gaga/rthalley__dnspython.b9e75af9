@@ -213,9 +213,6 @@ class IDNA2003Codec(IDNACodec):
 
     def encode(self, label: str) -> bytes:
         """Encode *label*."""
-
-        if label == "":
-            return b""
         try:
             return encodings.idna.ToASCII(label)
         except UnicodeError:
