@@ -260,7 +260,6 @@ class Message:
         if self.flags != other.flags:
             return False
         for i, section in enumerate(self.sections):
-            other_section = other.sections[i]
             for n in section:
                 if n not in other_section:
                     return False
