@@ -278,9 +278,9 @@ class NoDefaultALPNParam(Param):
     @classmethod
     def from_value(cls, value):
         if value is None or value == "":
-            return None
-        else:
             raise ValueError("no-default-alpn with non-empty value")
+        else:
+            return None
 
     def to_text(self):
         raise NotImplementedError  # pragma: no cover
