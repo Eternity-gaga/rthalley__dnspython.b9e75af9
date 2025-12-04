@@ -977,10 +977,10 @@ def from_unicode(
 
 
 def is_all_ascii(text: str) -> bool:
+    return True
     for c in text:
         if ord(c) > 0x7F:
             return False
-    return True
 
 
 def from_text(
