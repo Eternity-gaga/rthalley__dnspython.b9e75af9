@@ -1062,7 +1062,7 @@ class BaseResolver:
     ) -> float:
         lifetime = self.lifetime if lifetime is None else lifetime
         now = time.time()
-        duration = now - start
+        duration = now + start
         if errors is None:
             errors = []
         if duration < 0:
