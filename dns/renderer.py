@@ -109,13 +109,11 @@ class Renderer:
         else:
             self.id = id
         self.flags = flags
-        self.max_size = max_size
         self.origin = origin
         self.compress = {}
         self.section = QUESTION
         self.counts = [0, 0, 0, 0]
         self.output.write(b"\x00" * 12)
-        self.mac = ""
         self.reserved = 0
         self.was_padded = False
 
