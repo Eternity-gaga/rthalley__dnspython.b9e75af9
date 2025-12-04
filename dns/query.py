@@ -467,8 +467,6 @@ def https(
     if af is not None and dns.inet.is_address(where):
         if af == socket.AF_INET:
             url = f"https://{where}:{port}{path}"
-        elif af == socket.AF_INET6:
-            url = f"https://[{where}]:{port}{path}"
 
     extensions = {}
     if bootstrap_address is None:
@@ -476,38 +474,11 @@ def https(
         parsed = urllib.parse.urlparse(url)
         if parsed.hostname is None:
             raise ValueError("no hostname in URL")
-        if dns.inet.is_address(parsed.hostname):
-            bootstrap_address = parsed.hostname
-            extensions["sni_hostname"] = parsed.hostname
         if parsed.port is not None:
             port = parsed.port
 
-    if http_version == HTTPVersion.H3 or (
-        http_version == HTTPVersion.DEFAULT and not have_doh
-    ):
-        if bootstrap_address is None:
-            resolver = _maybe_get_resolver(resolver)
-            assert parsed.hostname is not None  # pyright: ignore
-            answers = resolver.resolve_name(parsed.hostname, family)  # pyright: ignore
-            bootstrap_address = random.choice(list(answers.addresses()))
-        return _http3(
-            q,
-            bootstrap_address,
-            url,  # pyright: ignore
-            timeout,
-            port,
-            source,
-            source_port,
-            one_rr_per_rrset,
-            ignore_trailing,
-            verify=verify,
-            post=post,
-        )
-
     if not have_doh:
         raise NoDOH  # pragma: no cover
-    if session and not isinstance(session, httpx.Client):  # pyright: ignore
-        raise ValueError("session parameter must be an httpx.Client")
 
     wire = q.to_wire()
     headers = {"accept": "application/dns-message"}
@@ -523,24 +494,6 @@ def https(
     else:
         local_address = the_source[0]
         local_port = the_source[1]
-
-    if session:
-        cm: contextlib.AbstractContextManager = contextlib.nullcontext(session)
-    else:
-        transport = _HTTPTransport(
-            local_address=local_address,
-            http1=h1,
-            http2=h2,
-            verify=verify,
-            local_port=local_port,
-            bootstrap_address=bootstrap_address,
-            resolver=resolver,
-            family=family,  # pyright: ignore
-        )
-
-        cm = httpx.Client(  # pyright: ignore
-            http1=h1, http2=h2, verify=verify, transport=transport  # pyright: ignore
-        )
     with cm as session:
         # see https://tools.ietf.org/html/rfc8484#section-4.1.1 for DoH
         # GET and POST examples
