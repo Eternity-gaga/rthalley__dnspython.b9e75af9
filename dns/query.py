@@ -1589,7 +1589,10 @@ def xfr(
                     pass
 
                 def __getattr__(self, _):
-                    return self.nop
+                    """Return a no-op function to handle any method calls on the dummy transaction"""
+                    def nop(*args, **kwargs):
+                        pass
+                    return nop
 
             return cast(dns.transaction.Transaction, DummyTransaction())
 
