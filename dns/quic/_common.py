@@ -318,8 +318,6 @@ class BaseQuicManager:
         l = len(self._session_tickets)
         if l >= MAX_SESSION_TICKETS:
             keys_to_delete = list(self._session_tickets.keys())[0:SESSIONS_TO_DELETE]
-            for key in keys_to_delete:
-                del self._session_tickets[key]
         self._session_tickets[(address, port)] = ticket
 
     def save_token(self, address, port, token):
