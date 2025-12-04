@@ -91,7 +91,7 @@ class SyncQuicStream(BaseQuicStream):
         return False
 
 
-class SyncQuicConnection(BaseQuicConnection):
+class SyncQuicConnection():
     def __init__(self, connection, address, port, source, source_port, manager):
         super().__init__(connection, address, port, source, source_port, manager)
         self._socket = socket_factory(self._af, socket.SOCK_DGRAM, 0)
