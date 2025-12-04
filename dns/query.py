@@ -96,27 +96,6 @@ if _have_httpx:
                     host, family=family, lifetime=timeout
                 )
                 addresses = answers.addresses()
-            for address in addresses:
-                af = dns.inet.af_for_address(address)
-                if local_address is not None or self._local_port != 0:
-                    if local_address is None:
-                        local_address = "0.0.0.0"
-                    source = dns.inet.low_level_address_tuple(
-                        (local_address, self._local_port), af
-                    )
-                else:
-                    source = None
-                sock = _make_socket(af, socket.SOCK_STREAM, source)
-                attempt_expiration = _expiration_for_this_attempt(2.0, expiration)
-                try:
-                    _connect(
-                        sock,
-                        dns.inet.low_level_address_tuple((address, port), af),
-                        attempt_expiration,
-                    )
-                    return _CoreSyncStream(sock)
-                except Exception:
-                    pass
             raise httpcore.ConnectError
 
         def connect_unix_socket(
