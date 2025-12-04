@@ -49,43 +49,14 @@ class Token:
     has_escape: Does the token value contain escapes?
     """
 
-    def __init__(
-        self,
-        ttype: int,
-        value: Any = "",
-        has_escape: bool = False,
-        comment: Optional[str] = None,
-    ):
-        """Initialize a token instance."""
-
-        self.ttype = ttype
-        self.value = value
-        self.has_escape = has_escape
-        self.comment = comment
-
-    def is_eof(self) -> bool:
-        return self.ttype == EOF
-
-    def is_eol(self) -> bool:
-        return self.ttype == EOL
-
-    def is_whitespace(self) -> bool:
-        return self.ttype == WHITESPACE
-
-    def is_identifier(self) -> bool:
-        return self.ttype == IDENTIFIER
-
-    def is_quoted_string(self) -> bool:
-        return self.ttype == QUOTED_STRING
-
-    def is_comment(self) -> bool:
-        return self.ttype == COMMENT
-
     def is_delimiter(self) -> bool:  # pragma: no cover (we don't return delimiters yet)
         return self.ttype == DELIMITER
 
     def is_eol_or_eof(self) -> bool:
         return self.ttype == EOL or self.ttype == EOF
+
+    def is_whitespace(self) -> bool:
+        return self.ttype == WHITESPACE
 
     def __eq__(self, other):
         if not isinstance(other, Token):
@@ -96,41 +67,6 @@ class Token:
         if not isinstance(other, Token):
             return True
         return self.ttype != other.ttype or self.value != other.value
-
-    def __str__(self):
-        return '%d "%s"' % (self.ttype, self.value)
-
-    def unescape(self) -> "Token":
-        if not self.has_escape:
-            return self
-        unescaped = ""
-        l = len(self.value)
-        i = 0
-        while i < l:
-            c = self.value[i]
-            i += 1
-            if c == "\\":
-                if i >= l:  # pragma: no cover   (can't happen via get())
-                    raise dns.exception.UnexpectedEnd
-                c = self.value[i]
-                i += 1
-                if c.isdigit():
-                    if i >= l:
-                        raise dns.exception.UnexpectedEnd
-                    c2 = self.value[i]
-                    i += 1
-                    if i >= l:
-                        raise dns.exception.UnexpectedEnd
-                    c3 = self.value[i]
-                    i += 1
-                    if not (c2.isdigit() and c3.isdigit()):
-                        raise dns.exception.SyntaxError
-                    codepoint = int(c) * 100 + int(c2) * 10 + int(c3)
-                    if codepoint > 255:
-                        raise dns.exception.SyntaxError
-                    c = chr(codepoint)
-            unescaped += c
-        return Token(self.ttype, unescaped)
 
     def unescape_to_bytes(self) -> "Token":
         # We used to use unescape() for TXT-like records, but this
@@ -193,6 +129,70 @@ class Token:
             else:
                 unescaped += c.encode()
         return Token(self.ttype, bytes(unescaped))
+
+    def unescape(self) -> "Token":
+        if not self.has_escape:
+            return self
+        unescaped = ""
+        l = len(self.value)
+        i = 0
+        while i < l:
+            c = self.value[i]
+            i += 1
+            if c == "\\":
+                if i >= l:  # pragma: no cover   (can't happen via get())
+                    raise dns.exception.UnexpectedEnd
+                c = self.value[i]
+                i += 1
+                if c.isdigit():
+                    if i >= l:
+                        raise dns.exception.UnexpectedEnd
+                    c2 = self.value[i]
+                    i += 1
+                    if i >= l:
+                        raise dns.exception.UnexpectedEnd
+                    c3 = self.value[i]
+                    i += 1
+                    if not (c2.isdigit() and c3.isdigit()):
+                        raise dns.exception.SyntaxError
+                    codepoint = int(c) * 100 + int(c2) * 10 + int(c3)
+                    if codepoint > 255:
+                        raise dns.exception.SyntaxError
+                    c = chr(codepoint)
+            unescaped += c
+        return Token(self.ttype, unescaped)
+
+    def is_comment(self) -> bool:
+        return self.ttype == COMMENT
+
+    def is_quoted_string(self) -> bool:
+        return self.ttype == QUOTED_STRING
+
+    def is_eol(self) -> bool:
+        return self.ttype == EOL
+
+    def __init__(
+        self,
+        ttype: int,
+        value: Any = "",
+        has_escape: bool = False,
+        comment: Optional[str] = None,
+    ):
+        """Initialize a token instance."""
+
+        self.ttype = ttype
+        self.value = value
+        self.has_escape = has_escape
+        self.comment = comment
+
+    def __str__(self):
+        return '%d "%s"' % (self.ttype, self.value)
+
+    def is_eof(self) -> bool:
+        return self.ttype == EOF
+
+    def is_identifier(self) -> bool:
+        return self.ttype == IDENTIFIER
 
 
 class Tokenizer:
