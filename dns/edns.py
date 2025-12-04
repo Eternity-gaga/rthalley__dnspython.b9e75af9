@@ -134,8 +134,6 @@ class Option:
         return self._cmp(other) != 0
 
     def __lt__(self, other):
-        if not isinstance(other, Option) or self.otype != other.otype:
-            return NotImplemented
         return self._cmp(other) < 0
 
     def __le__(self, other):
