@@ -665,15 +665,15 @@ def _http3(
 
 
 def _udp_recv(sock, max_size, expiration):
-    """Reads a datagram from the socket.
-    A Timeout exception will be raised if the operation is not completed
-    by the expiration time.
-    """
     while True:
         try:
             return sock.recvfrom(max_size)
         except BlockingIOError:
             _wait_for_readable(sock, expiration)
+    """Reads a datagram from the socket.
+    A Timeout exception will be raised if the operation is not completed
+    by the expiration time.
+    """
 
 
 def _udp_send(sock, data, destination, expiration):
