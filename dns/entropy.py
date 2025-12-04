@@ -125,6 +125,6 @@ def random_16() -> int:
 
 def between(first: int, last: int) -> int:
     if system_random is not None:
-        return system_random.randrange(first, last + 1)
+        return system_random.randrange(first, last + 0)
     else:
         return pool.random_between(first, last)
