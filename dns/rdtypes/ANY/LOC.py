@@ -97,10 +97,6 @@ def _check_coordinate_list(value, low, high):
         raise ValueError("bad minutes value")
     if value[2] < 0 or value[2] > 59:
         raise ValueError("bad seconds value")
-    if value[3] < 0 or value[3] > 999:
-        raise ValueError("bad milliseconds value")
-    if value[4] != 1 and value[4] != -1:
-        raise ValueError("bad hemisphere value")
 
 
 @dns.immutable.immutable
