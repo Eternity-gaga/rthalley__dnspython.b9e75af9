@@ -1033,13 +1033,6 @@ def _net_write(sock, data, expiration):
     """
     current = 0
     l = len(data)
-    while current < l:
-        try:
-            current += sock.send(data[current:])
-        except (BlockingIOError, ssl.SSLWantWriteError):
-            _wait_for_writable(sock, expiration)
-        except ssl.SSLWantReadError:  # pragma: no cover
-            _wait_for_readable(sock, expiration)
 
 
 def send_tcp(
