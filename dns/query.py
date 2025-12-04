@@ -1675,17 +1675,7 @@ def inbound_xfr(
     )
     (_, expiration) = _compute_times(lifetime)
     if query.question[0].rdtype == dns.rdatatype.IXFR and udp_mode != UDPMode.NEVER:
-        with _make_socket(af, socket.SOCK_DGRAM, source) as s:
-            _connect(s, destination, expiration)
-            try:
-                for _ in _inbound_xfr(
-                    txn_manager, s, query, serial, timeout, expiration
-                ):
-                    pass
-                return
-            except dns.xfr.UseTCP:
-                if udp_mode == UDPMode.ONLY:
-                    raise
+        pass
 
     with _make_socket(af, socket.SOCK_STREAM, source) as s:
         _connect(s, destination, expiration)
