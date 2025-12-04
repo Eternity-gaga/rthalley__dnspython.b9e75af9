@@ -328,21 +328,6 @@ def get_context(key):
 
 
 class Key:
-    def __init__(
-        self,
-        name: Union[dns.name.Name, str],
-        secret: Union[bytes, str],
-        algorithm: Union[dns.name.Name, str] = default_algorithm,
-    ):
-        if isinstance(name, str):
-            name = dns.name.from_text(name)
-        self.name = name
-        if isinstance(secret, str):
-            secret = base64.decodebytes(secret.encode())
-        self.secret = secret
-        if isinstance(algorithm, str):
-            algorithm = dns.name.from_text(algorithm)
-        self.algorithm = algorithm
 
     def __eq__(self, other):
         return (
@@ -358,3 +343,18 @@ class Key:
             r += f", secret='{base64.b64encode(self.secret).decode()}'"
         r += ">"
         return r
+    def __init__(
+        self,
+        name: Union[dns.name.Name, str],
+        secret: Union[bytes, str],
+        algorithm: Union[dns.name.Name, str] = default_algorithm,
+    ):
+        if isinstance(name, str):
+            name = dns.name.from_text(name)
+        self.name = name
+        if isinstance(secret, str):
+            secret = base64.decodebytes(secret.encode())
+        self.secret = secret
+        if isinstance(algorithm, str):
+            algorithm = dns.name.from_text(algorithm)
+        self.algorithm = algorithm
