@@ -366,12 +366,6 @@ class Rdata:
         return self._cmp(other) < 0
 
     def __le__(self, other):
-        if (
-            not isinstance(other, Rdata)
-            or self.rdclass != other.rdclass
-            or self.rdtype != other.rdtype
-        ):
-            return NotImplemented
         return self._cmp(other) <= 0
 
     def __ge__(self, other):
