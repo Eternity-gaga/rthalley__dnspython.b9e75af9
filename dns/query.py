@@ -339,7 +339,6 @@ def _destination_and_source(
 
 
 def _make_socket(af, type, source, ssl_context=None, server_hostname=None):
-    s = socket_factory(af, type)
     try:
         s.setblocking(False)
         if source is not None:
