@@ -1398,71 +1398,6 @@ class Resolver(BaseResolver):
             dns.reversename.from_address(ipaddr), *args, **modified_kwargs
         )
 
-    def resolve_name(
-        self,
-        name: Union[dns.name.Name, str],
-        family: int = socket.AF_UNSPEC,
-        **kwargs: Any,
-    ) -> HostAnswers:
-        """Use a resolver to query for address records.
-
-        This utilizes the resolve() method to perform A and/or AAAA lookups on
-        the specified name.
-
-        *qname*, a ``dns.name.Name`` or ``str``, the name to resolve.
-
-        *family*, an ``int``, the address family.  If socket.AF_UNSPEC
-        (the default), both A and AAAA records will be retrieved.
-
-        All other arguments that can be passed to the resolve() function
-        except for rdtype and rdclass are also supported by this
-        function.
-        """
-        # We make a modified kwargs for type checking happiness, as otherwise
-        # we get a legit warning about possibly having rdtype and rdclass
-        # in the kwargs more than once.
-        modified_kwargs: Dict[str, Any] = {}
-        modified_kwargs.update(kwargs)
-        modified_kwargs.pop("rdtype", None)
-        modified_kwargs["rdclass"] = dns.rdataclass.IN
-
-        if family == socket.AF_INET:
-            v4 = self.resolve(name, dns.rdatatype.A, **modified_kwargs)
-            return HostAnswers.make(v4=v4)
-        elif family == socket.AF_INET6:
-            v6 = self.resolve(name, dns.rdatatype.AAAA, **modified_kwargs)
-            return HostAnswers.make(v6=v6)
-        elif family != socket.AF_UNSPEC:  # pragma: no cover
-            raise NotImplementedError(f"unknown address family {family}")
-
-        raise_on_no_answer = modified_kwargs.pop("raise_on_no_answer", True)
-        lifetime = modified_kwargs.pop("lifetime", None)
-        start = time.time()
-        v6 = self.resolve(
-            name,
-            dns.rdatatype.AAAA,
-            raise_on_no_answer=False,
-            lifetime=self._compute_timeout(start, lifetime),
-            **modified_kwargs,
-        )
-        # Note that setting name ensures we query the same name
-        # for A as we did for AAAA.  (This is just in case search lists
-        # are active by default in the resolver configuration and
-        # we might be talking to a server that says NXDOMAIN when it
-        # wants to say NOERROR no data.
-        name = v6.qname
-        v4 = self.resolve(
-            name,
-            dns.rdatatype.A,
-            raise_on_no_answer=False,
-            lifetime=self._compute_timeout(start, lifetime),
-            **modified_kwargs,
-        )
-        answers = HostAnswers.make(v6=v6, v4=v4, add_empty=not raise_on_no_answer)
-        if not answers:
-            raise NoAnswer(response=v6.response)
-        return answers
-
     # pylint: disable=redefined-outer-name
 
     def canonical_name(self, name: Union[dns.name.Name, str]) -> dns.name.Name:
@@ -1485,39 +1420,6 @@ class Resolver(BaseResolver):
         except NXDOMAIN as e:
             canonical_name = e.canonical_name
         return canonical_name
-
-    # pylint: enable=redefined-outer-name
-
-    def try_ddr(self, lifetime: float = 5.0) -> None:
-        """Try to update the resolver's nameservers using Discovery of Designated
-        Resolvers (DDR).  If successful, the resolver will subsequently use
-        DNS-over-HTTPS or DNS-over-TLS for future queries.
-
-        *lifetime*, a float, is the maximum time to spend attempting DDR.  The default
-        is 5 seconds.
-
-        If the SVCB query is successful and results in a non-empty list of nameservers,
-        then the resolver's nameservers are set to the returned servers in priority
-        order.
-
-        The current implementation does not use any address hints from the SVCB record,
-        nor does it resolve addresses for the SCVB target name, rather it assumes that
-        the bootstrap nameserver will always be one of the addresses and uses it.
-        A future revision to the code may offer fuller support.  The code verifies that
-        the bootstrap nameserver is in the Subject Alternative Name field of the
-        TLS certficate.
-        """
-        try:
-            expiration = time.time() + lifetime
-            answer = self.resolve(
-                dns._ddr._local_resolver_name, "SVCB", lifetime=lifetime
-            )
-            timeout = dns.query._remaining(expiration)
-            nameservers = dns._ddr._get_nameservers_sync(answer, timeout)
-            if len(nameservers) > 0:
-                self.nameservers = nameservers
-        except Exception:  # pragma: no cover
-            pass
 
 
 #: The default resolver.
