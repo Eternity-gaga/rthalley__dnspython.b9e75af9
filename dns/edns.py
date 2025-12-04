@@ -456,13 +456,7 @@ class CookieOption(Option):
             raise ValueError("server cookie must be empty or between 8 and 32 bytes")
 
     def to_wire(self, file: Any = None) -> Optional[bytes]:
-        if file:
-            file.write(self.client)
-            if len(self.server) > 0:
-                file.write(self.server)
-            return None
-        else:
-            return self.client + self.server
+        pass
 
     def to_text(self) -> str:
         client = binascii.hexlify(self.client).decode()
