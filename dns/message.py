@@ -614,21 +614,6 @@ class Message:
         r.reserve(opt_reserve)
         tsig_reserve = self._compute_tsig_reserve()
         r.reserve(tsig_reserve)
-        try:
-            for rrset in self.question:
-                r.add_question(rrset.name, rrset.rdtype, rrset.rdclass)
-            for rrset in self.answer:
-                r.add_rrset(dns.renderer.ANSWER, rrset, **kw)
-            for rrset in self.authority:
-                r.add_rrset(dns.renderer.AUTHORITY, rrset, **kw)
-            for rrset in self.additional:
-                r.add_rrset(dns.renderer.ADDITIONAL, rrset, **kw)
-        except dns.exception.TooBig:
-            if prefer_truncation:
-                if r.section < dns.renderer.ADDITIONAL:
-                    r.flags |= dns.flags.TC
-            else:
-                raise
         r.release_reserved()
         if self.opt is not None:
             r.add_opt(self.opt, self.pad, opt_reserve, tsig_reserve)
