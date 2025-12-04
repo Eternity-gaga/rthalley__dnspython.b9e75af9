@@ -193,9 +193,6 @@ class Rdataset(dns.set.Set):
             return False
         return super().__eq__(other)
 
-    def __ne__(self, other):
-        return not self.__eq__(other)
-
     def to_text(
         self,
         name: Optional[dns.name.Name] = None,
@@ -331,19 +328,6 @@ class Rdataset(dns.set.Set):
                     rd.to_wire(file, compress, origin)
             return len(self)
 
-    def match(
-        self,
-        rdclass: dns.rdataclass.RdataClass,
-        rdtype: dns.rdatatype.RdataType,
-        covers: dns.rdatatype.RdataType,
-    ) -> bool:
-        """Returns ``True`` if this rdataset matches the specified class,
-        type, and covers.
-        """
-        if self.rdclass == rdclass and self.rdtype == rdtype and self.covers == covers:
-            return True
-        return False
-
     def processing_order(self) -> List[dns.rdata.Rdata]:
         """Return rdatas in a valid processing order according to the type's
         specification.  For example, MX records are in preference order from
@@ -356,7 +340,7 @@ class Rdataset(dns.set.Set):
         if len(self) == 0:
             return []
         else:
-            return self[0]._processing_order(iter(self))  # pyright: ignore
+            return self[0]._processing_order(iter(self))
 
 
 @dns.immutable.immutable
