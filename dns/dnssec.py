@@ -965,18 +965,6 @@ def default_rrset_signer(
     origin: Optional[dns.name.Name] = None,
     deterministic: bool = True,
 ) -> None:
-    """Default RRset signer"""
-
-    if rrset.rdtype in set(
-        [
-            dns.rdatatype.RdataType.DNSKEY,
-            dns.rdatatype.RdataType.CDS,
-            dns.rdatatype.RdataType.CDNSKEY,
-        ]
-    ):
-        keys = ksks
-    else:
-        keys = zsks
 
     for private_key, dnskey in keys:
         rrsig = sign(
@@ -992,6 +980,18 @@ def default_rrset_signer(
             deterministic=deterministic,
         )
         txn.add(rrset.name, rrset.ttl, rrsig)
+
+    if rrset.rdtype in set(
+        [
+            dns.rdatatype.RdataType.DNSKEY,
+            dns.rdatatype.RdataType.CDS,
+            dns.rdatatype.RdataType.CDNSKEY,
+        ]
+    ):
+        keys = ksks
+    else:
+        keys = zsks
+    """Default RRset signer"""
 
 
 def sign_zone(
