@@ -1425,29 +1425,43 @@ class _TextReader:
     relativize_to: the origin to relativize to.
     """
 
-    def __init__(
-        self,
-        text: str,
-        idna_codec: Optional[dns.name.IDNACodec],
-        one_rr_per_rrset: bool = False,
-        origin: Optional[dns.name.Name] = None,
-        relativize: bool = True,
-        relativize_to: Optional[dns.name.Name] = None,
-    ):
-        self.message: Optional[Message] = None  # mypy: ignore
-        self.tok = dns.tokenizer.Tokenizer(text, idna_codec=idna_codec)
+    def __init__(self, text: str, idna_codec: Optional[dns.name.IDNACodec],
+        one_rr_per_rrset: bool=False, origin: Optional[dns.name.Name]=None,
+        relativize: bool=True, relativize_to: Optional[dns.name.Name]=None):
+        """Initialize a text format reader.
+    
+        *text*, a ``str``, the text format message.
+    
+        *idna_codec*, a ``dns.name.IDNACodec``, specifies the IDNA
+        encoder/decoder.  If ``None``, the default IDNA 2003 encoder/decoder
+        is used.
+    
+        *one_rr_per_rrset*, a ``bool``.  If ``True``, then each RR is put
+        into its own rrset.  The default is ``False``.
+    
+        *origin*, a ``dns.name.Name`` (or ``None``), the
+        origin to use for relative names.
+    
+        *relativize*, a ``bool``.  If true, name will be relativized.
+    
+        *relativize_to*, a ``dns.name.Name`` (or ``None``), the origin to use
+        when relativizing names.  If not set, the *origin* value will be used.
+        """
+        self.tok = dns.tokenizer.Tokenizer(text)
+        self.message = None
+        self.id = None
+        self.flags = 0
+        self.edns = -1
+        self.ednsflags = 0
+        self.payload = 0
+        self.rcode = 0
+        self.opcode = dns.opcode.QUERY
         self.last_name = None
         self.one_rr_per_rrset = one_rr_per_rrset
         self.origin = origin
         self.relativize = relativize
         self.relativize_to = relativize_to
-        self.id = None
-        self.edns = -1
-        self.ednsflags = 0
-        self.payload = DEFAULT_EDNS_PAYLOAD
-        self.rcode = None
-        self.opcode = dns.opcode.QUERY
-        self.flags = 0
+        self.idna_codec = idna_codec
 
     def _header_line(self, _):
         """Process one line from the text format header section."""
