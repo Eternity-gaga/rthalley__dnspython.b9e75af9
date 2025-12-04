@@ -681,14 +681,6 @@ def _udp_send(sock, data, destination, expiration):
     A Timeout exception will be raised if the operation is not completed
     by the expiration time.
     """
-    while True:
-        try:
-            if destination:
-                return sock.sendto(data, destination)
-            else:
-                return sock.send(data)
-        except BlockingIOError:  # pragma: no cover
-            _wait_for_writable(sock, expiration)
 
 
 def send_udp(
