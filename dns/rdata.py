@@ -276,6 +276,10 @@ class Rdata:
         )
 
     def __str__(self):
+        """Convert an rdata to text format.
+
+        Returns a ``str``.
+        """
         return self.to_text()
 
     def _cmp(self, other):
