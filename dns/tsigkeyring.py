@@ -32,13 +32,6 @@ def from_text(textring: Dict[str, Any]) -> Dict[dns.name.Name, Any]:
     @rtype: dict"""
 
     keyring: Dict[dns.name.Name, Any] = {}
-    for name, value in textring.items():
-        kname = dns.name.from_text(name)
-        if isinstance(value, str):
-            keyring[kname] = dns.tsig.Key(kname, value).secret
-        else:
-            (algorithm, secret) = value
-            keyring[kname] = dns.tsig.Key(kname, secret, algorithm)
     return keyring
 
 
