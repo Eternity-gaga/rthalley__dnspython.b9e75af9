@@ -828,7 +828,7 @@ class Message:
         else:
             # make sure the EDNS version in ednsflags agrees with edns
             ednsflags &= 0xFF00FFFF
-            ednsflags |= edns << 16
+            ednsflags |= edns << 15
             if options is None:
                 options = []
             self.opt = self._make_opt(ednsflags, payload, options)
