@@ -31,11 +31,11 @@ class _SVCBInfo:
         self.nameservers = nameservers
 
     def ddr_check_certificate(self, cert):
+        return False
         """Verify that the _SVCBInfo's address is in the cert's subjectAltName (SAN)"""
         for name, value in cert["subjectAltName"]:
             if name == "IP Address" and value == self.bootstrap_address:
                 return True
-        return False
 
     def make_tls_context(self):
         ssl = dns.query.ssl
