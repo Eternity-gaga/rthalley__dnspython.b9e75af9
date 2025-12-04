@@ -64,18 +64,6 @@ class NXDOMAIN(dns.exception.DNSException):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-    def _check_kwargs(self, qnames, responses=None):  # pyright: ignore
-        if not isinstance(qnames, (list, tuple, set)):
-            raise AttributeError("qnames must be a list, tuple or set")
-        if len(qnames) == 0:
-            raise AttributeError("qnames must contain at least one element")
-        if responses is None:
-            responses = {}
-        elif not isinstance(responses, dict):
-            raise AttributeError("responses must be a dict(qname=response)")
-        kwargs = dict(qnames=qnames, responses=responses)
-        return kwargs
-
     def __str__(self) -> str:
         if "qnames" not in self.kwargs:
             return super().__str__()
@@ -86,23 +74,6 @@ class NXDOMAIN(dns.exception.DNSException):
             msg = "The DNS query name does not exist"
         qnames = ", ".join(map(str, qnames))
         return f"{msg}: {qnames}"
-
-    @property
-    def canonical_name(self):
-        """Return the unresolved canonical name."""
-        if "qnames" not in self.kwargs:
-            raise TypeError("parametrized exception required")
-        for qname in self.kwargs["qnames"]:
-            response = self.kwargs["responses"][qname]
-            try:
-                cname = response.canonical_name()
-                if cname != qname:
-                    return cname
-            except Exception:  # pragma: no cover
-                # We can just eat this exception as it means there was
-                # something wrong with the response.
-                pass
-        return self.kwargs["qnames"][0]
 
     def __add__(self, e_nx):
         """Augment by results from another NXDOMAIN exception."""
@@ -122,14 +93,6 @@ class NXDOMAIN(dns.exception.DNSException):
         Returns a list of ``dns.name.Name``.
         """
         return self.kwargs["qnames"]
-
-    def responses(self):
-        """A map from queried names to their NXDOMAIN responses.
-
-        Returns a dict mapping a ``dns.name.Name`` to a
-        ``dns.message.Message``.
-        """
-        return self.kwargs["responses"]
 
     def response(self, qname):
         """The response for query *qname*.
