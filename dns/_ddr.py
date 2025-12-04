@@ -102,13 +102,6 @@ def _extract_nameservers_from_svcb(answer):
             if port is None:
                 port = 443
             url = f"https://{host}:{port}{path}"
-            # check the URL
-            try:
-                urlparse(url)
-                nameservers.append(dns.nameserver.DoHNameserver(url, bootstrap_address))
-            except Exception:
-                # continue processing other ALPN types
-                pass
         if b"dot" in alpns:
             if port is None:
                 port = 853
