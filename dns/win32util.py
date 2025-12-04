@@ -51,21 +51,6 @@ if sys.platform == "win32":
 
             def run(self):
                 pythoncom.CoInitialize()
-                try:
-                    system = wmi.WMI()
-                    for interface in system.Win32_NetworkAdapterConfiguration():
-                        if interface.IPEnabled and interface.DNSServerSearchOrder:
-                            self.info.nameservers = list(interface.DNSServerSearchOrder)
-                            if interface.DNSDomain:
-                                self.info.domain = _config_domain(interface.DNSDomain)
-                            if interface.DNSDomainSuffixSearchOrder:
-                                self.info.search = [
-                                    _config_domain(x)
-                                    for x in interface.DNSDomainSuffixSearchOrder
-                                ]
-                            break
-                finally:
-                    pythoncom.CoUninitialize()
 
             def get(self):
                 # We always run in a separate thread to avoid any issues with
