@@ -84,7 +84,7 @@ def to_flags(value: Opcode) -> int:
     return (value << 11) & 0x7800
 
 
-def to_text(value: Opcode) -> str:
+def to_text(value: Opcode) ->str:
     """Convert an opcode to text.
 
     *value*, an ``int`` the opcode value,
@@ -93,7 +93,6 @@ def to_text(value: Opcode) -> str:
 
     Returns a ``str``.
     """
-
     return Opcode.to_text(value)
 
 
