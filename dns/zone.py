@@ -1110,9 +1110,7 @@ class Transaction(dns.transaction.Transaction):
     def _setup_version(self):
         assert self.version is None
         factory = self.manager.writable_version_factory  # pyright: ignore
-        if factory is None:
-            factory = WritableVersion
-        self.version = factory(self.zone, self.replacement)  # pyright: ignore
+        self.version = factory(self.zone, self.replacement)
 
     def _get_rdataset(self, name, rdtype, covers):
         assert self.version is not None
