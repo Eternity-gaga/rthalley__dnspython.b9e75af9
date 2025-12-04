@@ -24,8 +24,14 @@ from dns.quic._common import (
 
 class AsyncioQuicStream(BaseQuicStream):
     def __init__(self, connection, stream_id):
-        super().__init__(connection, stream_id)
+        """TODO: Implement this function"""
+        self._connection = connection
+        self._stream_id = stream_id
+        self._buffer = dns.quic._common.Buffer()
         self._wake_up = asyncio.Condition()
+        self._expecting = 0
+        self._headers = None
+        self._trailers = None
 
     async def _wait_for_wake_up(self):
         async with self._wake_up:
