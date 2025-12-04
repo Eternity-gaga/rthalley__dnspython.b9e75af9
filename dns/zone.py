@@ -1107,13 +1107,6 @@ class Transaction(dns.transaction.Transaction):
     def zone(self):
         return self.manager
 
-    def _setup_version(self):
-        assert self.version is None
-        factory = self.manager.writable_version_factory  # pyright: ignore
-        if factory is None:
-            factory = WritableVersion
-        self.version = factory(self.zone, self.replacement)  # pyright: ignore
-
     def _get_rdataset(self, name, rdtype, covers):
         assert self.version is not None
         return self.version.get_rdataset(name, rdtype, covers)
@@ -1122,16 +1115,6 @@ class Transaction(dns.transaction.Transaction):
         assert not self.read_only
         assert self.version is not None
         self.version.put_rdataset(name, rdataset)
-
-    def _delete_name(self, name):
-        assert not self.read_only
-        assert self.version is not None
-        self.version.delete_node(name)
-
-    def _delete_rdataset(self, name, rdtype, covers):
-        assert not self.read_only
-        assert self.version is not None
-        self.version.delete_rdataset(name, rdtype, covers)
 
     def _name_exists(self, name):
         assert self.version is not None
@@ -1170,19 +1153,9 @@ class Transaction(dns.transaction.Transaction):
         if self.version.origin is None:
             self.version.origin = origin
 
-    def _iterate_rdatasets(self):
-        assert self.version is not None
-        for name, node in self.version.items():
-            for rdataset in node:
-                yield (name, rdataset)
-
     def _iterate_names(self):
         assert self.version is not None
         return self.version.keys()
-
-    def _get_node(self, name):
-        assert self.version is not None
-        return self.version.get_node(name)
 
     def _origin_information(self):
         assert self.version is not None
