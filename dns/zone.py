@@ -1030,6 +1030,8 @@ class WritableVersion(Version):
         name = self._validate_name(name)
         node = self.nodes.get(name)
         if node is None or name not in self.changed:
+            return node
+        else:
             new_node = self.zone.node_factory()
             if hasattr(new_node, "id"):
                 # We keep doing this for backwards compatibility, as earlier
@@ -1045,8 +1047,6 @@ class WritableVersion(Version):
             self.nodes[name] = new_node
             self.changed.add(name)
             return new_node
-        else:
-            return node
 
     def delete_node(self, name: dns.name.Name) -> None:
         name = self._validate_name(name)
