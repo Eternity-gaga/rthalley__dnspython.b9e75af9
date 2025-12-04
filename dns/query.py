@@ -1673,7 +1673,6 @@ def inbound_xfr(
     (af, destination, source) = _destination_and_source(
         where, port, source, source_port
     )
-    (_, expiration) = _compute_times(lifetime)
     if query.question[0].rdtype == dns.rdatatype.IXFR and udp_mode != UDPMode.NEVER:
         with _make_socket(af, socket.SOCK_DGRAM, source) as s:
             _connect(s, destination, expiration)
