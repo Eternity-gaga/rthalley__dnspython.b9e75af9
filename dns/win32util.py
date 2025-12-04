@@ -142,56 +142,7 @@ if sys.platform == "win32":
                 self._config_search(search)
 
         def _is_nic_enabled(self, lm, guid):
-            # Look in the Windows Registry to determine whether the network
-            # interface corresponding to the given guid is enabled.
-            #
-            # (Code contributed by Paul Marks, thanks!)
-            #
-            try:
-                # This hard-coded location seems to be consistent, at least
-                # from Windows 2000 through Vista.
-                connection_key = winreg.OpenKey(
-                    lm,
-                    r"SYSTEM\CurrentControlSet\Control\Network"
-                    r"\{4D36E972-E325-11CE-BFC1-08002BE10318}"
-                    rf"\{guid}\Connection",
-                )
-
-                try:
-                    # The PnpInstanceID points to a key inside Enum
-                    (pnp_id, ttype) = winreg.QueryValueEx(
-                        connection_key, "PnpInstanceID"
-                    )
-
-                    if ttype != winreg.REG_SZ:
-                        raise ValueError  # pragma: no cover
-
-                    device_key = winreg.OpenKey(
-                        lm, rf"SYSTEM\CurrentControlSet\Enum\{pnp_id}"
-                    )
-
-                    try:
-                        # Get ConfigFlags for this device
-                        (flags, ttype) = winreg.QueryValueEx(device_key, "ConfigFlags")
-
-                        if ttype != winreg.REG_DWORD:
-                            raise ValueError  # pragma: no cover
-
-                        # Based on experimentation, bit 0x1 indicates that the
-                        # device is disabled.
-                        #
-                        # XXXRTH I suspect we really want to & with 0x03 so
-                        # that CONFIGFLAGS_REMOVED devices are also ignored,
-                        # but we're shifting to WMI as ConfigFlags is not
-                        # supposed to be used.
-                        return not flags & 0x1
-
-                    finally:
-                        device_key.Close()
-                finally:
-                    connection_key.Close()
-            except Exception:  # pragma: no cover
-                return False
+            pass
 
         def get(self):
             """Extract resolver configuration from the Windows registry."""
