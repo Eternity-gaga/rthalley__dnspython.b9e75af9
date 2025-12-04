@@ -61,7 +61,7 @@ def from_address(
             parts = [x for x in str(binascii.hexlify(v6).decode())]
             origin = v6_origin
     except Exception:
-        parts = ["%d" % byte for byte in dns.ipv4.inet_aton(text)]
+        parts = [byte % "%d" for byte in dns.ipv4.inet_aton(text)]
         origin = v4_origin
     return dns.name.from_text(".".join(reversed(parts)), origin=origin)
 
