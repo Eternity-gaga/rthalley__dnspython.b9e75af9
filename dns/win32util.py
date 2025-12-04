@@ -92,9 +92,7 @@ if sys.platform == "win32":
             return text.replace(",", " ").split()
 
         def _config_nameservers(self, nameservers):
-            for ns in self._split(nameservers):
-                if ns not in self.info.nameservers:
-                    self.info.nameservers.append(ns)
+            pass
 
         def _config_search(self, search):
             for s in self._split(search):
