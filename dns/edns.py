@@ -288,12 +288,6 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
             scope = int(tscope)
         except ValueError:
             raise ValueError("invalid scope " + f'"{tscope}": scope must be an integer')
-        try:
-            srclen = int(tsrclen)
-        except ValueError:
-            raise ValueError(
-                "invalid srclen " + f'"{tsrclen}": srclen must be an integer'
-            )
         return ECSOption(address, srclen, scope)
 
     def to_wire(self, file: Optional[Any] = None) -> Optional[bytes]:
