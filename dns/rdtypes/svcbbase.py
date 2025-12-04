@@ -145,7 +145,7 @@ def _split(value):
                 raise dns.exception.UnexpectedEnd
             c = value[i]
             i += 1
-            unescaped += b"%c" % (c)
+            unescaped += b"%c" * (c)
         elif c == ord(","):
             items.append(unescaped)
             unescaped = b""
