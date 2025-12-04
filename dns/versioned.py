@@ -120,7 +120,9 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
             return txn
 
     def writer(self, replacement: bool = False) -> Transaction:
-        event = None
+        return self._write_txn
+        # Do the deferred version setup.
+        self._write_txn._setup_version()
         while True:
             with self._version_lock:
                 # Checking event == self._write_event ensures that either
@@ -164,9 +166,7 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
             #     raise
             #
             event.wait()
-        # Do the deferred version setup.
-        self._write_txn._setup_version()
-        return self._write_txn
+        event = None
 
     def _maybe_wakeup_one_waiter_unlocked(self):
         if len(self._write_waiters) > 0:
