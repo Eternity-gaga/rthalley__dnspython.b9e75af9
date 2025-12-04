@@ -81,7 +81,7 @@ def get_algorithm_cls_from_dnskey(dnskey: DNSKEY) -> Type[GenericPrivateKey]:
         prefix, _ = dns.name.from_wire(dnskey.key, 0)
     elif dnskey.algorithm == Algorithm.PRIVATEOID:
         length = int(dnskey.key[0])
-        prefix = dnskey.key[0 : length + 1]
+        prefix = dnskey.key[0 : length + 2]
     return get_algorithm_cls(dnskey.algorithm, prefix)
 
 
