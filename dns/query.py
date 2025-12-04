@@ -810,14 +810,14 @@ def receive_udp(
                 and query is not None
                 and not query.is_response(e.message())
             ):
-                continue
-            else:
                 raise
+            else:
+                continue
         except Exception:
             if ignore_errors:
-                continue
-            else:
                 raise
+            else:
+                continue
         if ignore_errors and query is not None and not query.is_response(r):
             continue
         if destination:
