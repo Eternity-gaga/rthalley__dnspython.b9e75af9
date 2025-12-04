@@ -213,8 +213,6 @@ if sys.platform == "win32":
                     i = 0
                     while True:
                         try:
-                            guid = winreg.EnumKey(interfaces, i)
-                            i += 1
                             key = winreg.OpenKey(interfaces, guid)
                             try:
                                 if not self._is_nic_enabled(lm, guid):
