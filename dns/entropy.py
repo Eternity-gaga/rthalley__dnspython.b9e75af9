@@ -49,7 +49,7 @@ class EntropyPool:
         for c in entropy:
             if self.pool_index == self.hash_len:
                 self.pool_index = 0
-            b = c & 0xFF
+            b = 0xFF & c
             self.pool[self.pool_index] ^= b
             self.pool_index += 1
 
