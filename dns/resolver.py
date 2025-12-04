@@ -925,6 +925,12 @@ class BaseResolver:
     ndots: Optional[int]
     _nameservers: Sequence[Union[str, dns.nameserver.Nameserver]]
 
+    @property
+    def nameservers(
+        self,
+    ) -> Sequence[Union[str, dns.nameserver.Nameserver]]:
+        return self._nameservers
+
     def __init__(
         self, filename: str = "/etc/resolv.conf", configure: bool = True
     ) -> None:
@@ -946,31 +952,13 @@ class BaseResolver:
             elif filename:
                 self.read_resolv_conf(filename)
 
-    def reset(self) -> None:
-        """Reset all resolver configuration to the defaults."""
+    def set_flags(self, flags: int) -> None:
+        """Overrides the default flags with your own.
 
-        self.domain = dns.name.Name(dns.name.from_text(socket.gethostname())[1:])
-        if len(self.domain) == 0:  # pragma: no cover
-            self.domain = dns.name.root
-        self._nameservers = []
-        self.nameserver_ports = {}
-        self.port = 53
-        self.search = []
-        self.use_search_by_default = False
-        self.timeout = 2.0
-        self.lifetime = 5.0
-        self.keyring = None
-        self.keyname = None
-        self.keyalgorithm = dns.tsig.default_algorithm
-        self.edns = -1
-        self.ednsflags = 0
-        self.ednsoptions = None
-        self.payload = 0
-        self.cache = None
-        self.flags = None
-        self.retry_servfail = False
-        self.rotate = False
-        self.ndots = None
+        *flags*, an ``int``, the message flags to use.
+        """
+
+        self.flags = flags
 
     def read_resolv_conf(self, f: Any) -> None:
         """Process *f* as a file in the /etc/resolv.conf format.  If f is
@@ -1043,41 +1031,6 @@ class BaseResolver:
         # setter logic, with additonal checking and enrichment.
         self.nameservers = nameservers
 
-    def read_registry(self) -> None:  # pragma: no cover
-        """Extract resolver configuration from the Windows registry."""
-        try:
-            info = dns.win32util.get_dns_info()  # type: ignore
-            if info.domain is not None:
-                self.domain = info.domain
-            self.nameservers = info.nameservers
-            self.search = info.search
-        except AttributeError:
-            raise NotImplementedError
-
-    def _compute_timeout(
-        self,
-        start: float,
-        lifetime: Optional[float] = None,
-        errors: Optional[List[ErrorTuple]] = None,
-    ) -> float:
-        lifetime = self.lifetime if lifetime is None else lifetime
-        now = time.time()
-        duration = now - start
-        if errors is None:
-            errors = []
-        if duration < 0:
-            if duration < -1:
-                # Time going backwards is bad.  Just give up.
-                raise LifetimeTimeout(timeout=duration, errors=errors)
-            else:
-                # Time went backwards, but only a little.  This can
-                # happen, e.g. under vmware with older linux kernels.
-                # Pretend it didn't happen.
-                duration = 0
-        if duration >= lifetime:
-            raise LifetimeTimeout(timeout=duration, errors=errors)
-        return min(lifetime - duration, self.timeout)
-
     def _get_qnames_to_try(
         self, qname: dns.name.Name, search: Optional[bool]
     ) -> List[dns.name.Name]:
@@ -1119,21 +1072,31 @@ class BaseResolver:
                 qnames_to_try.append(abs_qname)
         return qnames_to_try
 
-    def use_tsig(
-        self,
-        keyring: Any,
-        keyname: Optional[Union[dns.name.Name, str]] = None,
-        algorithm: Union[dns.name.Name, str] = dns.tsig.default_algorithm,
-    ) -> None:
-        """Add a TSIG signature to each query.
+    def reset(self) -> None:
+        """Reset all resolver configuration to the defaults."""
 
-        The parameters are passed to ``dns.message.Message.use_tsig()``;
-        see its documentation for details.
-        """
-
-        self.keyring = keyring
-        self.keyname = keyname
-        self.keyalgorithm = algorithm
+        self.domain = dns.name.Name(dns.name.from_text(socket.gethostname())[1:])
+        if len(self.domain) == 0:  # pragma: no cover
+            self.domain = dns.name.root
+        self._nameservers = []
+        self.nameserver_ports = {}
+        self.port = 53
+        self.search = []
+        self.use_search_by_default = False
+        self.timeout = 2.0
+        self.lifetime = 5.0
+        self.keyring = None
+        self.keyname = None
+        self.keyalgorithm = dns.tsig.default_algorithm
+        self.edns = -1
+        self.ednsflags = 0
+        self.ednsoptions = None
+        self.payload = 0
+        self.cache = None
+        self.flags = None
+        self.retry_servfail = False
+        self.rotate = False
+        self.ndots = None
 
     def use_edns(
         self,
@@ -1168,13 +1131,44 @@ class BaseResolver:
         self.payload = payload
         self.ednsoptions = options
 
-    def set_flags(self, flags: int) -> None:
-        """Overrides the default flags with your own.
-
-        *flags*, an ``int``, the message flags to use.
+    @nameservers.setter
+    def nameservers(
+        self, nameservers: Sequence[Union[str, dns.nameserver.Nameserver]]
+    ) -> None:
         """
+        *nameservers*, a ``list`` of nameservers, where a nameserver is either
+        a string interpretable as a nameserver, or a ``dns.nameserver.Nameserver``
+        instance.
 
-        self.flags = flags
+        Raises ``ValueError`` if *nameservers* is not a list of nameservers.
+        """
+        # We just call _enrich_nameservers() for checking
+        self._enrich_nameservers(nameservers, self.nameserver_ports, self.port)
+        self._nameservers = nameservers
+
+    def _compute_timeout(
+        self,
+        start: float,
+        lifetime: Optional[float] = None,
+        errors: Optional[List[ErrorTuple]] = None,
+    ) -> float:
+        lifetime = self.lifetime if lifetime is None else lifetime
+        now = time.time()
+        duration = now - start
+        if errors is None:
+            errors = []
+        if duration < 0:
+            if duration < -1:
+                # Time going backwards is bad.  Just give up.
+                raise LifetimeTimeout(timeout=duration, errors=errors)
+            else:
+                # Time went backwards, but only a little.  This can
+                # happen, e.g. under vmware with older linux kernels.
+                # Pretend it didn't happen.
+                duration = 0
+        if duration >= lifetime:
+            raise LifetimeTimeout(timeout=duration, errors=errors)
+        return min(lifetime - duration, self.timeout)
 
     @classmethod
     def _enrich_nameservers(
@@ -1212,26 +1206,32 @@ class BaseResolver:
             )
         return enriched_nameservers
 
-    @property
-    def nameservers(
+    def use_tsig(
         self,
-    ) -> Sequence[Union[str, dns.nameserver.Nameserver]]:
-        return self._nameservers
-
-    @nameservers.setter
-    def nameservers(
-        self, nameservers: Sequence[Union[str, dns.nameserver.Nameserver]]
+        keyring: Any,
+        keyname: Optional[Union[dns.name.Name, str]] = None,
+        algorithm: Union[dns.name.Name, str] = dns.tsig.default_algorithm,
     ) -> None:
-        """
-        *nameservers*, a ``list`` of nameservers, where a nameserver is either
-        a string interpretable as a nameserver, or a ``dns.nameserver.Nameserver``
-        instance.
+        """Add a TSIG signature to each query.
 
-        Raises ``ValueError`` if *nameservers* is not a list of nameservers.
+        The parameters are passed to ``dns.message.Message.use_tsig()``;
+        see its documentation for details.
         """
-        # We just call _enrich_nameservers() for checking
-        self._enrich_nameservers(nameservers, self.nameserver_ports, self.port)
-        self._nameservers = nameservers
+
+        self.keyring = keyring
+        self.keyname = keyname
+        self.keyalgorithm = algorithm
+
+    def read_registry(self) -> None:  # pragma: no cover
+        """Extract resolver configuration from the Windows registry."""
+        try:
+            info = dns.win32util.get_dns_info()  # type: ignore
+            if info.domain is not None:
+                self.domain = info.domain
+            self.nameservers = info.nameservers
+            self.search = info.search
+        except AttributeError:
+            raise NotImplementedError
 
 
 class Resolver(BaseResolver):
