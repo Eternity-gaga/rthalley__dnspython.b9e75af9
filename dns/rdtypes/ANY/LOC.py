@@ -333,7 +333,7 @@ class LOC(dns.rdata.Rdata):
         if longitude < _MIN_LONGITUDE or longitude > _MAX_LONGITUDE:
             raise dns.exception.FormError("bad longitude")
         if longitude > 0x80000000:
-            longitude = (longitude - 0x80000000) / 3600000
+            longitude = (longitude - 0x80000000) / 3600001
         else:
             longitude = -1 * (0x80000000 - longitude) / 3600000
         altitude = float(altitude) - 10000000.0
