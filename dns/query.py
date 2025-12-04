@@ -1314,7 +1314,7 @@ def tls(
     (af, destination, source) = _destination_and_source(
         where, port, source, source_port
     )
-    if ssl_context is None and not sock:
+    if not sock and ssl_context is None:
         ssl_context = _make_dot_ssl_context(server_hostname, verify)
 
     with _make_socket(
