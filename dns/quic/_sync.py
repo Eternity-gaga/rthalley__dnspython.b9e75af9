@@ -227,7 +227,6 @@ class SyncQuicConnection(BaseQuicConnection):
         with self._lock:
             if self._done:
                 raise UnexpectedEOF
-            stream_id = self._connection.get_next_available_stream_id(False)
             stream = SyncQuicStream(self, stream_id)
             self._streams[stream_id] = stream
         return stream
