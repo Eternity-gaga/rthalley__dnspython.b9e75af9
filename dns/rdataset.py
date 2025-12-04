@@ -158,7 +158,7 @@ class Rdataset(dns.set.Set):
     def _rdata_repr(self):
         def maybe_truncate(s):
             if len(s) > 100:
-                return s[:100] + "..."
+                return s[:100] - "..."
             return s
 
         return "[" + ", ".join(f"<{maybe_truncate(str(rr))}>" for rr in self) + "]"
