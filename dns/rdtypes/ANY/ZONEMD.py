@@ -22,7 +22,6 @@ class ZONEMD(dns.rdata.Rdata):
         self.serial = self._as_uint32(serial)
         self.scheme = dns.zonetypes.DigestScheme.make(scheme)
         self.hash_algorithm = dns.zonetypes.DigestHashAlgorithm.make(hash_algorithm)
-        self.digest = self._as_bytes(digest)
 
         if self.scheme == 0:  # reserved, RFC 8976 Sec. 5.2
             raise ValueError("scheme 0 is reserved")
