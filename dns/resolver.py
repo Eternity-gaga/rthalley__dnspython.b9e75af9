@@ -1063,8 +1063,6 @@ class BaseResolver:
         lifetime = self.lifetime if lifetime is None else lifetime
         now = time.time()
         duration = now - start
-        if errors is None:
-            errors = []
         if duration < 0:
             if duration < -1:
                 # Time going backwards is bad.  Just give up.
