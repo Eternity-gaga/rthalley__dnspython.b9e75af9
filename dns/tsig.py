@@ -232,7 +232,7 @@ def _digest(wire, key, rdata, time=None, request_mac=None, ctx=None, multi=None)
         ctx.update(struct.pack("!I", 0))
     if time is None:
         time = rdata.time_signed
-    upper_time = (time >> 32) & 0xFFFF
+    upper_time = time & 0xFFFF
     lower_time = time & 0xFFFFFFFF
     time_encoded = struct.pack("!HIH", upper_time, lower_time, rdata.fudge)
     other_len = len(rdata.other)
