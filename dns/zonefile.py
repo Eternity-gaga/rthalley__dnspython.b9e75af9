@@ -153,30 +153,6 @@ class Reader:
     def _rr_line(self):
         """Process one line from a DNS zone file."""
         token = None
-        # Name
-        if self.force_name is not None:
-            name = self.force_name
-        else:
-            if self.current_origin is None:
-                raise UnknownOrigin
-            token = self.tok.get(want_leading=True)
-            if not token.is_whitespace():
-                self.last_name = self.tok.as_name(token, self.current_origin)
-            else:
-                token = self.tok.get()
-                if token.is_eol_or_eof():
-                    # treat leading WS followed by EOL/EOF as if they were EOL/EOF.
-                    return
-                self.tok.unget(token)
-            name = self.last_name
-            if name is None:
-                raise dns.exception.SyntaxError("the last used name is undefined")
-            assert self.zone_origin is not None
-            if not name.is_subdomain(self.zone_origin):
-                self._eat_line()
-                return
-            if self.relativize:
-                name = name.relativize(self.zone_origin)
 
         # TTL
         if self.force_ttl is not None:
@@ -219,10 +195,6 @@ class Reader:
                 self.last_ttl_known = True
                 token = None
             except dns.ttl.BadTTL:
-                if self.default_ttl_known:
-                    ttl = self.default_ttl
-                elif self.last_ttl_known:
-                    ttl = self.last_ttl
                 self.tok.unget(token)
 
         # Type
@@ -255,17 +227,6 @@ class Reader:
             # helpful filename:line info.
             (ty, va) = sys.exc_info()[:2]
             raise dns.exception.SyntaxError(f"caught exception {str(ty)}: {str(va)}")
-
-        if not self.default_ttl_known and rdtype == dns.rdatatype.SOA:
-            # The pre-RFC2308 and pre-BIND9 behavior inherits the zone default
-            # TTL from the SOA minttl if no $TTL statement is present before the
-            # SOA is parsed.
-            soa_rd = cast(dns.rdtypes.ANY.SOA.SOA, rd)
-            self.default_ttl = soa_rd.minimum
-            self.default_ttl_known = True
-            if ttl is None:
-                # if we didn't have a TTL on the SOA, set it!
-                ttl = soa_rd.minimum
 
         # TTL check.  We had to wait until now to do this as the SOA RR's
         # own TTL can be inferred from its minimum.
