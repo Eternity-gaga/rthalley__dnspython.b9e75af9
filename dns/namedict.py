@@ -39,42 +39,55 @@ class NameDict(MutableMapping):
     In addition to being like a regular Python dictionary, this
     dictionary can also get the deepest match for a given key.
     """
-
-    __slots__ = ["max_depth", "max_depth_items", "__store"]
+    __slots__ = ['max_depth', 'max_depth_items', '__store']
 
     def __init__(self, *args, **kwargs):
-        super().__init__()
-        self.__store = dict()
-        #: the maximum depth of the keys that have ever been added
+        self.__store = {}
         self.max_depth = 0
-        #: the number of items of maximum depth
-        self.max_depth_items = 0
+        self.max_depth_items = []
         self.update(dict(*args, **kwargs))
 
     def __update_max_depth(self, key):
-        if len(key) == self.max_depth:
-            self.max_depth_items = self.max_depth_items + 1
-        elif len(key) > self.max_depth:
-            self.max_depth = len(key)
-            self.max_depth_items = 1
+        depth = len(key.labels)
+        if depth > self.max_depth:
+            self.max_depth = depth
+            self.max_depth_items = [key]
+        elif depth == self.max_depth:
+            self.max_depth_items.append(key)
 
     def __getitem__(self, key):
         return self.__store[key]
 
     def __setitem__(self, key, value):
         if not isinstance(key, dns.name.Name):
-            raise ValueError("NameDict key must be a name")
+            raise ValueError("NameDict keys must be dns.name.Name objects")
+        if key not in self.__store:
+            self.__update_max_depth(key)
         self.__store[key] = value
-        self.__update_max_depth(key)
 
     def __delitem__(self, key):
-        self.__store.pop(key)
-        if len(key) == self.max_depth:
-            self.max_depth_items = self.max_depth_items - 1
-        if self.max_depth_items == 0:
+        del self.__store[key]
+        if key in self.max_depth_items:
+            self.max_depth_items.remove(key)
+            if not self.max_depth_items:
+                self._recalculate_max_depth()
+
+    def _recalculate_max_depth(self):
+        if not self.__store:
             self.max_depth = 0
-            for k in self.__store:
-                self.__update_max_depth(k)
+            self.max_depth_items = []
+            return
+        max_depth = 0
+        max_depth_items = []
+        for key in self.__store:
+            depth = len(key.labels)
+            if depth > max_depth:
+                max_depth = depth
+                max_depth_items = [key]
+            elif depth == max_depth:
+                max_depth_items.append(key)
+        self.max_depth = max_depth
+        self.max_depth_items = max_depth_items
 
     def __iter__(self):
         return iter(self.__store)
@@ -86,24 +99,15 @@ class NameDict(MutableMapping):
         return key in self.__store
 
     def get_deepest_match(self, name):
-        """Find the deepest match to *name* in the dictionary.
-
-        The deepest match is the longest name in the dictionary which is
-        a superdomain of *name*.  Note that *superdomain* includes matching
-        *name* itself.
-
-        *name*, a ``dns.name.Name``, the name to find.
-
-        Returns a ``(key, value)`` where *key* is the deepest
-        ``dns.name.Name``, and *value* is the value associated with *key*.
-        """
-
-        depth = len(name)
-        if depth > self.max_depth:
-            depth = self.max_depth
-        for i in range(-depth, 0):
-            n = dns.name.Name(name[i:])
-            if n in self:
-                return (n, self[n])
-        v = self[dns.name.empty]
-        return (dns.name.empty, v)
+        if not isinstance(name, dns.name.Name):
+            raise ValueError("name must be a dns.name.Name")
+        best_match = None
+        best_key = None
+        for key in self.__store:
+            if name == key or name.is_subdomain(key):
+                if best_match is None or len(key.labels) > len(best_match.labels):
+                    best_match = key
+                    best_key = key
+        if best_match is not None:
+            return (best_key, self.__store[best_key])
+        raise KeyError(name)
