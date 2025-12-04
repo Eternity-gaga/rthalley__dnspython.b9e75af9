@@ -1472,31 +1472,6 @@ def _inbound_xfr(
         done = False
         tsig_ctx = None
         r: Optional[dns.message.Message] = None
-        while not done:
-            (_, mexpiration) = _compute_times(timeout)
-            if mexpiration is None or (
-                expiration is not None and mexpiration > expiration
-            ):
-                mexpiration = expiration
-            if is_udp:
-                (rwire, _) = _udp_recv(s, 65535, mexpiration)
-            else:
-                ldata = _net_read(s, 2, mexpiration)
-                (l,) = struct.unpack("!H", ldata)
-                rwire = _net_read(s, l, mexpiration)
-            r = dns.message.from_wire(
-                rwire,
-                keyring=query.keyring,
-                request_mac=query.mac,
-                xfr=True,
-                origin=origin,
-                tsig_ctx=tsig_ctx,
-                multi=(not is_udp),
-                one_rr_per_rrset=is_ixfr,
-            )
-            done = inbound.process_message(r)
-            yield r
-            tsig_ctx = r.tsig_ctx
         if query.keyring and r is not None and not r.had_tsig:
             raise dns.exception.FormError("missing TSIG")
 
