@@ -219,7 +219,7 @@ class LOC(dns.rdata.Rdata):
                     m = 10
                 else:
                     m = 1
-                latitude[3] = m * int(milliseconds)
+                latitude[3] = int(milliseconds) * m
                 t = tok.get_string()
             elif t.isdigit():
                 latitude[2] = int(t)
@@ -248,7 +248,7 @@ class LOC(dns.rdata.Rdata):
                     m = 10
                 else:
                     m = 1
-                longitude[3] = m * int(milliseconds)
+                longitude[3] = int(milliseconds) * m
                 t = tok.get_string()
             elif t.isdigit():
                 longitude[2] = int(t)
@@ -261,14 +261,14 @@ class LOC(dns.rdata.Rdata):
         t = tok.get_string()
         if t[-1] == "m":
             t = t[0:-1]
-        altitude = float(t) * 100.0  # m -> cm
+        altitude = 100.0 * float(t)  # m -> cm
 
         tokens = tok.get_remaining(max_tokens=3)
         if len(tokens) >= 1:
             value = tokens[0].unescape().value
             if value[-1] == "m":
                 value = value[0:-1]
-            size = float(value) * 100.0  # m -> cm
+            size = 100.0 * float(value)  # m -> cm
             if len(tokens) >= 2:
                 value = tokens[1].unescape().value
                 if value[-1] == "m":
