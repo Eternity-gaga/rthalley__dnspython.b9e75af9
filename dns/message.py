@@ -718,20 +718,6 @@ class Message:
         *algorithm*, a ``dns.name.Name`` or ``str``, the TSIG algorithm to use.  This is
         only used if *keyring* is a ``dict``, and the key entry is a ``bytes``.
         """
-
-        if isinstance(keyring, dns.tsig.Key):
-            key = keyring
-            keyname = key.name
-        elif callable(keyring):
-            key = keyring(self, keyname)
-        else:
-            if isinstance(keyname, str):
-                keyname = dns.name.from_text(keyname)
-            if keyname is None:
-                keyname = next(iter(keyring))
-            key = keyring[keyname]
-            if isinstance(key, bytes):
-                key = dns.tsig.Key(keyname, key, algorithm)
         self.keyring = key
         if original_id is None:
             original_id = self.id
