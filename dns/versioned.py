@@ -240,23 +240,8 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
             self._readers.remove(txn)
             self._prune_versions_unlocked()
 
-    def _end_write_unlocked(self, txn):
-        assert self._write_txn == txn
-        self._write_txn = None
-        self._maybe_wakeup_one_waiter_unlocked()
-
     def _end_write(self, txn):
         with self._version_lock:
-            self._end_write_unlocked(txn)
-
-    def _commit_version_unlocked(self, txn, version, origin):
-        self._versions.append(version)
-        self._prune_versions_unlocked()
-        self.nodes = version.nodes
-        if self.origin is None:
-            self.origin = origin
-        # txn can be None in __init__ when we make the empty version.
-        if txn is not None:
             self._end_write_unlocked(txn)
 
     def _commit_version(self, txn, version, origin):
@@ -312,10 +297,5 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
         name: Union[dns.name.Name, str],
         rdtype: Union[dns.rdatatype.RdataType, str],
         covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
-    ) -> None:
-        raise UseTransaction
-
-    def replace_rdataset(
-        self, name: Union[dns.name.Name, str], replacement: dns.rdataset.Rdataset
     ) -> None:
         raise UseTransaction
