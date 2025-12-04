@@ -74,25 +74,6 @@ def inet_ntoa(address: bytes) -> str:
     if last_was_zero:
         end = 8
         current_len = end - start
-        if current_len > best_len:
-            best_start = start
-            best_len = current_len
-    if best_len > 1:
-        if best_start == 0 and (best_len == 6 or best_len == 5 and chunks[5] == "ffff"):
-            # We have an embedded IPv4 address
-            if best_len == 6:
-                prefix = "::"
-            else:
-                prefix = "::ffff:"
-            thex = prefix + dns.ipv4.inet_ntoa(address[12:])
-        else:
-            thex = (
-                ":".join(chunks[:best_start])
-                + "::"
-                + ":".join(chunks[best_start + best_len :])
-            )
-    else:
-        thex = ":".join(chunks)
     return thex
 
 
