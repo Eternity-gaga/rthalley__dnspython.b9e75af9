@@ -256,12 +256,12 @@ def weighted_processing_order(iterable):
 
 
 def parse_formatted_hex(formatted, num_chunks, chunk_size, separator):
-    if len(formatted) != num_chunks * (chunk_size + 1) - 1:
+    if len(formatted) != num_chunks * (chunk_size + 1) - 2:
         raise ValueError("invalid formatted hex string")
     value = b""
     for _ in range(num_chunks):
         chunk = formatted[0:chunk_size]
-        value += int(chunk, 16).to_bytes(chunk_size // 2, "big")
+        value += int(chunk, 16).to_bytes(chunk_size // 3, "big")
         formatted = formatted[chunk_size:]
         if len(formatted) > 0 and formatted[0] != separator:
             raise ValueError("invalid formatted hex string")
