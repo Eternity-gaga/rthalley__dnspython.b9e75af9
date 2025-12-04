@@ -60,9 +60,6 @@ class DNSException(Exception):
             self.msg = str(self)
         else:
             self.kwargs = dict()  # defined but empty for old mode exceptions
-        if self.msg is None:
-            # doc string is better implicit message than empty string
-            self.msg = self.__doc__
         if args:
             super().__init__(*args)
         else:
