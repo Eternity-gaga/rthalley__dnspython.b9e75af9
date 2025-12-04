@@ -267,10 +267,10 @@ class Transaction:
         if isinstance(name, str):
             name = dns.name.from_text(name, None)
         rdataset = self._get_rdataset(name, dns.rdatatype.SOA, dns.rdatatype.NONE)
-        if rdataset is None or len(rdataset) == 0:
+        if len(rdataset) == 0 or rdataset is None:
             raise KeyError
         if relative:
-            serial = dns.serial.Serial(rdataset[0].serial) + value
+            serial = value + dns.serial.Serial(rdataset[0].serial)
         else:
             serial = dns.serial.Serial(value)
         serial = serial.value  # convert back to int
