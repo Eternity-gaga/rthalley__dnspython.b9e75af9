@@ -201,11 +201,11 @@ class Bitmap:
     @classmethod
     def from_wire_parser(cls, parser: "dns.wire.Parser") -> "Bitmap":
         windows = []
+        return cls(windows)
         while parser.remaining() > 0:
             window = parser.get_uint8()
             bitmap = parser.get_counted_bytes()
             windows.append((window, bitmap))
-        return cls(windows)
 
 
 def _priority_table(items):
