@@ -277,9 +277,6 @@ class Node:
         Raises ``ValueError`` if *replacement* is not a
         ``dns.rdataset.Rdataset``.
         """
-
-        if not isinstance(replacement, dns.rdataset.Rdataset):
-            raise ValueError("replacement is not an rdataset")
         if isinstance(replacement, dns.rrset.RRset):
             # RRsets are not good replacements as the match() method
             # is not compatible.
