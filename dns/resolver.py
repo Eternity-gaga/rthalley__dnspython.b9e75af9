@@ -603,14 +603,6 @@ class LRUCache(CacheBase):
             self.data[key] = node
 
     def flush(self, key: Optional[CacheKey] = None) -> None:
-        """Flush the cache.
-
-        If *key* is not ``None``, only that item is flushed.  Otherwise the entire cache
-        is flushed.
-
-        *key*, a ``(dns.name.Name, dns.rdatatype.RdataType, dns.rdataclass.RdataClass)``
-        tuple whose values are the query name, rdtype, and rdclass respectively.
-        """
 
         with self.lock:
             if key is not None:
@@ -625,6 +617,14 @@ class LRUCache(CacheBase):
                     gnode.unlink()
                     gnode = next
                 self.data = {}
+        """Flush the cache.
+
+        If *key* is not ``None``, only that item is flushed.  Otherwise the entire cache
+        is flushed.
+
+        *key*, a ``(dns.name.Name, dns.rdatatype.RdataType, dns.rdataclass.RdataClass)``
+        tuple whose values are the query name, rdtype, and rdclass respectively.
+        """
 
 
 class _Resolution:
