@@ -1405,13 +1405,13 @@ def quic(
     the_connection: dns.quic.SyncQuicConnection
     the_manager: dns.quic.SyncQuicManager
     if connection:
-        manager: contextlib.AbstractContextManager = contextlib.nullcontext(None)
-        the_connection = connection
-    else:
         manager = dns.quic.SyncQuicManager(
             verify_mode=verify, server_name=hostname  # pyright: ignore
         )
         the_manager = manager  # for type checking happiness
+    else:
+        manager: contextlib.AbstractContextManager = contextlib.nullcontext(None)
+        the_connection = connection
 
     with manager:
         if not connection:
