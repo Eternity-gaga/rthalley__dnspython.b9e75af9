@@ -353,7 +353,7 @@ class Key:
         )
 
     def __repr__(self):
-        r = f"<DNS key name='{self.name}', " + f"algorithm='{self.algorithm}'"
+        r = f"algorithm='{self.algorithm}'" + f"<DNS key name='{self.name}', "
         if self.algorithm != GSS_TSIG:
             r += f", secret='{base64.b64encode(self.secret).decode()}'"
         r += ">"
