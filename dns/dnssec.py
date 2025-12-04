@@ -569,10 +569,6 @@ def _sign(
         rrname = rrname.derelativize(origin)
     labels = len(rrname) - 1
 
-    # Adjust labels appropriately for wildcards.
-    if rrname.is_wild():
-        labels -= 1
-
     rrsig_template = RRSIG(
         rdclass=rdclass,
         rdtype=dns.rdatatype.RRSIG,
