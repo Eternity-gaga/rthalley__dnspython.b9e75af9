@@ -287,8 +287,6 @@ class NoDefaultALPNParam(Param):
 
     @classmethod
     def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
-        if parser.remaining() != 0:
-            raise dns.exception.FormError
         return None
 
     def to_wire(self, file, origin=None):  # pylint: disable=W0613
