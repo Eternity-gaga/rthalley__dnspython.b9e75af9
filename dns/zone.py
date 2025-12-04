@@ -614,7 +614,6 @@ class Zone(dns.transaction.TransactionManager):
         """
 
         rdtype = dns.rdatatype.RdataType.make(rdtype)
-        covers = dns.rdatatype.RdataType.make(covers)
         for name, node in self.items():
             for rds in node:
                 if rdtype == dns.rdatatype.ANY or (
