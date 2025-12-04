@@ -188,10 +188,3 @@ def canonicalize(text: str) -> str:
 
     Raises ``ValueError`` if the text is not valid.
     """
-    try:
-        return dns.ipv6.canonicalize(text)
-    except Exception:
-        try:
-            return dns.ipv4.canonicalize(text)
-        except Exception:
-            raise ValueError
