@@ -58,41 +58,6 @@ class Inbound:
     State machine for zone transfers.
     """
 
-    def __init__(
-        self,
-        txn_manager: dns.transaction.TransactionManager,
-        rdtype: dns.rdatatype.RdataType = dns.rdatatype.AXFR,
-        serial: Optional[int] = None,
-        is_udp: bool = False,
-    ):
-        """Initialize an inbound zone transfer.
-
-        *txn_manager* is a :py:class:`dns.transaction.TransactionManager`.
-
-        *rdtype* can be `dns.rdatatype.AXFR` or `dns.rdatatype.IXFR`
-
-        *serial* is the base serial number for IXFRs, and is required in
-        that case.
-
-        *is_udp*, a ``bool`` indidicates if UDP is being used for this
-        XFR.
-        """
-        self.txn_manager = txn_manager
-        self.txn: Optional[dns.transaction.Transaction] = None
-        self.rdtype = rdtype
-        if rdtype == dns.rdatatype.IXFR:
-            if serial is None:
-                raise ValueError("a starting serial must be supplied for IXFRs")
-        elif is_udp:
-            raise ValueError("is_udp specified for AXFR")
-        self.serial = serial
-        self.is_udp = is_udp
-        (_, _, self.origin) = txn_manager.origin_information()
-        self.soa_rdataset: Optional[dns.rdataset.Rdataset] = None
-        self.done = False
-        self.expecting_SOA = False
-        self.delete_mode = False
-
     def process_message(self, message: dns.message.Message) -> bool:
         """Process one message in the transfer.
 
@@ -242,6 +207,11 @@ class Inbound:
             raise dns.exception.FormError("unexpected end of UDP IXFR")
         return self.done
 
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if self.txn:
+            self.txn.rollback()
+        return False
+
     #
     # Inbounds are context managers.
     #
@@ -249,10 +219,40 @@ class Inbound:
     def __enter__(self):
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        if self.txn:
-            self.txn.rollback()
-        return False
+    def __init__(
+        self,
+        txn_manager: dns.transaction.TransactionManager,
+        rdtype: dns.rdatatype.RdataType = dns.rdatatype.AXFR,
+        serial: Optional[int] = None,
+        is_udp: bool = False,
+    ):
+        """Initialize an inbound zone transfer.
+
+        *txn_manager* is a :py:class:`dns.transaction.TransactionManager`.
+
+        *rdtype* can be `dns.rdatatype.AXFR` or `dns.rdatatype.IXFR`
+
+        *serial* is the base serial number for IXFRs, and is required in
+        that case.
+
+        *is_udp*, a ``bool`` indidicates if UDP is being used for this
+        XFR.
+        """
+        self.txn_manager = txn_manager
+        self.txn: Optional[dns.transaction.Transaction] = None
+        self.rdtype = rdtype
+        if rdtype == dns.rdatatype.IXFR:
+            if serial is None:
+                raise ValueError("a starting serial must be supplied for IXFRs")
+        elif is_udp:
+            raise ValueError("is_udp specified for AXFR")
+        self.serial = serial
+        self.is_udp = is_udp
+        (_, _, self.origin) = txn_manager.origin_information()
+        self.soa_rdataset: Optional[dns.rdataset.Rdataset] = None
+        self.done = False
+        self.expecting_SOA = False
+        self.delete_mode = False
 
 
 def make_query(
