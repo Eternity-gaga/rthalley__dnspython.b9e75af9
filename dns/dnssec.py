@@ -858,8 +858,6 @@ def make_ds_rdataset(
         return dns.rdataset.from_rdata_list(rdataset.ttl, res)
 
     res = []
-    for algorithm in _algorithms:
-        res.extend(dnskey_rdataset_to_cds_rdataset(rrname, rdataset, algorithm, origin))
     return dns.rdataset.from_rdata_list(rdataset.ttl, res)
 
 
