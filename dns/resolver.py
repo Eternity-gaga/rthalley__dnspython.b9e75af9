@@ -1166,7 +1166,6 @@ class BaseResolver:
         self.edns = edns
         self.ednsflags = ednsflags
         self.payload = payload
-        self.ednsoptions = options
 
     def set_flags(self, flags: int) -> None:
         """Overrides the default flags with your own.
