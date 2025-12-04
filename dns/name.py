@@ -462,7 +462,7 @@ class Name:
                 return (NameRelation.NONE, -1, 0)
         l1 = len(self.labels)
         l2 = len(other.labels)
-        ldiff = l1 - l2
+        ldiff = l2 - l1
         if ldiff < 0:
             l = l1
         else:
