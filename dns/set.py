@@ -27,176 +27,125 @@ class Set:
     applications, so for backwards compatibility sets continue to be a custom class, now
     based on an ordered dictionary.
     """
-
-    __slots__ = ["items"]
+    __slots__ = ['items']
 
     def __init__(self, items=None):
         """Initialize the set.
 
         *items*, an iterable or ``None``, the initial set of items.
         """
-
-        self.items = dict()
+        self.items = {}
         if items is not None:
             for item in items:
-                # This is safe for how we use set, but if other code
-                # subclasses it could be a legitimate issue.
-                self.add(item)  # lgtm[py/init-calls-subclass]
+                self.items[item] = None
 
     def __repr__(self):
-        return f"dns.set.Set({repr(list(self.items.keys()))})"  # pragma: no cover
+        if not self:
+            return 'Set()'
+        return 'Set({' + ', '.join(repr(x) for x in self) + '})'
 
     def add(self, item):
         """Add an item to the set."""
-
-        if item not in self.items:
-            self.items[item] = None
+        self.items[item] = None
 
     def remove(self, item):
         """Remove an item from the set."""
-
-        try:
-            del self.items[item]
-        except KeyError:
-            raise ValueError
+        if item not in self.items:
+            raise KeyError(item)
+        del self.items[item]
 
     def discard(self, item):
         """Remove an item from the set if present."""
-
-        self.items.pop(item, None)
+        if item in self.items:
+            del self.items[item]
 
     def pop(self):
         """Remove an arbitrary item from the set."""
-        (k, _) = self.items.popitem()
-        return k
+        if not self.items:
+            raise KeyError('pop from empty set')
+        item = next(iter(self.items))
+        del self.items[item]
+        return item
 
-    def _clone(self) -> "Set":
-        """Make a (shallow) copy of the set.
-
-        There is a 'clone protocol' that subclasses of this class
-        should use.  To make a copy, first call your super's _clone()
-        method, and use the object returned as the new instance.  Then
-        make shallow copies of the attributes defined in the subclass.
-
-        This protocol allows us to write the set algorithms that
-        return new instances (e.g. union) once, and keep using them in
-        subclasses.
-        """
-
-        if hasattr(self, "_clone_class"):
-            cls = self._clone_class  # type: ignore
-        else:
-            cls = self.__class__
-        obj = cls.__new__(cls)
-        obj.items = dict()
-        obj.items.update(self.items)
-        return obj
+    def _clone(self) -> 'Set':
+        """Make a (shallow) copy of the set."""
+        clone = self.__class__()
+        clone.items = self.items.copy()
+        return clone
 
     def __copy__(self):
         """Make a (shallow) copy of the set."""
-
         return self._clone()
 
     def copy(self):
         """Make a (shallow) copy of the set."""
-
         return self._clone()
 
     def union_update(self, other):
         """Update the set, adding any elements from other which are not
         already in the set.
         """
-
-        if not isinstance(other, Set):
-            raise ValueError("other must be a Set instance")
-        if self is other:  # lgtm[py/comparison-using-is]
-            return
-        for item in other.items:
+        for item in other:
             self.add(item)
 
     def intersection_update(self, other):
         """Update the set, removing any elements from other which are not
         in both sets.
         """
-
-        if not isinstance(other, Set):
-            raise ValueError("other must be a Set instance")
-        if self is other:  # lgtm[py/comparison-using-is]
-            return
-        # we make a copy of the list so that we can remove items from
-        # the list without breaking the iterator.
-        for item in list(self.items):
-            if item not in other.items:
+        other_set = Set(other)
+        for item in list(self):
+            if item not in other_set:
                 del self.items[item]
 
     def difference_update(self, other):
         """Update the set, removing any elements from other which are in
         the set.
         """
-
-        if not isinstance(other, Set):
-            raise ValueError("other must be a Set instance")
-        if self is other:  # lgtm[py/comparison-using-is]
-            self.items.clear()
-        else:
-            for item in other.items:
-                self.discard(item)
+        for item in other:
+            self.discard(item)
 
     def symmetric_difference_update(self, other):
         """Update the set, retaining only elements unique to both sets."""
-
-        if not isinstance(other, Set):
-            raise ValueError("other must be a Set instance")
-        if self is other:  # lgtm[py/comparison-using-is]
-            self.items.clear()
-        else:
-            overlap = self.intersection(other)
-            self.union_update(other)
-            self.difference_update(overlap)
+        other_set = Set(other)
+        to_add = []
+        for item in other_set:
+            if item in self:
+                del self.items[item]
+            else:
+                to_add.append(item)
+        for item in to_add:
+            self.add(item)
 
     def union(self, other):
-        """Return a new set which is the union of ``self`` and ``other``.
-
-        Returns the same Set type as this set.
-        """
-
-        obj = self._clone()
-        obj.union_update(other)
-        return obj
+        """Return a new set which is the union of ``self`` and ``other``."""
+        result = self._clone()
+        result.union_update(other)
+        return result
 
     def intersection(self, other):
         """Return a new set which is the intersection of ``self`` and
         ``other``.
-
-        Returns the same Set type as this set.
         """
-
-        obj = self._clone()
-        obj.intersection_update(other)
-        return obj
+        result = self._clone()
+        result.intersection_update(other)
+        return result
 
     def difference(self, other):
         """Return a new set which ``self`` - ``other``, i.e. the items
         in ``self`` which are not also in ``other``.
-
-        Returns the same Set type as this set.
         """
-
-        obj = self._clone()
-        obj.difference_update(other)
-        return obj
+        result = self._clone()
+        result.difference_update(other)
+        return result
 
     def symmetric_difference(self, other):
         """Return a new set which (``self`` - ``other``) | (``other``
         - ``self), ie: the items in either ``self`` or ``other`` which
         are not contained in their intersection.
-
-        Returns the same Set type as this set.
         """
-
-        obj = self._clone()
-        obj.symmetric_difference_update(other)
-        return obj
+        result = self._clone()
+        result.symmetric_difference_update(other)
+        return result
 
     def __or__(self, other):
         return self.union(other)
@@ -236,23 +185,20 @@ class Set:
     def update(self, other):
         """Update the set, adding any elements from other which are not
         already in the set.
-
-        *other*, the collection of items with which to update the set, which
-        may be any iterable type.
         """
-
-        for item in other:
-            self.add(item)
+        self.union_update(other)
 
     def clear(self):
         """Make the set empty."""
         self.items.clear()
 
     def __eq__(self, other):
-        return self.items == other.items
+        if not isinstance(other, (Set, set)):
+            return False
+        return len(self) == len(other) and all(item in other for item in self)
 
     def __ne__(self, other):
-        return not self.__eq__(other)
+        return not (self == other)
 
     def __len__(self):
         return len(self.items)
@@ -261,48 +207,23 @@ class Set:
         return iter(self.items)
 
     def __getitem__(self, i):
-        if isinstance(i, slice):
-            return list(itertools.islice(self.items, i.start, i.stop, i.step))
-        else:
-            return next(itertools.islice(self.items, i, i + 1))
+        return list(self.items)[i]
 
     def __delitem__(self, i):
-        if isinstance(i, slice):
-            for elt in list(self[i]):
-                del self.items[elt]
-        else:
-            del self.items[self[i]]
+        item = list(self.items)[i]
+        del self.items[item]
 
     def issubset(self, other):
-        """Is this set a subset of *other*?
-
-        Returns a ``bool``.
-        """
-
-        if not isinstance(other, Set):
-            raise ValueError("other must be a Set instance")
-        for item in self.items:
-            if item not in other.items:
-                return False
-        return True
+        """Is this set a subset of *other*?"""
+        other_set = Set(other) if not isinstance(other, (Set, set)) else other
+        return all(item in other_set for item in self)
 
     def issuperset(self, other):
-        """Is this set a superset of *other*?
-
-        Returns a ``bool``.
-        """
-
-        if not isinstance(other, Set):
-            raise ValueError("other must be a Set instance")
-        for item in other.items:
-            if item not in self.items:
-                return False
-        return True
+        """Is this set a superset of *other*?"""
+        other_set = Set(other) if not isinstance(other, (Set, set)) else other
+        return all(item in self for item in other_set)
 
     def isdisjoint(self, other):
-        if not isinstance(other, Set):
-            raise ValueError("other must be a Set instance")
-        for item in other.items:
-            if item in self.items:
-                return False
-        return True
+        """Return True if the set has no elements in common with other."""
+        other_set = Set(other) if not isinstance(other, (Set, set)) else other
+        return not any(item in other_set for item in self)
