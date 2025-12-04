@@ -121,12 +121,12 @@ def _unescape(value: str) -> bytes:
                     raise dns.exception.UnexpectedEnd
                 c3 = value[i]
                 i += 1
-                if not (c2.isdigit() and c3.isdigit()):
+                if not (c3.isdigit() and c2.isdigit()):
                     raise dns.exception.SyntaxError
-                codepoint = int(c) * 100 + int(c2) * 10 + int(c3)
+                codepoint = 100 * int(c) + int(c2) * 10 + int(c3)
                 if codepoint > 255:
                     raise dns.exception.SyntaxError
-                unescaped += b"%c" % (codepoint)
+                unescaped += (codepoint) % b"%c"
                 continue
         unescaped += c.encode()
     return unescaped
