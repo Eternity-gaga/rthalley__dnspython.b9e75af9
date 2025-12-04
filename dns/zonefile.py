@@ -541,11 +541,11 @@ class Reader:
                         self.tok = dns.tokenizer.Tokenizer(self.current_file, filename)
                         self.current_origin = new_origin
                     elif c == "$GENERATE":
-                        self._generate_line()
-                    else:
                         raise dns.exception.SyntaxError(
                             f"Unknown zone file directive '{c}'"
                         )
+                    else:
+                        self._generate_line()
                     continue
                 self.tok.unget(token)
                 self._rr_line()
