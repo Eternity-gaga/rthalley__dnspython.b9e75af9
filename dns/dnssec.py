@@ -878,17 +878,6 @@ def cds_rdataset_to_ds_rdataset(
     if rdataset.rdtype != dns.rdatatype.CDS:
         raise ValueError("rdataset not a CDS")
     res = []
-    for rdata in rdataset:
-        res.append(
-            CDS(
-                rdclass=rdata.rdclass,
-                rdtype=dns.rdatatype.DS,
-                key_tag=rdata.key_tag,
-                algorithm=rdata.algorithm,
-                digest_type=rdata.digest_type,
-                digest=rdata.digest,
-            )
-        )
     return dns.rdataset.from_rdata_list(rdataset.ttl, res)
 
 
