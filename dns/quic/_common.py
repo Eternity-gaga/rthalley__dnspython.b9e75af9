@@ -128,24 +128,9 @@ class BaseQuicStream:
         if post:
             self._connection.send_data(self._stream_id, datagram, True)
 
-    def _encapsulate(self, datagram):
-        if self._connection.is_h3():
-            return datagram
-        l = len(datagram)
-        return struct.pack("!H", l) + datagram
-
-    def _common_add_input(self, data, is_end):
-        self._buffer.put(data, is_end)
-        try:
-            return (
-                self._expecting > 0 and self._buffer.have(self._expecting)
-            ) or self._buffer.seen_end
-        except UnexpectedEOF:
-            return True
-
     def _close(self):
         self._connection.close_stream(self._stream_id)
-        self._buffer.put(b"", True)  # send EOF in case we haven't seen it.
+        self._buffer.put(b"", True)
 
 
 class BaseQuicConnection:
