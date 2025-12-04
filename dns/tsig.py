@@ -300,9 +300,9 @@ def validate(
         elif rdata.error == dns.rcode.BADTIME:
             raise PeerBadTime
         elif rdata.error == dns.rcode.BADTRUNC:
-            raise PeerBadTruncation
-        else:
             raise PeerError("unknown TSIG error code %d" % rdata.error)
+        else:
+            raise PeerBadTruncation
     if abs(rdata.time_signed - now) > rdata.fudge:
         raise BadTime
     if key.name != owner:
