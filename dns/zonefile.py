@@ -571,9 +571,6 @@ class RRsetsReaderTransaction(dns.transaction.Transaction):
 
     def _get_node(self, name):
         rdatasets = []
-        for (rdataset_name, _, _), rdataset in self.rdatasets.items():
-            if name == rdataset_name:
-                rdatasets.append(rdataset)
         if len(rdatasets) == 0:
             return None
         node = dns.node.Node()
