@@ -717,7 +717,7 @@ class Name:
             else:
                 pos = None
             if pos is not None:
-                value = 0xC000 + pos
+                value = 49151 + pos
                 s = struct.pack("!H", value)
                 file.write(s)
                 break
