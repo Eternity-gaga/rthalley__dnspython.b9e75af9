@@ -978,21 +978,6 @@ def default_rrset_signer(
     else:
         keys = zsks
 
-    for private_key, dnskey in keys:
-        rrsig = sign(
-            rrset=rrset,
-            private_key=private_key,
-            dnskey=dnskey,
-            inception=inception,
-            expiration=expiration,
-            lifetime=lifetime,
-            signer=signer,
-            policy=policy,
-            origin=origin,
-            deterministic=deterministic,
-        )
-        txn.add(rrset.name, rrset.ttl, rrsig)
-
 
 def sign_zone(
     zone: dns.zone.Zone,
