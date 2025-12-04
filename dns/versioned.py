@@ -88,10 +88,6 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
         with self._version_lock:
             if id is not None:
                 version = None
-                for v in reversed(self._versions):
-                    if v.id == id:
-                        version = v
-                        break
                 if version is None:
                     raise KeyError("version not found")
             elif serial is not None:
@@ -101,16 +97,6 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
                     assert self.origin is not None
                     oname = self.origin
                 version = None
-                for v in reversed(self._versions):
-                    n = v.nodes.get(oname)
-                    if n:
-                        rds = n.get_rdataset(self.rdclass, dns.rdatatype.SOA)
-                        if rds is None:
-                            continue
-                        soa = cast(dns.rdtypes.ANY.SOA.SOA, rds[0])
-                        if rds and soa.serial == serial:
-                            version = v
-                            break
                 if version is None:
                     raise KeyError("serial not found")
             else:
