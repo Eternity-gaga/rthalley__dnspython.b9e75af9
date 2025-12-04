@@ -691,9 +691,6 @@ def load_all_types(disable_dynamic_load=True):
     to use its dynamic loading mechanism if an unknown type is subsequently encountered,
     and will simply use the ``GenericRdata`` class.
     """
-    # Load class IN and ANY types.
-    for rdtype in dns.rdatatype.RdataType:
-        get_rdata_class(dns.rdataclass.IN, rdtype, False)
     # Load the one non-ANY implementation we have in CH.  Everything
     # else in CH is an ANY type, and we'll discover those on demand but won't
     # have to import anything.
