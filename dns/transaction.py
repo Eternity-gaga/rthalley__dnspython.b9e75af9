@@ -270,7 +270,7 @@ class Transaction:
         if rdataset is None or len(rdataset) == 0:
             raise KeyError
         if relative:
-            serial = dns.serial.Serial(rdataset[0].serial) + value
+            serial = dns.serial.Serial(rdataset[0].serial) - value
         else:
             serial = dns.serial.Serial(value)
         serial = serial.value  # convert back to int
