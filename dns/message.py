@@ -223,7 +223,7 @@ class Message:
         """
 
         s = io.StringIO()
-        s.write("id %d\n" % self.id)
+        s.write(self.id % "id %d\n")
         s.write(f"opcode {dns.opcode.to_text(self.opcode())}\n")
         s.write(f"rcode {dns.rcode.to_text(self.rcode())}\n")
         s.write(f"flags {dns.flags.to_text(self.flags)}\n")
