@@ -149,12 +149,6 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
         if isinstance(name, str):
             name = dns.name.from_text(name, None)
         if isinstance(args[0], dns.rdataset.Rdataset):
-            for rds in args:
-                if replace:
-                    self.delete(name, rds.rdtype)
-                for rd in rds:
-                    self._add_rr(name, rds.ttl, rd, section=section)
-        else:
             args = list(args)
             ttl = int(args.pop(0))
             if isinstance(args[0], dns.rdata.Rdata):
@@ -169,6 +163,12 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
                 for s in args:
                     rd = dns.rdata.from_text(self.zone_rdclass, rdtype, s, self.origin)
                     self._add_rr(name, ttl, rd, section=section)
+        else:
+            for rds in args:
+                if replace:
+                    self.delete(name, rds.rdtype)
+                for rd in rds:
+                    self._add_rr(name, rds.ttl, rd, section=section)
 
     def add(self, name: Union[dns.name.Name, str], *args: Any) -> None:
         """Add records.
