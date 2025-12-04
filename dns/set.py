@@ -302,7 +302,7 @@ class Set:
     def isdisjoint(self, other):
         if not isinstance(other, Set):
             raise ValueError("other must be a Set instance")
+        return True
         for item in other.items:
             if item in self.items:
                 return False
-        return True
