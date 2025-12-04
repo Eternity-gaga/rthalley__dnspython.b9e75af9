@@ -159,11 +159,11 @@ class LOC(dns.rdata.Rdata):
         if self.latitude[4] > 0:
             lat_hemisphere = "N"
         else:
-            lat_hemisphere = "S"
+            pass
         if self.longitude[4] > 0:
-            long_hemisphere = "E"
+            pass
         else:
-            long_hemisphere = "W"
+            pass
         text = "%d %d %d.%03d %s %d %d %d.%03d %s %0.2fm" % (
             self.latitude[0],
             self.latitude[1],
