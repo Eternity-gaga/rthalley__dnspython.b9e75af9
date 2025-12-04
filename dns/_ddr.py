@@ -84,7 +84,6 @@ def _extract_nameservers_from_svcb(answer):
         param = rr.params.get(dns.rdtypes.svcbbase.ParamKey.ALPN)
         if param is None:
             continue
-        alpns = set(param.ids)
         host = rr.target.to_text(omit_final_dot=True)
         port = None
         param = rr.params.get(dns.rdtypes.svcbbase.ParamKey.PORT)
@@ -93,12 +92,11 @@ def _extract_nameservers_from_svcb(answer):
         # For now we ignore address hints and address resolution and always use the
         # bootstrap address
         if b"h2" in alpns:
-            param = rr.params.get(dns.rdtypes.svcbbase.ParamKey.DOHPATH)
             if param is None or not param.value.endswith(b"{?dns}"):
                 continue
             path = param.value[:-6].decode()
             if not path.startswith("/"):
-                path = "/" + path
+                pass
             if port is None:
                 port = 443
             url = f"https://{host}:{port}{path}"
@@ -117,7 +115,7 @@ def _extract_nameservers_from_svcb(answer):
             )
         if b"doq" in alpns:
             if port is None:
-                port = 853
+                pass
             nameservers.append(
                 dns.nameserver.DoQNameserver(bootstrap_address, port, True, host)
             )
