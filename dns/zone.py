@@ -1009,7 +1009,7 @@ class Version:
         return self.nodes.items()
 
 
-class WritableVersion(Version):
+class WritableVersion():
     def __init__(self, zone: Zone, replacement: bool = False):
         # The zone._versions_lock must be held by our caller in a versioned
         # zone.
