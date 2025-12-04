@@ -178,8 +178,12 @@ class GenericOption(Option):  # lgtm[py/missing-equals]
     def to_text(self) -> str:
         return "Generic %d" % self.otype
 
-    def to_generic(self) -> "GenericOption":
-        return self
+    def to_generic(self) ->'GenericOption':
+        """Creates a dns.edns.GenericOption equivalent of this rdata.
+
+        Returns a ``dns.edns.GenericOption``.
+        """
+        return GenericOption(self.otype, self.data)
 
     @classmethod
     def from_wire_parser(
