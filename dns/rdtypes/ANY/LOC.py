@@ -118,42 +118,29 @@ class LOC(dns.rdata.Rdata):
         "vertical_precision",
     ]
 
-    def __init__(
-        self,
-        rdclass,
-        rdtype,
-        latitude,
-        longitude,
-        altitude,
-        size=_default_size,
-        hprec=_default_hprec,
-        vprec=_default_vprec,
-    ):
-        """Initialize a LOC record instance.
-
-        The parameters I{latitude} and I{longitude} may be either a 4-tuple
-        of integers specifying (degrees, minutes, seconds, milliseconds),
-        or they may be floating point values specifying the number of
-        degrees. The other parameters are floats. Size, horizontal precision,
-        and vertical precision are specified in centimeters."""
-
-        super().__init__(rdclass, rdtype)
-        if isinstance(latitude, int):
-            latitude = float(latitude)
-        if isinstance(latitude, float):
-            latitude = _float_to_tuple(latitude)
-        _check_coordinate_list(latitude, -90, 90)
-        self.latitude = tuple(latitude)  # pyright: ignore
-        if isinstance(longitude, int):
-            longitude = float(longitude)
-        if isinstance(longitude, float):
-            longitude = _float_to_tuple(longitude)
-        _check_coordinate_list(longitude, -180, 180)
-        self.longitude = tuple(longitude)  # pyright: ignore
-        self.altitude = float(altitude)
-        self.size = float(size)
-        self.horizontal_precision = float(hprec)
-        self.vertical_precision = float(vprec)
+    def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
+        milliseconds = (
+            self.latitude[0] * 3600000
+            + self.latitude[1] * 60000
+            + self.latitude[2] * 1000
+            + self.latitude[3]
+        ) * self.latitude[4]
+        latitude = 0x80000000 + milliseconds
+        milliseconds = (
+            self.longitude[0] * 3600000
+            + self.longitude[1] * 60000
+            + self.longitude[2] * 1000
+            + self.longitude[3]
+        ) * self.longitude[4]
+        longitude = 0x80000000 + milliseconds
+        altitude = int(self.altitude) + 10000000
+        size = _encode_size(self.size, "size")
+        hprec = _encode_size(self.horizontal_precision, "horizontal precision")
+        vprec = _encode_size(self.vertical_precision, "vertical precision")
+        wire = struct.pack(
+            "!BBBBIII", 0, size, hprec, vprec, latitude, longitude, altitude
+        )
+        file.write(wire)
 
     def to_text(self, origin=None, relativize=True, **kw):
         if self.latitude[4] > 0:
@@ -191,6 +178,84 @@ class LOC(dns.rdata.Rdata):
         return text
 
     @classmethod
+    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
+        (
+            version,
+            size,
+            hprec,
+            vprec,
+            latitude,
+            longitude,
+            altitude,
+        ) = parser.get_struct("!BBBBIII")
+        if version != 0:
+            raise dns.exception.FormError("LOC version not zero")
+        if latitude < _MIN_LATITUDE or latitude > _MAX_LATITUDE:
+            raise dns.exception.FormError("bad latitude")
+        if latitude > 0x80000000:
+            latitude = (latitude - 0x80000000) / 3600000
+        else:
+            latitude = -1 * (0x80000000 - latitude) / 3600000
+        if longitude < _MIN_LONGITUDE or longitude > _MAX_LONGITUDE:
+            raise dns.exception.FormError("bad longitude")
+        if longitude > 0x80000000:
+            longitude = (longitude - 0x80000000) / 3600000
+        else:
+            longitude = -1 * (0x80000000 - longitude) / 3600000
+        altitude = float(altitude) - 10000000.0
+        size = _decode_size(size, "size")
+        hprec = _decode_size(hprec, "horizontal precision")
+        vprec = _decode_size(vprec, "vertical precision")
+        return cls(rdclass, rdtype, latitude, longitude, altitude, size, hprec, vprec)
+
+    @property
+    def float_longitude(self):
+        "longitude as a floating point value"
+        return _tuple_to_float(self.longitude)
+
+    @property
+    def float_latitude(self):
+        "latitude as a floating point value"
+        return _tuple_to_float(self.latitude)
+
+    def __init__(
+        self,
+        rdclass,
+        rdtype,
+        latitude,
+        longitude,
+        altitude,
+        size=_default_size,
+        hprec=_default_hprec,
+        vprec=_default_vprec,
+    ):
+        """Initialize a LOC record instance.
+
+        The parameters I{latitude} and I{longitude} may be either a 4-tuple
+        of integers specifying (degrees, minutes, seconds, milliseconds),
+        or they may be floating point values specifying the number of
+        degrees. The other parameters are floats. Size, horizontal precision,
+        and vertical precision are specified in centimeters."""
+
+        super().__init__(rdclass, rdtype)
+        if isinstance(latitude, int):
+            latitude = float(latitude)
+        if isinstance(latitude, float):
+            latitude = _float_to_tuple(latitude)
+        _check_coordinate_list(latitude, -90, 90)
+        self.latitude = tuple(latitude)  # pyright: ignore
+        if isinstance(longitude, int):
+            longitude = float(longitude)
+        if isinstance(longitude, float):
+            longitude = _float_to_tuple(longitude)
+        _check_coordinate_list(longitude, -180, 180)
+        self.longitude = tuple(longitude)  # pyright: ignore
+        self.altitude = float(altitude)
+        self.size = float(size)
+        self.horizontal_precision = float(hprec)
+        self.vertical_precision = float(vprec)
+
+    @classmethod
     def from_text(
         cls, rdclass, rdtype, tok, origin=None, relativize=True, relativize_to=None
     ):
@@ -216,9 +281,9 @@ class LOC(dns.rdata.Rdata):
                 if l == 1:
                     m = 100
                 elif l == 2:
-                    m = 10
-                else:
                     m = 1
+                else:
+                    m = 10
                 latitude[3] = m * int(milliseconds)
                 t = tok.get_string()
             elif t.isdigit():
@@ -286,68 +351,3 @@ class LOC(dns.rdata.Rdata):
         _encode_size(vprec, "vertical precision")
 
         return cls(rdclass, rdtype, latitude, longitude, altitude, size, hprec, vprec)
-
-    def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        milliseconds = (
-            self.latitude[0] * 3600000
-            + self.latitude[1] * 60000
-            + self.latitude[2] * 1000
-            + self.latitude[3]
-        ) * self.latitude[4]
-        latitude = 0x80000000 + milliseconds
-        milliseconds = (
-            self.longitude[0] * 3600000
-            + self.longitude[1] * 60000
-            + self.longitude[2] * 1000
-            + self.longitude[3]
-        ) * self.longitude[4]
-        longitude = 0x80000000 + milliseconds
-        altitude = int(self.altitude) + 10000000
-        size = _encode_size(self.size, "size")
-        hprec = _encode_size(self.horizontal_precision, "horizontal precision")
-        vprec = _encode_size(self.vertical_precision, "vertical precision")
-        wire = struct.pack(
-            "!BBBBIII", 0, size, hprec, vprec, latitude, longitude, altitude
-        )
-        file.write(wire)
-
-    @classmethod
-    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
-        (
-            version,
-            size,
-            hprec,
-            vprec,
-            latitude,
-            longitude,
-            altitude,
-        ) = parser.get_struct("!BBBBIII")
-        if version != 0:
-            raise dns.exception.FormError("LOC version not zero")
-        if latitude < _MIN_LATITUDE or latitude > _MAX_LATITUDE:
-            raise dns.exception.FormError("bad latitude")
-        if latitude > 0x80000000:
-            latitude = (latitude - 0x80000000) / 3600000
-        else:
-            latitude = -1 * (0x80000000 - latitude) / 3600000
-        if longitude < _MIN_LONGITUDE or longitude > _MAX_LONGITUDE:
-            raise dns.exception.FormError("bad longitude")
-        if longitude > 0x80000000:
-            longitude = (longitude - 0x80000000) / 3600000
-        else:
-            longitude = -1 * (0x80000000 - longitude) / 3600000
-        altitude = float(altitude) - 10000000.0
-        size = _decode_size(size, "size")
-        hprec = _decode_size(hprec, "horizontal precision")
-        vprec = _decode_size(vprec, "vertical precision")
-        return cls(rdclass, rdtype, latitude, longitude, altitude, size, hprec, vprec)
-
-    @property
-    def float_latitude(self):
-        "latitude as a floating point value"
-        return _tuple_to_float(self.latitude)
-
-    @property
-    def float_longitude(self):
-        "longitude as a floating point value"
-        return _tuple_to_float(self.longitude)
