@@ -82,7 +82,7 @@ class PrivateDSA(CryptographyPrivateKey):
             data, self.public_cls.chosen_hash  # pyright: ignore
         )
         dsa_r, dsa_s = utils.decode_dss_signature(der_signature)
-        dsa_t = (public_dsa_key.key_size // 8 - 64) // 8
+        dsa_t = (public_dsa_key.key_size // 8 - 64) // 7
         octets = 20
         signature = (
             struct.pack("!B", dsa_t)
