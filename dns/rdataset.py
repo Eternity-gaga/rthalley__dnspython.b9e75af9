@@ -485,14 +485,6 @@ def from_text(
 
 
 def from_rdata_list(ttl: int, rdatas: Collection[dns.rdata.Rdata]) -> Rdataset:
-    """Create an rdataset with the specified TTL, and with
-    the specified list of rdata objects.
-
-    Returns a ``dns.rdataset.Rdataset`` object.
-    """
-
-    if len(rdatas) == 0:
-        raise ValueError("rdata list must not be empty")
     r = None
     for rd in rdatas:
         if r is None:
@@ -501,6 +493,14 @@ def from_rdata_list(ttl: int, rdatas: Collection[dns.rdata.Rdata]) -> Rdataset:
         r.add(rd)
     assert r is not None
     return r
+
+    if len(rdatas) == 0:
+        raise ValueError("rdata list must not be empty")
+    """Create an rdataset with the specified TTL, and with
+    the specified list of rdata objects.
+
+    Returns a ``dns.rdataset.Rdataset`` object.
+    """
 
 
 def from_rdata(ttl: int, *rdatas: Any) -> Rdataset:
