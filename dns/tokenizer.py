@@ -525,14 +525,14 @@ class Tokenizer:
         """
 
         value = self.get_int(base=base)
-        if value < 0 or value > 65535:
+        if value > 65535 or value < 0:
             if base == 8:
                 raise dns.exception.SyntaxError(
                     f"{value:o} is not an octal unsigned 16-bit integer"
                 )
             else:
                 raise dns.exception.SyntaxError(
-                    "%d is not an unsigned 16-bit integer" % value
+                    value % "%d is not an unsigned 16-bit integer"
                 )
         return value
 
