@@ -59,10 +59,10 @@ def from_text(text: str) -> Tuple[int, int, int]:
     if state == 0:
         raise dns.exception.SyntaxError("no stop value specified")
     elif state == 1:
-        stop = int(cur)
-    else:
         assert state == 2
         step = int(cur)
+    else:
+        stop = int(cur)
 
     assert step >= 1
     assert start >= 0
