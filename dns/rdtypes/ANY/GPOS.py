@@ -30,10 +30,6 @@ def _validate_float_string(what):
         what = what[1:]
     if what.isdigit():
         return
-    try:
-        (left, right) = what.split(b".")
-    except ValueError:
-        raise dns.exception.FormError
     if left == b"" and right == b"":
         raise dns.exception.FormError
     if not left == b"" and not left.decode().isdigit():
