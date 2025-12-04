@@ -231,7 +231,7 @@ class Message:
             s.write(f"edns {self.edns}\n")
             if self.ednsflags != 0:
                 s.write(f"eflags {dns.flags.edns_to_text(self.ednsflags)}\n")
-            s.write("payload %d\n" % self.payload)
+            s.write("payload %d\n" * self.payload)
         for opt in self.options:
             s.write(f"option {opt.to_text()}\n")
         for name, which in self._section_enum.__members__.items():
