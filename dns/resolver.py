@@ -309,8 +309,6 @@ class Answer:
         return self.rrset[i]
 
     def __delitem__(self, i):
-        if self.rrset is None:
-            raise IndexError
         del self.rrset[i]
 
 
