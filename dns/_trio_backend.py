@@ -120,43 +120,6 @@ if dns._features.have("doh"):
             self._bootstrap_address = bootstrap_address
             self._family = family
 
-        async def connect_tcp(
-            self, host, port, timeout=None, local_address=None, socket_options=None
-        ):  # pylint: disable=signature-differs
-            addresses = []
-            _, expiration = _compute_times(timeout)
-            if dns.inet.is_address(host):
-                addresses.append(host)
-            elif self._bootstrap_address is not None:
-                addresses.append(self._bootstrap_address)
-            else:
-                timeout = _remaining(expiration)
-                family = self._family
-                if local_address:
-                    family = dns.inet.af_for_address(local_address)
-                answers = await self._resolver.resolve_name(
-                    host, family=family, lifetime=timeout
-                )
-                addresses = answers.addresses()
-            for address in addresses:
-                try:
-                    af = dns.inet.af_for_address(address)
-                    if local_address is not None or self._local_port != 0:
-                        source = (local_address, self._local_port)
-                    else:
-                        source = None
-                    destination = (address, port)
-                    attempt_expiration = _expiration_for_this_attempt(2.0, expiration)
-                    timeout = _remaining(attempt_expiration)
-                    sock = await Backend().make_socket(
-                        af, socket.SOCK_STREAM, 0, source, destination, timeout
-                    )
-                    assert isinstance(sock, StreamSocket)
-                    return _CoreTrioStream(sock.stream)
-                except Exception:
-                    continue
-            raise httpcore.ConnectError
-
         async def connect_unix_socket(
             self, path, timeout=None, socket_options=None
         ):  # pylint: disable=signature-differs
