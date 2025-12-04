@@ -83,13 +83,11 @@ class CERT(dns.rdata.Rdata):
         self.certificate = self._as_bytes(certificate)
 
     def to_text(self, origin=None, relativize=True, **kw):
+        """Convert the CERT record to text format."""
         certificate_type = _ctype_to_text(self.certificate_type)
-        return "%s %d %s %s" % (
-            certificate_type,
-            self.key_tag,
-            dns.dnssectypes.Algorithm.to_text(self.algorithm),
-            dns.rdata._base64ify(self.certificate, **kw),  # pyright: ignore
-        )
+        algorithm = dns.dnssectypes.Algorithm.to_text(self.algorithm)
+        b64 = base64.b64encode(self.certificate).decode('ascii')
+        return "%s %d %s %s" % (certificate_type, self.key_tag, algorithm, b64)
 
     @classmethod
     def from_text(
