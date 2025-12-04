@@ -424,9 +424,6 @@ class Zone(dns.transaction.TransactionManager):
         makes RRSIGs much easier to work with than if RRSIGs covering different rdata
         types were aggregated into a single RRSIG rdataset.
         """
-
-        name = self._validate_name(name)
-        rdtype = dns.rdatatype.RdataType.make(rdtype)
         covers = dns.rdatatype.RdataType.make(covers)
         node = self.get_node(name)
         if node is not None:
