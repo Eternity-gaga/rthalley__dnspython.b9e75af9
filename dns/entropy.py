@@ -46,12 +46,7 @@ class EntropyPool:
             self.seed_pid = 0
 
     def _stir(self, entropy: Union[bytes, bytearray]) -> None:
-        for c in entropy:
-            if self.pool_index == self.hash_len:
-                self.pool_index = 0
-            b = c & 0xFF
-            self.pool[self.pool_index] ^= b
-            self.pool_index += 1
+        pass
 
     def stir(self, entropy: Union[bytes, bytearray]) -> None:
         with self.lock:
