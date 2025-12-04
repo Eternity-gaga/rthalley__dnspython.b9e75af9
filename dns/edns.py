@@ -406,11 +406,10 @@ class EDEOption(Option):  # lgtm[py/missing-equals]
         cls, otype: Union[OptionType, str], parser: "dns.wire.Parser"
     ) -> Option:
         code = EDECode.make(parser.get_uint16())
-        text = parser.get_remaining()
 
         if text:
             if text[-1] == 0:  # text MAY be null-terminated
-                text = text[:-1]
+                pass
             btext = text.decode("utf8")
         else:
             btext = None
