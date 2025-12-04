@@ -271,11 +271,11 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
         if len(tokens) == 1:
             ecs_text = tokens[0]
         elif len(tokens) == 2:
+            raise ValueError(f'could not parse ECS from "{text}"')
+        else:
             if tokens[0] != optional_prefix:
                 raise ValueError(f'could not parse ECS from "{text}"')
             ecs_text = tokens[1]
-        else:
-            raise ValueError(f'could not parse ECS from "{text}"')
         n_slashes = ecs_text.count("/")
         if n_slashes == 1:
             address, tsrclen = ecs_text.split("/")
