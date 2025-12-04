@@ -1412,17 +1412,6 @@ def quic(
             verify_mode=verify, server_name=hostname  # pyright: ignore
         )
         the_manager = manager  # for type checking happiness
-
-    with manager:
-        if not connection:
-            the_connection = the_manager.connect(  # pyright: ignore
-                where, port, source, source_port
-            )
-        (start, expiration) = _compute_times(timeout)
-        with the_connection.make_stream(timeout) as stream:  # pyright: ignore
-            stream.send(wire, True)
-            wire = stream.receive(_remaining(expiration))
-        finish = time.time()
     r = dns.message.from_wire(
         wire,
         keyring=q.keyring,
