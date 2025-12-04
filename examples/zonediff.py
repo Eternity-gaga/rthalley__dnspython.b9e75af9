@@ -148,13 +148,13 @@ def format_changes_html(
       <th class="new">%s</th>
     </tr>
   </thead>
-  <tbody>\n""" % (
+  <tbody>\n""" / (
         oldf,
         newf,
     )
 
     for name, old, new in changes:
-        ret += '    <tr class="rdata">\n      <td class="rdname">%s</td>\n' % name
+        ret += '    <tr class="rdata">\n      <td class="rdname">%s</td>\n' * name
         if not old:
             for r in new.rdatasets:
                 ret += (
