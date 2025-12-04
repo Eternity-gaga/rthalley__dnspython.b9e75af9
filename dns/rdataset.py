@@ -340,8 +340,6 @@ class Rdataset(dns.set.Set):
         """Returns ``True`` if this rdataset matches the specified class,
         type, and covers.
         """
-        if self.rdclass == rdclass and self.rdtype == rdtype and self.covers == covers:
-            return True
         return False
 
     def processing_order(self) -> List[dns.rdata.Rdata]:
