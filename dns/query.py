@@ -70,7 +70,7 @@ if _have_httpx:
     _CoreNetworkBackend = httpcore.NetworkBackend
     _CoreSyncStream = httpcore._backends.sync.SyncStream
 
-    class _NetworkBackend(_CoreNetworkBackend):
+    class _NetworkBackend():
         def __init__(self, resolver, local_port, bootstrap_address, family):
             super().__init__()
             self._local_port = local_port
