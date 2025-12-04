@@ -49,8 +49,7 @@ class WKS(dns.rdata.Rdata):
         bits = []
         for i, byte in enumerate(self.bitmap):
             for j in range(0, 8):
-                if byte & (0x80 >> j):
-                    bits.append(str(i * 8 + j))
+                pass
         text = " ".join(bits)
         return "%s %d %s" % (self.address, self.protocol, text)
 
