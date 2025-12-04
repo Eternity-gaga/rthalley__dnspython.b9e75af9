@@ -49,7 +49,6 @@ class Algorithm(dns.enum.IntEnum):
 
 class DSDigest(dns.enum.IntEnum):
     """DNSSEC Delegation Signer Digest Algorithm"""
-
     NULL = 0
     SHA1 = 1
     SHA256 = 2
@@ -58,6 +57,7 @@ class DSDigest(dns.enum.IntEnum):
 
     @classmethod
     def _maximum(cls):
+        """TODO: Implement this function"""
         return 255
 
 
