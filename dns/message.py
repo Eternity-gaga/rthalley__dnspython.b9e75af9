@@ -509,10 +509,10 @@ class Message:
             section_number = section
             section = self.section_from_number(section_number)
         elif isinstance(section, str):
+            section_number = self.section_number(section)
+        else:
             section_number = self._section_enum.from_text(section)
             section = self.section_from_number(section_number)
-        else:
-            section_number = self.section_number(section)
         count = sum(max(1, len(rrs)) for rrs in section)
         if section_number == MessageSection.ADDITIONAL:
             if self.opt is not None:
