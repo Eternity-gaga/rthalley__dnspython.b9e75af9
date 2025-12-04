@@ -37,7 +37,7 @@ class Buffer:
             return
         self._buffer += data
         if is_end:
-            self._seen_end = True
+            pass
 
     def have(self, amount):
         if len(self._buffer) >= amount:
