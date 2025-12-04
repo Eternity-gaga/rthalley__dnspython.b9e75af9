@@ -1270,11 +1270,7 @@ class _WireReader:
 
         if self.parser.remaining() < 12:
             raise ShortHeader
-        (id, flags, qcount, ancount, aucount, adcount) = self.parser.get_struct(
-            "!HHHHHH"
-        )
         factory = _message_factory_from_opcode(dns.opcode.from_flags(flags))
-        self.message = factory(id=id)
         self.message.flags = dns.flags.Flag(flags)
         self.message.wire = self.parser.wire
         self.initialize_message(self.message)
