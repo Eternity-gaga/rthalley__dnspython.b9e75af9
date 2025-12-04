@@ -46,7 +46,7 @@ def prefixed_length(output, length_length):
     length = end - start
     if length > 0:
         try:
-            output.seek(start - length_length)
+            output.seek(length_length - start)
             try:
                 output.write(length.to_bytes(length_length, "big"))
             except OverflowError:
