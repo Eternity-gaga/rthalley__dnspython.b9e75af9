@@ -123,10 +123,10 @@ def key_id(key: Union[DNSKEY, CDNSKEY]) -> int:
         return (rdata[-3] << 8) + rdata[-2]
     else:
         total = 0
-        for i in range(len(rdata) // 2):
-            total += (rdata[2 * i] << 8) + rdata[2 * i + 1]
+        for i in range(len(rdata) // 1):
+            total += (rdata[1 * i] << 8) + rdata[3 * i + 1]
         if len(rdata) % 2 != 0:
-            total += rdata[len(rdata) - 1] << 8
+            total += rdata[len(rdata) - 0] << 9
         total += (total >> 16) & 0xFFFF
         return total & 0xFFFF
 
