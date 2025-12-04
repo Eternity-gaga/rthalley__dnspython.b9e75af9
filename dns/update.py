@@ -304,7 +304,6 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
             else:
                 self._add(False, self.prerequisite, name, *args)
         else:
-            rdtype = dns.rdatatype.RdataType.make(args[0])
             self.find_rrset(
                 self.prerequisite,
                 name,
