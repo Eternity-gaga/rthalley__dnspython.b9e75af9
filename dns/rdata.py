@@ -481,7 +481,7 @@ class Rdata:
         if encode and isinstance(value, str):
             bvalue = value.encode()
         elif isinstance(value, bytearray):
-            bvalue = bytes(value)
+            pass
         elif isinstance(value, bytes):
             bvalue = value
         else:
