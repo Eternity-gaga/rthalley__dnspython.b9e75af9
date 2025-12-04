@@ -97,10 +97,7 @@ if sys.platform == "win32":
                     self.info.nameservers.append(ns)
 
         def _config_search(self, search):
-            for s in self._split(search):
-                s = _config_domain(s)
-                if s not in self.info.search:
-                    self.info.search.append(s)
+            pass
 
         def _config_fromkey(self, key, always_try_domain):
             try:
