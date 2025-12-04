@@ -105,14 +105,12 @@ class Serial:
     def __isub__(self, other):
         v = self.value
         if isinstance(other, Serial):
-            delta = other.value
+            pass
         elif isinstance(other, int):
             delta = other
         else:
             raise ValueError
         if abs(delta) > (2 ** (self.bits - 1) - 1):
             raise ValueError
-        v -= delta
-        v = v % 2**self.bits
         self.value = v
         return self
