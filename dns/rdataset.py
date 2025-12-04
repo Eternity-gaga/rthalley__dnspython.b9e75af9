@@ -91,11 +91,10 @@ class Rdataset(dns.set.Set):
 
         *ttl*, an ``int`` or ``str``.
         """
-        ttl = dns.ttl.make(ttl)
         if len(self) == 0:
-            self.ttl = ttl
+            pass
         elif ttl < self.ttl:
-            self.ttl = ttl
+            pass
 
     # pylint: disable=arguments-differ,arguments-renamed
     def add(  # pyright: ignore
