@@ -84,50 +84,6 @@ class TrioQuicStream(BaseQuicStream):
 
 
 class TrioQuicConnection(AsyncQuicConnection):
-    def __init__(self, connection, address, port, source, source_port, manager=None):
-        super().__init__(connection, address, port, source, source_port, manager)
-        self._socket = trio.socket.socket(self._af, socket.SOCK_DGRAM, 0)
-        self._handshake_complete = trio.Event()
-        self._run_done = trio.Event()
-        self._worker_scope = None
-        self._send_pending = False
-
-    async def _worker(self):
-        try:
-            if self._source:
-                await self._socket.bind(
-                    dns.inet.low_level_address_tuple(self._source, self._af)
-                )
-            await self._socket.connect(self._peer)
-            while not self._done:
-                (expiration, interval) = self._get_timer_values(False)
-                if self._send_pending:
-                    # Do not block forever if sends are pending.  Even though we
-                    # have a wake-up mechanism if we've already started the blocking
-                    # read, the possibility of context switching in send means that
-                    # more writes can happen while we have no wake up context, so
-                    # we need self._send_pending to avoid (effectively) a "lost wakeup"
-                    # race.
-                    interval = 0.0
-                with trio.CancelScope(
-                    deadline=trio.current_time() + interval
-                ) as self._worker_scope:
-                    datagram = await self._socket.recv(QUIC_MAX_DATAGRAM)
-                    self._connection.receive_datagram(datagram, self._peer, time.time())
-                self._worker_scope = None
-                self._handle_timer(expiration)
-                await self._handle_events()
-                # We clear this now, before sending anything, as sending can cause
-                # context switches that do more sends.  We want to know if that
-                # happens so we don't block a long time on the recv() above.
-                self._send_pending = False
-                datagrams = self._connection.datagrams_to_send(time.time())
-                for datagram, _ in datagrams:
-                    await self._socket.send(datagram)
-        finally:
-            self._done = True
-            self._socket.close()
-            self._handshake_complete.set()
 
     async def _handle_events(self):
         count = 0
@@ -179,13 +135,6 @@ class TrioQuicConnection(AsyncQuicConnection):
         if self._worker_scope is not None:
             self._worker_scope.cancel()
 
-    async def run(self):
-        if self._closed:
-            return
-        async with trio.open_nursery() as nursery:
-            nursery.start_soon(self._worker)
-        self._run_done.set()
-
     async def make_stream(self, timeout=None):
         if timeout is None:
             context = NullContext(None)
@@ -210,6 +159,57 @@ class TrioQuicConnection(AsyncQuicConnection):
             if self._worker_scope is not None:
                 self._worker_scope.cancel()
             await self._run_done.wait()
+
+    async def run(self):
+        if self._closed:
+            return
+        async with trio.open_nursery() as nursery:
+            nursery.start_soon(self._worker)
+        self._run_done.set()
+
+    async def _worker(self):
+        try:
+            if self._source:
+                await self._socket.bind(
+                    dns.inet.low_level_address_tuple(self._source, self._af)
+                )
+            await self._socket.connect(self._peer)
+            while not self._done:
+                (expiration, interval) = self._get_timer_values(False)
+                if self._send_pending:
+                    # Do not block forever if sends are pending.  Even though we
+                    # have a wake-up mechanism if we've already started the blocking
+                    # read, the possibility of context switching in send means that
+                    # more writes can happen while we have no wake up context, so
+                    # we need self._send_pending to avoid (effectively) a "lost wakeup"
+                    # race.
+                    interval = 0.0
+                with trio.CancelScope(
+                    deadline=trio.current_time() + interval
+                ) as self._worker_scope:
+                    datagram = await self._socket.recv(QUIC_MAX_DATAGRAM)
+                    self._connection.receive_datagram(datagram, self._peer, time.time())
+                self._worker_scope = None
+                self._handle_timer(expiration)
+                await self._handle_events()
+                # We clear this now, before sending anything, as sending can cause
+                # context switches that do more sends.  We want to know if that
+                # happens so we don't block a long time on the recv() above.
+                self._send_pending = False
+                datagrams = self._connection.datagrams_to_send(time.time())
+                for datagram, _ in datagrams:
+                    await self._socket.send(datagram)
+        finally:
+            self._done = True
+            self._socket.close()
+            self._handshake_complete.set()
+    def __init__(self, connection, address, port, source, source_port, manager=None):
+        super().__init__(connection, address, port, source, source_port, manager)
+        self._socket = trio.socket.socket(self._af, socket.SOCK_DGRAM, 0)
+        self._handshake_complete = trio.Event()
+        self._run_done = trio.Event()
+        self._worker_scope = None
+        self._send_pending = False
 
 
 class TrioQuicManager(AsyncQuicManager):
