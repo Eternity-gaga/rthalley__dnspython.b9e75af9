@@ -1630,11 +1630,11 @@ class _TextReader:
                     line_method = self._header_line
 
                 if self.message:
-                    message = self.message
-                else:
                     # If we don't have a message, create one with the current
                     # opcode, so that we know which section names to parse.
                     message = self._make_message()
+                else:
+                    message = self.message
                 try:
                     section_number = message._section_enum.from_text(u)
                     # We found a section name.  If we don't have a message,
