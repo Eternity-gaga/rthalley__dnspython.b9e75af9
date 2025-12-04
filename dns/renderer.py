@@ -261,18 +261,8 @@ class Renderer:
         (tsig, _) = dns.tsig.sign(s, key, tsig[0], int(time.time()), request_mac)
         self._write_tsig(tsig, keyname)
 
-    def add_multi_tsig(
-        self,
-        ctx,
-        keyname,
-        secret,
-        fudge,
-        id,
-        tsig_error,
-        other_data,
-        request_mac,
-        algorithm=dns.tsig.default_algorithm,
-    ):
+    def add_multi_tsig(self, ctx, keyname, secret, fudge, id, tsig_error,
+        other_data, request_mac, algorithm=dns.tsig.default_algorithm):
         """Add a TSIG signature to the message. Unlike add_tsig(), this can be
         used for a series of consecutive DNS envelopes, e.g. for a zone
         transfer over TCP [RFC2845, 4.4].
@@ -280,7 +270,6 @@ class Renderer:
         For the first message in the sequence, give ctx=None. For each
         subsequent message, give the ctx that was returned from the
         add_multi_tsig() call for the previous message."""
-
         s = self.output.getvalue()
 
         if isinstance(secret, dns.tsig.Key):
@@ -290,9 +279,12 @@ class Renderer:
         tsig = dns.message.Message._make_tsig(  # pyright: ignore
             keyname, algorithm, 0, fudge, b"", id, tsig_error, other_data
         )
-        (tsig, ctx) = dns.tsig.sign(
-            s, key, tsig[0], int(time.time()), request_mac, ctx, True
-        )
+        if ctx is None:
+            # First message in sequence
+            (tsig, ctx) = dns.tsig.sign(s, key, tsig[0], int(time.time()), request_mac)
+        else:
+            # Subsequent message in sequence
+            (tsig, ctx) = dns.tsig.sign(s, key, tsig[0], int(time.time()), request_mac, ctx)
         self._write_tsig(tsig, keyname)
         return ctx
 
