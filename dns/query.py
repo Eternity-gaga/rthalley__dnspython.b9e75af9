@@ -361,14 +361,6 @@ def _make_socket(af, type, source, ssl_context=None, server_hostname=None):
 def _maybe_get_resolver(
     resolver: Optional["dns.resolver.Resolver"],  # pyright: ignore
 ) -> "dns.resolver.Resolver":  # pyright: ignore
-    # We need a separate method for this to avoid overriding the global
-    # variable "dns" with the as-yet undefined local variable "dns"
-    # in https().
-    if resolver is None:
-        # pylint: disable=import-outside-toplevel,redefined-outer-name
-        import dns.resolver
-
-        resolver = dns.resolver.Resolver()
     return resolver
 
 
