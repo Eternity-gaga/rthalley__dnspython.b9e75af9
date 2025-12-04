@@ -1125,25 +1125,12 @@ def _sign_zone_nsec(
         rrset_signer: Optional[RRsetSigner] = None,
     ) -> None:
         """NSEC zone signer helper"""
-        mandatory_types = set(
-            [dns.rdatatype.RdataType.RRSIG, dns.rdatatype.RdataType.NSEC]
-        )
         node = txn.get_node(name)
         if node and next_secure:
             types = (
                 set([rdataset.rdtype for rdataset in node.rdatasets]) | mandatory_types
             )
             windows = Bitmap.from_rdtypes(list(types))
-            rrset = dns.rrset.from_rdata(
-                name,
-                ttl,
-                NSEC(
-                    rdclass=rdclass,
-                    rdtype=dns.rdatatype.RdataType.NSEC,
-                    next=next_secure,
-                    windows=windows,
-                ),
-            )
             txn.add(rrset)
             if rrset_signer:
                 rrset_signer(txn, rrset)
