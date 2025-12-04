@@ -89,15 +89,54 @@ class AsyncioQuicStream(BaseQuicStream):
 
 
 class AsyncioQuicConnection(AsyncQuicConnection):
-    def __init__(self, connection, address, port, source, source_port, manager=None):
-        super().__init__(connection, address, port, source, source_port, manager)
-        self._socket = None
-        self._handshake_complete = asyncio.Event()
-        self._socket_created = asyncio.Event()
-        self._wake_timer = asyncio.Condition()
-        self._receiver_task = None
-        self._sender_task = None
+
+    async def make_stream(self, timeout=None):
+        try:
+            await asyncio.wait_for(self._handshake_complete.wait(), timeout)
+        except TimeoutError:
+            raise dns.exception.Timeout
+        if self._done:
+            raise UnexpectedEOF
+        stream_id = self._connection.get_next_available_stream_id(False)
+        stream = AsyncioQuicStream(self, stream_id)
+        self._streams[stream_id] = stream
+        return stream
+
+    async def _wait_for_wake_timer(self):
+        async with self._wake_timer:
+            if not self._wake_pending:
+                await self._wake_timer.wait()
         self._wake_pending = False
+
+    async def _wakeup(self):
+        self._wake_pending = True
+        async with self._wake_timer:
+            self._wake_timer.notify_all()
+
+    async def _sender(self):
+        await self._socket_created.wait()
+        while not self._done:
+            datagrams = self._connection.datagrams_to_send(time.time())
+            for datagram, address in datagrams:
+                assert address == self._peer
+                await self._socket.sendto(datagram, self._peer, None)
+            (expiration, interval) = self._get_timer_values()
+            try:
+                await asyncio.wait_for(self._wait_for_wake_timer(), interval)
+            except Exception:
+                pass
+            self._handle_timer(expiration)
+            await self._handle_events()
+
+    def run(self):
+        if self._closed:
+            return
+        self._receiver_task = asyncio.Task(self._receiver())
+        self._sender_task = asyncio.Task(self._sender())
+
+    async def write(self, stream, data, is_end=False):
+        self._connection.send_stream_data(stream, data, is_end)
+        await self._wakeup()
 
     async def _receiver(self):
         try:
@@ -126,32 +165,15 @@ class AsyncioQuicConnection(AsyncQuicConnection):
             self._done = True
             await self._wakeup()
             self._handshake_complete.set()
-
-    async def _wakeup(self):
-        self._wake_pending = True
-        async with self._wake_timer:
-            self._wake_timer.notify_all()
-
-    async def _wait_for_wake_timer(self):
-        async with self._wake_timer:
-            if not self._wake_pending:
-                await self._wake_timer.wait()
+    def __init__(self, connection, address, port, source, source_port, manager=None):
+        super().__init__(connection, address, port, source, source_port, manager)
+        self._socket = None
+        self._handshake_complete = asyncio.Event()
+        self._socket_created = asyncio.Event()
+        self._wake_timer = asyncio.Condition()
+        self._receiver_task = None
+        self._sender_task = None
         self._wake_pending = False
-
-    async def _sender(self):
-        await self._socket_created.wait()
-        while not self._done:
-            datagrams = self._connection.datagrams_to_send(time.time())
-            for datagram, address in datagrams:
-                assert address == self._peer
-                await self._socket.sendto(datagram, self._peer, None)
-            (expiration, interval) = self._get_timer_values()
-            try:
-                await asyncio.wait_for(self._wait_for_wake_timer(), interval)
-            except Exception:
-                pass
-            self._handle_timer(expiration)
-            await self._handle_events()
 
     async def _handle_events(self):
         count = 0
@@ -197,28 +219,6 @@ class AsyncioQuicConnection(AsyncQuicConnection):
                 # yield
                 count = 0
                 await asyncio.sleep(0)
-
-    async def write(self, stream, data, is_end=False):
-        self._connection.send_stream_data(stream, data, is_end)
-        await self._wakeup()
-
-    def run(self):
-        if self._closed:
-            return
-        self._receiver_task = asyncio.Task(self._receiver())
-        self._sender_task = asyncio.Task(self._sender())
-
-    async def make_stream(self, timeout=None):
-        try:
-            await asyncio.wait_for(self._handshake_complete.wait(), timeout)
-        except TimeoutError:
-            raise dns.exception.Timeout
-        if self._done:
-            raise UnexpectedEOF
-        stream_id = self._connection.get_next_available_stream_id(False)
-        stream = AsyncioQuicStream(self, stream_id)
-        self._streams[stream_id] = stream
-        return stream
 
     async def close(self):
         if not self._closed:
