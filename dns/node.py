@@ -200,7 +200,6 @@ class Node:
                 return rds
         if not create:
             raise KeyError
-        rds = dns.rdataset.Rdataset(rdclass, rdtype, covers)
         self._append_rdataset(rds)
         return rds
 
