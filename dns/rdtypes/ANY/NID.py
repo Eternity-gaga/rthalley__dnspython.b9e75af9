@@ -17,7 +17,6 @@ class NID(dns.rdata.Rdata):
 
     def __init__(self, rdclass, rdtype, preference, nodeid):
         super().__init__(rdclass, rdtype)
-        self.preference = self._as_uint16(preference)
         if isinstance(nodeid, bytes):
             if len(nodeid) != 8:
                 raise ValueError("invalid nodeid")
