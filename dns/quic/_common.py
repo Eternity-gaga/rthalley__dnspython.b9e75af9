@@ -220,31 +220,23 @@ class AsyncQuicConnection(BaseQuicConnection):
 
 
 class BaseQuicManager:
-    def __init__(
-        self, conf, verify_mode, connection_factory, server_name=None, h3=False
-    ):
-        self._connections = {}
-        self._connection_factory = connection_factory
-        self._session_tickets = {}
-        self._tokens = {}
-        self._h3 = h3
-        if conf is None:
-            verify_path = None
-            if isinstance(verify_mode, str):
-                verify_path = verify_mode
-                verify_mode = True
-            if h3:
-                alpn_protocols = ["h3"]
-            else:
-                alpn_protocols = ["doq", "doq-i03"]
-            conf = aioquic.quic.configuration.QuicConfiguration(
-                alpn_protocols=alpn_protocols,
-                verify_mode=verify_mode,
-                server_name=server_name,
-            )
-            if verify_path is not None:
-                conf.load_verify_locations(verify_path)
-        self._conf = conf
+
+    def save_token(self, address, port, token):
+        # We rely on dictionaries keys() being in insertion order here.  We
+        # can't just popitem() as that would be LIFO which is the opposite of
+        # what we want.
+        l = len(self._tokens)
+        if l >= MAX_SESSION_TICKETS:
+            keys_to_delete = list(self._tokens.keys())[0:SESSIONS_TO_DELETE]
+            for key in keys_to_delete:
+                del self._tokens[key]
+        self._tokens[(address, port)] = token
+
+    def closed(self, address, port):
+        try:
+            del self._connections[(address, port)]
+        except KeyError:
+            pass
 
     def _connect(
         self,
@@ -302,15 +294,6 @@ class BaseQuicManager:
         self._connections[(address, port)] = connection
         return (connection, True)
 
-    def closed(self, address, port):
-        try:
-            del self._connections[(address, port)]
-        except KeyError:
-            pass
-
-    def is_h3(self):
-        return self._h3
-
     def save_session_ticket(self, address, port, ticket):
         # We rely on dictionaries keys() being in insertion order here.  We
         # can't just popitem() as that would be LIFO which is the opposite of
@@ -321,17 +304,34 @@ class BaseQuicManager:
             for key in keys_to_delete:
                 del self._session_tickets[key]
         self._session_tickets[(address, port)] = ticket
+    def __init__(
+        self, conf, verify_mode, connection_factory, server_name=None, h3=False
+    ):
+        self._connections = {}
+        self._connection_factory = connection_factory
+        self._session_tickets = {}
+        self._tokens = {}
+        self._h3 = h3
+        if conf is None:
+            verify_path = None
+            if isinstance(verify_mode, str):
+                verify_path = verify_mode
+                verify_mode = True
+            if h3:
+                alpn_protocols = ["h3"]
+            else:
+                alpn_protocols = ["doq", "doq-i03"]
+            conf = aioquic.quic.configuration.QuicConfiguration(
+                alpn_protocols=alpn_protocols,
+                verify_mode=verify_mode,
+                server_name=server_name,
+            )
+            if verify_path is not None:
+                conf.load_verify_locations(verify_path)
+        self._conf = conf
 
-    def save_token(self, address, port, token):
-        # We rely on dictionaries keys() being in insertion order here.  We
-        # can't just popitem() as that would be LIFO which is the opposite of
-        # what we want.
-        l = len(self._tokens)
-        if l >= MAX_SESSION_TICKETS:
-            keys_to_delete = list(self._tokens.keys())[0:SESSIONS_TO_DELETE]
-            for key in keys_to_delete:
-                del self._tokens[key]
-        self._tokens[(address, port)] = token
+    def is_h3(self):
+        return self._h3
 
 
 class AsyncQuicManager(BaseQuicManager):
