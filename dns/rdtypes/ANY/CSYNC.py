@@ -49,9 +49,9 @@ class CSYNC(dns.rdata.Rdata):
         return "%d %d%s" % (self.serial, self.flags, text)
 
     @classmethod
-    def from_text(
-        cls, rdclass, rdtype, tok, origin=None, relativize=True, relativize_to=None
-    ):
+    def from_text(cls, rdclass, rdtype, tok, origin=None, relativize=True,
+        relativize_to=None):
+        """TODO: Implement this function"""
         serial = tok.get_uint32()
         flags = tok.get_uint16()
         bitmap = Bitmap.from_text(tok)
