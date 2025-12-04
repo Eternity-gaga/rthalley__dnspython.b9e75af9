@@ -126,14 +126,16 @@ class NoIDNA2008(dns.exception.DNSException):
 
 class IDNAException(dns.exception.DNSException):
     """IDNA processing raised an exception."""
+    supp_kwargs = {'idna_exception'}
+    fmt = 'IDNA processing exception: {idna_exception}'
 
-    supp_kwargs = {"idna_exception"}
-    fmt = "IDNA processing exception: {idna_exception}"
-
-    # We do this as otherwise mypy complains about unexpected keyword argument
-    # idna_exception
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        """Initialize the exception with the IDNA exception that caused it.
+        
+        *args: Not used, present for compatibility
+        **kwargs: Must include 'idna_exception' with the original exception
+        """
+        super().__init__(**kwargs)
 
 
 class NeedSubdomainOfOrigin(dns.exception.DNSException):
