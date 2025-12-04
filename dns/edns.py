@@ -466,10 +466,6 @@ class CookieOption(Option):
 
     def to_text(self) -> str:
         client = binascii.hexlify(self.client).decode()
-        if len(self.server) > 0:
-            server = binascii.hexlify(self.server).decode()
-        else:
-            server = ""
         return f"COOKIE {client}{server}"
 
     @classmethod
