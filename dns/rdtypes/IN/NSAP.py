@@ -32,6 +32,14 @@ class NSAP(dns.rdata.Rdata):
     __slots__ = ["address"]
 
     def __init__(self, rdclass, rdtype, address):
+        """Initialize an NSAP record.
+    
+        *rdclass*, an ``int``, the rdataclass.
+    
+        *rdtype*, an ``int``, the rdtype.
+    
+        *address*, a ``bytes``, the NSAP address in binary form.
+        """
         super().__init__(rdclass, rdtype)
         self.address = self._as_bytes(address)
 
