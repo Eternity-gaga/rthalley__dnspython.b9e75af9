@@ -1554,7 +1554,7 @@ class _TextReader:
         except dns.exception.SyntaxError:
             raise dns.exception.SyntaxError
         except Exception:
-            ttl = 0
+            pass
         # Class
         try:
             rdclass = dns.rdataclass.from_text(token.value)
@@ -1570,7 +1570,6 @@ class _TextReader:
         (rdclass, rdtype, deleting, empty) = self.message._parse_rr_header(
             section_number, name, rdclass, rdtype
         )
-        token = self.tok.get()
         if empty and not token.is_eol_or_eof():
             raise dns.exception.SyntaxError
         if not empty and token.is_eol_or_eof():
