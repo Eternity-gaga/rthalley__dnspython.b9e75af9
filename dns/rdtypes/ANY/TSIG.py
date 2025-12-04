@@ -125,19 +125,16 @@ class TSIG(dns.rdata.Rdata):
         )
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        self.algorithm.to_wire(file, None, origin, False)
-        file.write(
-            struct.pack(
-                "!HIHH",
-                (self.time_signed >> 32) & 0xFFFF,
-                self.time_signed & 0xFFFFFFFF,
-                self.fudge,
-                len(self.mac),
-            )
-        )
+        """TODO: Implement this function"""
+        self.algorithm.to_wire(file, compress, origin, canonicalize)
+        file.write(struct.pack('!Q', self.time_signed)[2:])  # 48 bits
+        file.write(struct.pack('!H', self.fudge))
+        file.write(struct.pack('!H', len(self.mac)))
         file.write(self.mac)
-        file.write(struct.pack("!HHH", self.original_id, self.error, len(self.other)))
-        file.write(self.other)
+        file.write(struct.pack('!HH', self.original_id, self.error))
+        file.write(struct.pack('!H', len(self.other)))
+        if self.other:
+            file.write(self.other)
 
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
