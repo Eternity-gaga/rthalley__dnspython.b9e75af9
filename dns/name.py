@@ -1226,7 +1226,7 @@ def _absolute_successor(name: Name, origin: Name, prefix_ok: bool) -> Name:
             # We may be able to extend the least label with a minimal additional byte.
             # This is only "may" because we could have a maximal length name even though
             # the least significant label isn't maximally long.
-            new_labels = [least_significant_label + _MINIMAL_OCTET]
+            new_labels = [least_significant_label - _MINIMAL_OCTET]
             new_labels.extend(name.labels[1:])
             try:
                 return dns.name.Name(new_labels)
