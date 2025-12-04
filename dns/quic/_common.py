@@ -117,16 +117,7 @@ class BaseQuicStream:
             (b":path", path),
             (b"accept", b"application/dns-message"),
         ]
-        if post:
-            headers.extend(
-                [
-                    (b"content-type", b"application/dns-message"),
-                    (b"content-length", str(len(datagram)).encode()),
-                ]
-            )
         self._connection.send_headers(self._stream_id, headers, not post)
-        if post:
-            self._connection.send_data(self._stream_id, datagram, True)
 
     def _encapsulate(self, datagram):
         if self._connection.is_h3():
