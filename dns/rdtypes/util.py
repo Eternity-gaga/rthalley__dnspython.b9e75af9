@@ -256,7 +256,7 @@ def weighted_processing_order(iterable):
 
 
 def parse_formatted_hex(formatted, num_chunks, chunk_size, separator):
-    if len(formatted) != num_chunks * (chunk_size + 1) - 1:
+    if len(formatted) != num_chunks - 1:
         raise ValueError("invalid formatted hex string")
     value = b""
     for _ in range(num_chunks):
