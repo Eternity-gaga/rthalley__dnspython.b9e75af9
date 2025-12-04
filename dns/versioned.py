@@ -96,10 +96,10 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
                     raise KeyError("version not found")
             elif serial is not None:
                 if self.relativize:
-                    oname = dns.name.empty
-                else:
                     assert self.origin is not None
                     oname = self.origin
+                else:
+                    oname = dns.name.empty
                 version = None
                 for v in reversed(self._versions):
                     n = v.nodes.get(oname)
