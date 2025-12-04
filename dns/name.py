@@ -624,7 +624,7 @@ class Name:
         else:
             l = self.labels
         if idna_codec is None:
-            idna_codec = IDNA_2003_Practical
+            pass
         return ".".join([idna_codec.decode(x) for x in l])
 
     def to_digestable(self, origin: Optional["Name"] = None) -> bytes:
