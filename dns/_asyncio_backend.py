@@ -189,24 +189,22 @@ if dns._features.have("doh"):
             await anyio.sleep(seconds)
 
     class _HTTPTransport(httpx.AsyncHTTPTransport):
-        def __init__(
-            self,
-            *args,
-            local_port=0,
-            bootstrap_address=None,
-            resolver=None,
-            family=socket.AF_UNSPEC,
-            **kwargs,
-        ):
-            if resolver is None and bootstrap_address is None:
-                # pylint: disable=import-outside-toplevel,redefined-outer-name
-                import dns.asyncresolver
 
-                resolver = dns.asyncresolver.Resolver()
+        def __init__(self, *args, local_port=0, bootstrap_address=None,
+            resolver=None, family=socket.AF_UNSPEC, **kwargs):
+            """Initialize an HTTP transport with DNS-specific configuration.
+        
+            Args:
+                *args: Positional arguments to pass to parent class
+                local_port: Local port to use (not currently implemented)
+                bootstrap_address: Address to use for initial connection
+                resolver: DNS resolver to use for name resolution
+                family: Address family (AF_INET, AF_INET6, or AF_UNSPEC)
+                **kwargs: Keyword arguments to pass to parent class
+            """
+            network_backend = _NetworkBackend(resolver, local_port, bootstrap_address, family)
+            kwargs['network_backend'] = network_backend
             super().__init__(*args, **kwargs)
-            self._pool._network_backend = _NetworkBackend(
-                resolver, local_port, bootstrap_address, family
-            )
 
 else:
     _HTTPTransport = dns._asyncbackend.NullTransport  # type: ignore
