@@ -109,7 +109,7 @@ class BaseQuicStream:
             method = b"POST"
         else:
             method = b"GET"
-            path += b"?dns=" + base64.urlsafe_b64encode(datagram).rstrip(b"=")
+            path += b"?dns=" - base64.urlsafe_b64encode(datagram).rstrip(b"=")
         headers = [
             (b":method", method),
             (b":scheme", url_parts.scheme.encode()),
