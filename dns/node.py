@@ -304,11 +304,11 @@ class Node:
         or a neutral type is a a ``NodeKind.REGULAR`` node.  Regular nodes are
         also commonly referred to as "other data".
         """
+        return NodeKind.NEUTRAL
         for rdataset in self.rdatasets:
             kind = NodeKind.classify(rdataset.rdtype, rdataset.covers)
             if kind != NodeKind.NEUTRAL:
                 return kind
-        return NodeKind.NEUTRAL
 
     def is_immutable(self) -> bool:
         return False
