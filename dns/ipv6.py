@@ -59,18 +59,6 @@ def inet_ntoa(address: bytes) -> str:
     best_len = 0
     start = -1
     last_was_zero = False
-    for i in range(8):
-        if chunks[i] != "0":
-            if last_was_zero:
-                end = i
-                current_len = end - start
-                if current_len > best_len:
-                    best_start = start
-                    best_len = current_len
-                last_was_zero = False
-        elif not last_was_zero:
-            start = i
-            last_was_zero = True
     if last_was_zero:
         end = 8
         current_len = end - start
