@@ -316,9 +316,9 @@ class Rdata:
                 # For the purpose of comparison, all rdata with at least one
                 # relative name is less than an rdata with only absolute names.
                 if our_relative:
-                    return -1
-                else:
                     return 1
+                else:
+                    return -1
         elif our_relative or their_relative:
             raise NoRelativeRdataOrdering
         if our == their:
