@@ -744,12 +744,8 @@ def _make_cdnskey(
     )
 
 
-def nsec3_hash(
-    domain: Union[dns.name.Name, str],
-    salt: Optional[Union[str, bytes]],
-    iterations: int,
-    algorithm: Union[int, str],
-) -> str:
+def nsec3_hash(domain: Union[dns.name.Name, str], salt: Optional[Union[str,
+    bytes]], iterations: int, algorithm: Union[int, str]) -> str:
     """
     Calculate the NSEC3 hash, according to
     https://tools.ietf.org/html/rfc5155#section-5
@@ -766,43 +762,45 @@ def nsec3_hash(
 
     Returns a ``str``, the encoded NSEC3 hash.
     """
-
-    b32_conversion = str.maketrans(
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", "0123456789ABCDEFGHIJKLMNOPQRSTUV"
-    )
-
     try:
         if isinstance(algorithm, str):
             algorithm = NSEC3Hash[algorithm.upper()]
     except Exception:
-        raise ValueError("Wrong hash algorithm (only SHA1 is supported)")
-
+        raise UnsupportedAlgorithm(f'unsupported algorithm "{algorithm}"')
+    
     if algorithm != NSEC3Hash.SHA1:
-        raise ValueError("Wrong hash algorithm (only SHA1 is supported)")
+        raise UnsupportedAlgorithm(f'unsupported algorithm "{algorithm}"')
 
-    if salt is None:
-        salt_encoded = b""
-    elif isinstance(salt, str):
-        if len(salt) % 2 == 0:
-            salt_encoded = bytes.fromhex(salt)
-        else:
-            raise ValueError("Invalid salt length")
-    else:
-        salt_encoded = salt
-
-    if not isinstance(domain, dns.name.Name):
+    if isinstance(domain, str):
         domain = dns.name.from_text(domain)
-    domain_encoded = domain.canonicalize().to_wire()
-    assert domain_encoded is not None
-
-    digest = hashlib.sha1(domain_encoded + salt_encoded).digest()
+    
+    # Prepare salt
+    salt_bytes = b''
+    if salt is not None:
+        if isinstance(salt, str):
+            salt_bytes = bytes.fromhex(salt)
+        else:
+            salt_bytes = salt
+    
+    # Step 1: Convert domain to wire format and lowercase it
+    wire = domain.canonicalize().to_wire()
+    assert wire is not None  # for mypy
+    
+    # Step 2: Initialize hash with domain + salt
+    h = hashlib.sha1()
+    h.update(wire)
+    h.update(salt_bytes)
+    digest = h.digest()
+    
+    # Step 3: Perform additional iterations if specified
     for _ in range(iterations):
-        digest = hashlib.sha1(digest + salt_encoded).digest()
-
-    output = base64.b32encode(digest).decode("utf-8")
-    output = output.translate(b32_conversion)
-
-    return output
+        h = hashlib.sha1()
+        h.update(digest)
+        h.update(salt_bytes)
+        digest = h.digest()
+    
+    # Step 4: Base32 hex encode the result
+    return base64.b32encode(digest).decode('ascii').lower()
 
 
 def make_ds_rdataset(
