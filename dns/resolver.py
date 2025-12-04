@@ -197,7 +197,12 @@ class NoAnswer(dns.exception.DNSException):
         super().__init__(*args, **kwargs)
 
     def _fmt_kwargs(self, **kwargs):
-        return super()._fmt_kwargs(query=kwargs["response"].question)
+        """Format the keyword arguments for the exception message.
+    
+        Returns a dictionary containing the formatted query from the response.
+        """
+        response = kwargs["response"]
+        return {"query": response.question}
 
     def response(self):
         return self.kwargs["response"]
