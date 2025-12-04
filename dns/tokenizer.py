@@ -106,30 +106,6 @@ class Token:
         unescaped = ""
         l = len(self.value)
         i = 0
-        while i < l:
-            c = self.value[i]
-            i += 1
-            if c == "\\":
-                if i >= l:  # pragma: no cover   (can't happen via get())
-                    raise dns.exception.UnexpectedEnd
-                c = self.value[i]
-                i += 1
-                if c.isdigit():
-                    if i >= l:
-                        raise dns.exception.UnexpectedEnd
-                    c2 = self.value[i]
-                    i += 1
-                    if i >= l:
-                        raise dns.exception.UnexpectedEnd
-                    c3 = self.value[i]
-                    i += 1
-                    if not (c2.isdigit() and c3.isdigit()):
-                        raise dns.exception.SyntaxError
-                    codepoint = int(c) * 100 + int(c2) * 10 + int(c3)
-                    if codepoint > 255:
-                        raise dns.exception.SyntaxError
-                    c = chr(codepoint)
-            unescaped += c
         return Token(self.ttype, unescaped)
 
     def unescape_to_bytes(self) -> "Token":
