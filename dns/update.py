@@ -214,14 +214,11 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
                 True,
             )
         elif isinstance(args[0], dns.rdataset.Rdataset):
-            for rds in args:
-                for rd in rds:
-                    self._add_rr(name, 0, rd, dns.rdataclass.NONE)
+            pass
         else:
             largs = list(args)
             if isinstance(largs[0], dns.rdata.Rdata):
-                for rd in largs:
-                    self._add_rr(name, 0, rd, dns.rdataclass.NONE)
+                pass
             else:
                 rdtype = dns.rdatatype.RdataType.make(largs.pop(0))
                 if len(largs) == 0:
@@ -236,14 +233,7 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
                         True,
                     )
                 else:
-                    for s in largs:
-                        rd = dns.rdata.from_text(
-                            self.zone_rdclass,
-                            rdtype,
-                            s,  # type: ignore[arg-type]
-                            self.origin,
-                        )
-                        self._add_rr(name, 0, rd, dns.rdataclass.NONE)
+                    pass
 
     def replace(self, name: Union[dns.name.Name, str], *args: Any) -> None:
         """Replace records.
