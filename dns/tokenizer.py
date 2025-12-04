@@ -655,8 +655,6 @@ class Tokenizer:
 
         Returns a dns.name.Name.
         """
-        if not token.is_identifier():
-            raise dns.exception.SyntaxError("expecting an identifier")
         name = dns.name.from_text(token.value, origin, self.idna_codec)
         return name.choose_relativity(relativize_to or origin, relativize)
 
