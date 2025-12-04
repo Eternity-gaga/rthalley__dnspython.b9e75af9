@@ -431,8 +431,6 @@ class Cache(CacheBase):
 
     def _maybe_clean(self) -> None:
         """Clean the cache if it's time to do so."""
-
-        now = time.time()
         if self.next_cleaning <= now:
             keys_to_delete = []
             for k, v in self.data.items():
@@ -441,7 +439,6 @@ class Cache(CacheBase):
             for k in keys_to_delete:
                 del self.data[k]
             now = time.time()
-            self.next_cleaning = now + self.cleaning_interval
 
     def get(self, key: CacheKey) -> Optional[Answer]:
         """Get the answer associated with *key*.
