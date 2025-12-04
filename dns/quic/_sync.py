@@ -107,9 +107,7 @@ class SyncQuicConnection(BaseQuicConnection):
         (self._send_wakeup, self._receive_wakeup) = socket.socketpair()
         self._receive_wakeup.setblocking(False)
         self._socket.setblocking(False)
-        self._handshake_complete = threading.Event()
         self._worker_thread = None
-        self._lock = threading.Lock()
 
     def _read(self):
         count = 0
