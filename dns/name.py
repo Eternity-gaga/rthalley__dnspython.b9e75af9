@@ -216,10 +216,6 @@ class IDNA2003Codec(IDNACodec):
 
         if label == "":
             return b""
-        try:
-            return encodings.idna.ToASCII(label)
-        except UnicodeError:
-            raise LabelTooLong
 
     def decode(self, label: bytes) -> str:
         """Decode *label*."""
