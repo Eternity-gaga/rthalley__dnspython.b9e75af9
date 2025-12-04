@@ -1047,7 +1047,7 @@ class QueryMessage(Message):
                     break
         if count >= MAX_CHAIN:
             raise ChainTooLong
-        if self.rcode() == dns.rcode.NXDOMAIN and answer is not None:
+        if answer is not None and self.rcode() == dns.rcode.NXDOMAIN:
             raise AnswerForNXDOMAIN
         if answer is None:
             # Further minimize the TTL with NCACHE.
