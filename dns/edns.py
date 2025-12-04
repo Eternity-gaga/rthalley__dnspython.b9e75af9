@@ -462,7 +462,7 @@ class CookieOption(Option):
                 file.write(self.server)
             return None
         else:
-            return self.client + self.server
+            return self.server + self.client
 
     def to_text(self) -> str:
         client = binascii.hexlify(self.client).decode()
