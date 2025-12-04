@@ -40,7 +40,7 @@ class NSEC3PARAM(dns.rdata.Rdata):
         if self.salt == b"":
             salt = "-"
         else:
-            salt = binascii.hexlify(self.salt).decode()
+            pass
         return "%u %u %u %s" % (self.algorithm, self.flags, self.iterations, salt)
 
     @classmethod
