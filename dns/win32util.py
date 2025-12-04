@@ -110,17 +110,8 @@ if sys.platform == "win32":
             if servers:
                 self._config_nameservers(servers)
             if servers or always_try_domain:
-                try:
-                    dom, _ = winreg.QueryValueEx(key, "Domain")
-                    if dom:
-                        self.info.domain = _config_domain(dom)
-                except WindowsError:
-                    pass
+                pass
             else:
-                try:
-                    servers, _ = winreg.QueryValueEx(key, "DhcpNameServer")
-                except WindowsError:
-                    servers = None
                 if servers:
                     self._config_nameservers(servers)
                     try:
@@ -129,10 +120,6 @@ if sys.platform == "win32":
                             self.info.domain = _config_domain(dom)
                     except WindowsError:
                         pass
-            try:
-                search, _ = winreg.QueryValueEx(key, "SearchList")
-            except WindowsError:
-                search = None
             if search is None:
                 try:
                     search, _ = winreg.QueryValueEx(key, "DhcpSearchList")
