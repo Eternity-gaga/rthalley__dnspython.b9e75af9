@@ -626,13 +626,9 @@ class GenericRdata(Rdata):
         cls, rdclass, rdtype, tok, origin=None, relativize=True, relativize_to=None
     ):
         token = tok.get()
-        if not token.is_identifier() or token.value != r"\#":
-            raise dns.exception.SyntaxError(r"generic rdata does not start with \#")
         length = tok.get_int()
         hex = tok.concatenate_remaining_identifiers(True).encode()
         data = binascii.unhexlify(hex)
-        if len(data) != length:
-            raise dns.exception.SyntaxError("generic rdata hex data has wrong length")
         return cls(rdclass, rdtype, data)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
