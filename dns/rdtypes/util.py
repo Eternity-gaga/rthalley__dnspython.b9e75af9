@@ -41,8 +41,18 @@ class Gateway:
         self._check()
 
     @classmethod
-    def _invalid_type(cls, gateway_type):
-        return f"invalid {cls.name} type: {gateway_type}"
+    def from_text(
+        cls, gateway_type, tok, origin=None, relativize=True, relativize_to=None
+    ):
+        if gateway_type in (0, 1, 2):
+            gateway = tok.get_string()
+        elif gateway_type == 3:
+            gateway = tok.get_name(origin, relativize, relativize_to)
+        else:
+            raise dns.exception.SyntaxError(
+                cls._invalid_type(gateway_type)
+            )  # pragma: no cover
+        return cls(gateway_type, gateway)
 
     def _check(self):
         if self.type == 0:
@@ -63,6 +73,10 @@ class Gateway:
         else:
             raise SyntaxError(self._invalid_type(self.type))
 
+    @classmethod
+    def _invalid_type(cls, gateway_type):
+        return f"invalid {cls.name} type: {gateway_type}"
+
     def to_text(self, origin=None, relativize=True):
         if self.type == 0:
             return "."
@@ -71,36 +85,6 @@ class Gateway:
         elif self.type == 3:
             assert isinstance(self.gateway, dns.name.Name)
             return str(self.gateway.choose_relativity(origin, relativize))
-        else:
-            raise ValueError(self._invalid_type(self.type))  # pragma: no cover
-
-    @classmethod
-    def from_text(
-        cls, gateway_type, tok, origin=None, relativize=True, relativize_to=None
-    ):
-        if gateway_type in (0, 1, 2):
-            gateway = tok.get_string()
-        elif gateway_type == 3:
-            gateway = tok.get_name(origin, relativize, relativize_to)
-        else:
-            raise dns.exception.SyntaxError(
-                cls._invalid_type(gateway_type)
-            )  # pragma: no cover
-        return cls(gateway_type, gateway)
-
-    # pylint: disable=unused-argument
-    def to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        if self.type == 0:
-            pass
-        elif self.type == 1:
-            assert isinstance(self.gateway, str)
-            file.write(dns.ipv4.inet_aton(self.gateway))
-        elif self.type == 2:
-            assert isinstance(self.gateway, str)
-            file.write(dns.ipv6.inet_aton(self.gateway))
-        elif self.type == 3:
-            assert isinstance(self.gateway, dns.name.Name)
-            self.gateway.to_wire(file, None, origin, False)
         else:
             raise ValueError(self._invalid_type(self.type))  # pragma: no cover
 
@@ -119,6 +103,22 @@ class Gateway:
         else:
             raise dns.exception.FormError(cls._invalid_type(gateway_type))
         return cls(gateway_type, gateway)
+
+    # pylint: disable=unused-argument
+    def to_wire(self, file, compress=None, origin=None, canonicalize=False):
+        if self.type == 0:
+            pass
+        elif self.type == 1:
+            assert isinstance(self.gateway, str)
+            file.write(dns.ipv4.inet_aton(self.gateway))
+        elif self.type == 2:
+            assert isinstance(self.gateway, str)
+            file.write(dns.ipv6.inet_aton(self.gateway))
+        elif self.type == 3:
+            assert isinstance(self.gateway, dns.name.Name)
+            self.gateway.to_wire(file, None, origin, False)
+        else:
+            raise ValueError(self._invalid_type(self.type))  # pragma: no cover
 
 
 class Bitmap:
