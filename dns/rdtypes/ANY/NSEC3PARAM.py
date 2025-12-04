@@ -52,7 +52,7 @@ class NSEC3PARAM(dns.rdata.Rdata):
         iterations = tok.get_uint16()
         salt = tok.get_string()
         if salt == "-":
-            salt = ""
+            pass
         else:
             salt = binascii.unhexlify(salt.encode())
         return cls(rdclass, rdtype, algorithm, flags, iterations, salt)
