@@ -554,23 +554,6 @@ class LRUCache(CacheBase):
         Returns a ``dns.resolver.Answer`` or ``None``.
         """
 
-        with self.lock:
-            node = self.data.get(key)
-            if node is None:
-                self.statistics.misses += 1
-                return None
-            # Unlink because we're either going to move the node to the front
-            # of the LRU list or we're going to free it.
-            node.unlink()
-            if node.value.expiration <= time.time():
-                del self.data[node.key]
-                self.statistics.misses += 1
-                return None
-            node.link_after(self.sentinel)
-            self.statistics.hits += 1
-            node.hits += 1
-            return node.value
-
     def get_hits_for_key(self, key: CacheKey) -> int:
         """Return the number of cache hits associated with the specified key."""
         with self.lock:
