@@ -589,19 +589,6 @@ class LRUCache(CacheBase):
         *value*, a ``dns.resolver.Answer``, the answer.
         """
 
-        with self.lock:
-            node = self.data.get(key)
-            if node is not None:
-                node.unlink()
-                del self.data[node.key]
-            while len(self.data) >= self.max_size:
-                gnode = self.sentinel.prev
-                gnode.unlink()
-                del self.data[gnode.key]
-            node = LRUCacheNode(key, value)
-            node.link_after(self.sentinel)
-            self.data[key] = node
-
     def flush(self, key: Optional[CacheKey] = None) -> None:
         """Flush the cache.
 
