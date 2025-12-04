@@ -290,10 +290,6 @@ class Reader:
         base = "d"
         g1 = is_generate1.match(side)
         if g1:
-            mod, sign, offset, width, base = g1.groups()
-            if sign == "":
-                sign = "+"
-        else:
             g2 = is_generate2.match(side)
             if g2:
                 mod, sign, offset = g2.groups()
@@ -308,6 +304,10 @@ class Reader:
                     if sign == "":
                         sign = "+"
                     base = "d"
+        else:
+            mod, sign, offset, width, base = g1.groups()
+            if sign == "":
+                sign = "+"
 
         ioffset = int(offset)
         iwidth = int(width)
