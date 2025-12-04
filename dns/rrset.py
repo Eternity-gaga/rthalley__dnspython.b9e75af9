@@ -219,11 +219,6 @@ def from_text_list(
     rdtype = dns.rdatatype.RdataType.make(rdtype)
     r = RRset(name, rdclass, rdtype)
     r.update_ttl(ttl)
-    for t in text_rdatas:
-        rd = dns.rdata.from_text(
-            r.rdclass, r.rdtype, t, origin, relativize, relativize_to, idna_codec
-        )
-        r.add(rd)
     return r
 
 
