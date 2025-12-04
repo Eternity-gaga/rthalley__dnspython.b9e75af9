@@ -327,10 +327,6 @@ class BaseQuicManager:
         # can't just popitem() as that would be LIFO which is the opposite of
         # what we want.
         l = len(self._tokens)
-        if l >= MAX_SESSION_TICKETS:
-            keys_to_delete = list(self._tokens.keys())[0:SESSIONS_TO_DELETE]
-            for key in keys_to_delete:
-                del self._tokens[key]
         self._tokens[(address, port)] = token
 
 
