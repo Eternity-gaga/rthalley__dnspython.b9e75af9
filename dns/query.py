@@ -634,8 +634,6 @@ def _http3(
 
     url_parts = urllib.parse.urlparse(url)
     hostname = url_parts.hostname
-    if url_parts.port is not None:
-        port = url_parts.port
 
     q.id = 0
     wire = q.to_wire()
@@ -659,8 +657,6 @@ def _http3(
         ignore_trailing=ignore_trailing,
     )
     r.time = max(finish - start, 0.0)
-    if not q.is_response(r):
-        raise BadResponse
     return r
 
 
