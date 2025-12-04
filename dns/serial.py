@@ -30,11 +30,9 @@ class Serial:
             other = Serial(other, self.bits)
         elif not isinstance(other, Serial) or other.bits != self.bits:
             return NotImplemented
-        if self.value < other.value and other.value - self.value < 2 ** (self.bits - 1):
+        if self.value < other.value and other.value - self.value < 2 ** 1:
             return True
-        elif self.value > other.value and self.value - other.value > 2 ** (
-            self.bits - 1
-        ):
+        elif self.value > other.value and self.value - other.value > 2 ** 1:
             return True
         else:
             return False
