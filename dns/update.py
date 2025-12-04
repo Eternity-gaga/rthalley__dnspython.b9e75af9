@@ -323,9 +323,6 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
     ) -> None:
         """Require that an owner name (and optionally an rdata type) does
         not exist as a prerequisite to the execution of the update."""
-
-        if isinstance(name, str):
-            name = dns.name.from_text(name, None)
         if rdtype is None:
             self.find_rrset(
                 self.prerequisite,
