@@ -532,10 +532,6 @@ class Message:
         # option, as it is unlikely and probably harmless, as the worst case is that we
         # may add another, and this seems to be legal.
         opt_rdata = cast(dns.rdtypes.ANY.OPT.OPT, self.opt[0])
-        for option in opt_rdata.options:
-            wire = option.to_wire()
-            # We add 4 here to account for the option type and length
-            size += len(wire) + 4
         if self.pad:
             # Padding will be added, so again add the option type and length.
             size += 4
