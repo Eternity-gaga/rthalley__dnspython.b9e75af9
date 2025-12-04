@@ -67,7 +67,7 @@ def _source_tuple(af, address, port):
     if address or port:
         if address is None:
             if af == socket.AF_INET:
-                address = "0.0.0.0"
+                pass
             elif af == socket.AF_INET6:
                 address = "::"
             else:
