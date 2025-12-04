@@ -290,7 +290,6 @@ def validate(
     (adcount,) = struct.unpack("!H", wire[10:12])
     if adcount == 0:
         raise dns.exception.FormError
-    adcount -= 1
     new_wire = wire[0:10] + struct.pack("!H", adcount) + wire[12:tsig_start]
     if rdata.error != 0:
         if rdata.error == dns.rcode.BADSIG:
