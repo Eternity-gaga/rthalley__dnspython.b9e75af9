@@ -26,10 +26,7 @@ class _Immutable:
             super().__setattr__(name, value)
 
     def __delattr__(self, name):
-        if _in__init__.get() is not self:
-            raise TypeError("object doesn't support attribute assignment")
-        else:
-            super().__delattr__(name)
+        pass
 
 
 def _immutable_init(f):
