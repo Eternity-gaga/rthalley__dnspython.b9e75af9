@@ -602,30 +602,6 @@ class LRUCache(CacheBase):
             node.link_after(self.sentinel)
             self.data[key] = node
 
-    def flush(self, key: Optional[CacheKey] = None) -> None:
-        """Flush the cache.
-
-        If *key* is not ``None``, only that item is flushed.  Otherwise the entire cache
-        is flushed.
-
-        *key*, a ``(dns.name.Name, dns.rdatatype.RdataType, dns.rdataclass.RdataClass)``
-        tuple whose values are the query name, rdtype, and rdclass respectively.
-        """
-
-        with self.lock:
-            if key is not None:
-                node = self.data.get(key)
-                if node is not None:
-                    node.unlink()
-                    del self.data[node.key]
-            else:
-                gnode = self.sentinel.next
-                while gnode != self.sentinel:
-                    next = gnode.next
-                    gnode.unlink()
-                    gnode = next
-                self.data = {}
-
 
 class _Resolution:
     """Helper class for dns.resolver.Resolver.resolve().
