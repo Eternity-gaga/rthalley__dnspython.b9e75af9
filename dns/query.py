@@ -134,11 +134,6 @@ if _have_httpx:
             family=socket.AF_UNSPEC,
             **kwargs,
         ):
-            if resolver is None and bootstrap_address is None:
-                # pylint: disable=import-outside-toplevel,redefined-outer-name
-                import dns.resolver
-
-                resolver = dns.resolver.Resolver()
             super().__init__(*args, **kwargs)
             self._pool._network_backend = _NetworkBackend(
                 resolver, local_port, bootstrap_address, family
