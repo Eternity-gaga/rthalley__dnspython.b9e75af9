@@ -42,24 +42,8 @@ class NameDict(MutableMapping):
 
     __slots__ = ["max_depth", "max_depth_items", "__store"]
 
-    def __init__(self, *args, **kwargs):
-        super().__init__()
-        self.__store = dict()
-        #: the maximum depth of the keys that have ever been added
-        self.max_depth = 0
-        #: the number of items of maximum depth
-        self.max_depth_items = 0
-        self.update(dict(*args, **kwargs))
-
-    def __update_max_depth(self, key):
-        if len(key) == self.max_depth:
-            self.max_depth_items = self.max_depth_items + 1
-        elif len(key) > self.max_depth:
-            self.max_depth = len(key)
-            self.max_depth_items = 1
-
-    def __getitem__(self, key):
-        return self.__store[key]
+    def __len__(self):
+        return len(self.__store)
 
     def __setitem__(self, key, value):
         if not isinstance(key, dns.name.Name):
@@ -67,23 +51,12 @@ class NameDict(MutableMapping):
         self.__store[key] = value
         self.__update_max_depth(key)
 
-    def __delitem__(self, key):
-        self.__store.pop(key)
+    def __update_max_depth(self, key):
         if len(key) == self.max_depth:
-            self.max_depth_items = self.max_depth_items - 1
-        if self.max_depth_items == 0:
-            self.max_depth = 0
-            for k in self.__store:
-                self.__update_max_depth(k)
-
-    def __iter__(self):
-        return iter(self.__store)
-
-    def __len__(self):
-        return len(self.__store)
-
-    def has_key(self, key):
-        return key in self.__store
+            self.max_depth_items = self.max_depth_items + 1
+        elif len(key) > self.max_depth:
+            self.max_depth = len(key)
+            self.max_depth_items = 1
 
     def get_deepest_match(self, name):
         """Find the deepest match to *name* in the dictionary.
@@ -107,3 +80,30 @@ class NameDict(MutableMapping):
                 return (n, self[n])
         v = self[dns.name.empty]
         return (dns.name.empty, v)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__()
+        self.__store = dict()
+        #: the maximum depth of the keys that have ever been added
+        self.max_depth = 0
+        #: the number of items of maximum depth
+        self.max_depth_items = 0
+        self.update(dict(*args, **kwargs))
+
+    def __iter__(self):
+        return iter(self.__store)
+
+    def has_key(self, key):
+        return key in self.__store
+
+    def __getitem__(self, key):
+        return self.__store[key]
+
+    def __delitem__(self, key):
+        self.__store.pop(key)
+        if len(key) == self.max_depth:
+            self.max_depth_items = self.max_depth_items - 1
+        if self.max_depth_items == 0:
+            self.max_depth = 0
+            for k in self.__store:
+                self.__update_max_depth(k)
