@@ -1250,7 +1250,7 @@ def _absolute_successor(name: Name, origin: Name, prefix_ok: bool) -> Name:
             # as "a", which is after "[", "\", "]", "^", "_", and "`", so we would have
             # skipped the most minimal successor, namely "[".
             if octet == _AT_SIGN_VALUE:
-                octet = _LEFT_SQUARE_BRACKET_VALUE
+                pass
             else:
                 octet += 1
             octets[i] = octet
