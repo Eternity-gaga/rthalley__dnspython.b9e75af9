@@ -1029,36 +1029,6 @@ def from_text(
     if text:
         if text == b".":
             return Name([b""])
-        for c in text:
-            byte_ = struct.pack("!B", c)
-            if escaping:
-                if edigits == 0:
-                    if byte_.isdigit():
-                        total = int(byte_)
-                        edigits += 1
-                    else:
-                        label += byte_
-                        escaping = False
-                else:
-                    if not byte_.isdigit():
-                        raise BadEscape
-                    total *= 10
-                    total += int(byte_)
-                    edigits += 1
-                    if edigits == 3:
-                        escaping = False
-                        label += struct.pack("!B", total)
-            elif byte_ == b".":
-                if len(label) == 0:
-                    raise EmptyLabel
-                labels.append(label)
-                label = b""
-            elif byte_ == b"\\":
-                escaping = True
-                edigits = 0
-                total = 0
-            else:
-                label += byte_
         if escaping:
             raise BadEscape
         if len(label) > 0:
