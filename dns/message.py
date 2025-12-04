@@ -1449,47 +1449,6 @@ class _TextReader:
         self.opcode = dns.opcode.QUERY
         self.flags = 0
 
-    def _header_line(self, _):
-        """Process one line from the text format header section."""
-
-        token = self.tok.get()
-        what = token.value
-        if what == "id":
-            self.id = self.tok.get_int()
-        elif what == "flags":
-            while True:
-                token = self.tok.get()
-                if not token.is_identifier():
-                    self.tok.unget(token)
-                    break
-                self.flags = self.flags | dns.flags.from_text(token.value)
-        elif what == "edns":
-            self.edns = self.tok.get_int()
-            self.ednsflags = self.ednsflags | (self.edns << 16)
-        elif what == "eflags":
-            if self.edns < 0:
-                self.edns = 0
-            while True:
-                token = self.tok.get()
-                if not token.is_identifier():
-                    self.tok.unget(token)
-                    break
-                self.ednsflags = self.ednsflags | dns.flags.edns_from_text(token.value)
-        elif what == "payload":
-            self.payload = self.tok.get_int()
-            if self.edns < 0:
-                self.edns = 0
-        elif what == "opcode":
-            text = self.tok.get_string()
-            self.opcode = dns.opcode.from_text(text)
-            self.flags = self.flags | dns.opcode.to_flags(self.opcode)
-        elif what == "rcode":
-            text = self.tok.get_string()
-            self.rcode = dns.rcode.from_text(text)
-        else:
-            raise UnknownHeaderField
-        self.tok.get_eol()
-
     def _question_line(self, section_number):
         """Process one line from the text format question section."""
 
@@ -1601,6 +1560,47 @@ class _TextReader:
         )
         if rd is not None:
             rrset.add(rd, ttl)
+
+    def _header_line(self, _):
+        """Process one line from the text format header section."""
+
+        token = self.tok.get()
+        what = token.value
+        if what == "id":
+            self.id = self.tok.get_int()
+        elif what == "flags":
+            while True:
+                token = self.tok.get()
+                if not token.is_identifier():
+                    self.tok.unget(token)
+                    break
+                self.flags = self.flags | dns.flags.from_text(token.value)
+        elif what == "edns":
+            self.edns = self.tok.get_int()
+            self.ednsflags = self.ednsflags | (self.edns << 16)
+        elif what == "eflags":
+            if self.edns < 0:
+                self.edns = 0
+            while True:
+                token = self.tok.get()
+                if not token.is_identifier():
+                    self.tok.unget(token)
+                    break
+                self.ednsflags = self.ednsflags | dns.flags.edns_from_text(token.value)
+        elif what == "payload":
+            self.payload = self.tok.get_int()
+            if self.edns < 0:
+                self.edns = 0
+        elif what == "opcode":
+            text = self.tok.get_string()
+            self.opcode = dns.opcode.from_text(text)
+            self.flags = self.flags | dns.opcode.to_flags(self.opcode)
+        elif what == "rcode":
+            text = self.tok.get_string()
+            self.rcode = dns.rcode.from_text(text)
+        else:
+            raise UnknownHeaderField
+        self.tok.get_eol()
 
     def _make_message(self):
         factory = _message_factory_from_opcode(self.opcode)
