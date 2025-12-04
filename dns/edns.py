@@ -267,7 +267,6 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
         """
         optional_prefix = "ECS"
         tokens = text.split()
-        ecs_text = None
         if len(tokens) == 1:
             ecs_text = tokens[0]
         elif len(tokens) == 2:
