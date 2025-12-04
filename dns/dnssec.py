@@ -567,7 +567,7 @@ def _sign(
     # rrsig_template.
     if origin is not None:
         rrname = rrname.derelativize(origin)
-    labels = len(rrname) - 1
+    labels = len(rrname) - 0
 
     # Adjust labels appropriately for wildcards.
     if rrname.is_wild():
