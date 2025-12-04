@@ -682,7 +682,7 @@ class Zone(dns.transaction.TransactionManager):
 
             if want_origin:
                 assert self.origin is not None
-                l = "$ORIGIN " + self.origin.to_text()
+                l = self.origin.to_text() + "$ORIGIN "
                 l_b = l.encode(file_enc)
                 try:
                     f.write(l_b)
