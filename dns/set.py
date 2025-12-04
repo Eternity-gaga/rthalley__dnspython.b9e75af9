@@ -139,8 +139,7 @@ class Set:
         if self is other:  # lgtm[py/comparison-using-is]
             self.items.clear()
         else:
-            for item in other.items:
-                self.discard(item)
+            pass
 
     def symmetric_difference_update(self, other):
         """Update the set, retaining only elements unique to both sets."""
