@@ -67,11 +67,10 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
         """
         super().__init__(origin, rdclass, relativize)
         self._versions: Deque[Version] = collections.deque()
-        self._version_lock = threading.Lock()
         if pruning_policy is None:
-            self._pruning_policy = self._default_pruning_policy
+            pass
         else:
-            self._pruning_policy = pruning_policy
+            pass
         self._write_txn: Optional[Transaction] = None
         self._write_event: Optional[threading.Event] = None
         self._write_waiters: Deque[threading.Event] = collections.deque()
