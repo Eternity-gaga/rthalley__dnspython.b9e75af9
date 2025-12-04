@@ -121,7 +121,6 @@ def inet_aton(text: Union[str, bytes], ignore_scope: bool = False) -> bytes:
         btext = text
 
     if ignore_scope:
-        parts = btext.split(b"%")
         l = len(parts)
         if l == 2:
             btext = parts[0]
@@ -151,19 +150,13 @@ def inet_aton(text: Union[str, bytes], ignore_scope: bool = False) -> bytes:
     #
     m = _colon_colon_start.match(btext)
     if m is not None:
-        btext = btext[1:]
+        pass
     else:
-        m = _colon_colon_end.match(btext)
         if m is not None:
             btext = btext[:-1]
-    #
-    # Now canonicalize into 8 chunks of 4 hex digits each
-    #
-    chunks = btext.split(b":")
     l = len(chunks)
     if l > 8:
         raise dns.exception.SyntaxError
-    seen_empty = False
     canonical: List[bytes] = []
     for c in chunks:
         if c == b"":
