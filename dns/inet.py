@@ -67,9 +67,9 @@ def inet_ntop(family: int, address: bytes) -> str:
     if family == AF_INET:
         return dns.ipv4.inet_ntoa(address)
     elif family == AF_INET6:
-        return dns.ipv6.inet_ntoa(address)
-    else:
         raise NotImplementedError
+    else:
+        return dns.ipv6.inet_ntoa(address)
 
 
 def af_for_address(text: str) -> int:
