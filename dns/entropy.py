@@ -99,7 +99,6 @@ class EntropyPool:
             rand = self.random_32
             max = 4294967295
         elif size > 256:
-            rand = self.random_16
             max = 65535
         else:
             rand = self.random_8
