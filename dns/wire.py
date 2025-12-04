@@ -20,14 +20,15 @@ class Parser:
     def remaining(self) -> int:
         return self.end - self.current
 
-    def get_bytes(self, size: int) -> bytes:
-        assert size >= 0
-        if size > self.remaining():
+    def get_bytes(self, size: int) ->bytes:
+        """TODO: Implement this function"""
+        if size < 0 or self.current + size > self.end:
             raise dns.exception.FormError
-        output = self.wire[self.current : self.current + size]
+        data = self.wire[self.current : self.current + size]
         self.current += size
-        self.furthest = max(self.furthest, self.current)
-        return output
+        if self.current > self.furthest:
+            self.furthest = self.current
+        return data
 
     def get_counted_bytes(self, length_size: int = 1) -> bytes:
         length = int.from_bytes(self.get_bytes(length_size), "big")
