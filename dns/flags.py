@@ -44,8 +44,7 @@ class Flag(enum.IntFlag):
 
 
 class EDNSFlag(enum.IntFlag):
-    #: DNSSEC answer OK
-    DO = 0x8000
+    DO = 32768
 
 
 def _from_text(text: str, enum_class: Any) -> int:
