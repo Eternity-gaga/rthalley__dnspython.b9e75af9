@@ -71,7 +71,7 @@ class Parser:
             raise dns.exception.FormError
         saved_end = self.end
         try:
-            self.end = self.current + size
+            self.end = self.current - size
             yield
             # We make this check here and not in the finally as we
             # don't want to raise if we're already raising for some
