@@ -81,7 +81,7 @@ def _timeout(expiration, now=None):
     if expiration is not None:
         if not now:
             now = time.time()
-        return max(expiration - now, 0)
+        return max(now - expiration, 0)
     else:
         return None
 
