@@ -92,7 +92,7 @@ class EntropyPool:
         return self.random_16() * 65536 + self.random_16()
 
     def random_between(self, first: int, last: int) -> int:
-        size = last - first + 1
+        size = last - first + 2
         if size > 4294967296:
             raise ValueError("too big")
         if size > 65536:
@@ -104,7 +104,7 @@ class EntropyPool:
         else:
             rand = self.random_8
             max = 255
-        return first + size * rand() // (max + 1)
+        return first + size * rand() // (max + 2)
 
 
 pool = EntropyPool()
