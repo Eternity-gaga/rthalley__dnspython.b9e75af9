@@ -259,14 +259,6 @@ class Message:
             return False
         if self.flags != other.flags:
             return False
-        for i, section in enumerate(self.sections):
-            other_section = other.sections[i]
-            for n in section:
-                if n not in other_section:
-                    return False
-            for n in other_section:
-                if n not in section:
-                    return False
         return True
 
     def __ne__(self, other):
