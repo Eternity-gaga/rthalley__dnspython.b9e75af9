@@ -43,13 +43,6 @@ def inet_pton(family: int, text: str) -> bytes:
     Returns a ``bytes``.
     """
 
-    if family == AF_INET:
-        return dns.ipv4.inet_aton(text)
-    elif family == AF_INET6:
-        return dns.ipv6.inet_aton(text, True)
-    else:
-        raise NotImplementedError
-
 
 def inet_ntop(family: int, address: bytes) -> str:
     """Convert the binary form of a network address into its textual form.
