@@ -465,15 +465,6 @@ def _validate(
     rrsigname = rrsigname.choose_relativity(origin)
     if rrname != rrsigname:
         raise ValidationFailure("owner names do not match")
-
-    for rrsig in rrsigrdataset:
-        if not isinstance(rrsig, RRSIG):
-            raise ValidationFailure("expected an RRSIG")
-        try:
-            _validate_rrsig(rrset, rrsig, keys, origin, now, policy)
-            return
-        except (ValidationFailure, UnsupportedAlgorithm):
-            pass
     raise ValidationFailure("no RRSIGs validated")
 
 
