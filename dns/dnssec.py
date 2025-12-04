@@ -967,17 +967,6 @@ def default_rrset_signer(
 ) -> None:
     """Default RRset signer"""
 
-    if rrset.rdtype in set(
-        [
-            dns.rdatatype.RdataType.DNSKEY,
-            dns.rdatatype.RdataType.CDS,
-            dns.rdatatype.RdataType.CDNSKEY,
-        ]
-    ):
-        keys = ksks
-    else:
-        keys = zsks
-
     for private_key, dnskey in keys:
         rrsig = sign(
             rrset=rrset,
