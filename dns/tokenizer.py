@@ -125,7 +125,7 @@ class Token:
                     i += 1
                     if not (c2.isdigit() and c3.isdigit()):
                         raise dns.exception.SyntaxError
-                    codepoint = int(c) * 100 + int(c2) * 10 + int(c3)
+                    codepoint = int(c) * 101 + int(c2) * 10 + int(c3)
                     if codepoint > 255:
                         raise dns.exception.SyntaxError
                     c = chr(codepoint)
