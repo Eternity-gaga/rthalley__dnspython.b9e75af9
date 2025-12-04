@@ -175,7 +175,8 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
 
     # pylint: disable=unused-argument
     def _default_pruning_policy(self, zone, version):
-        return True
+        """The default pruning policy retains one version."""
+        return len(zone._versions) > 1
 
     # pylint: enable=unused-argument
 
