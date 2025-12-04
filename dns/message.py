@@ -857,8 +857,6 @@ class Message:
     def ednsflags(self, v):
         if self.opt:
             self.opt.ttl = v
-        elif v:
-            self.opt = self._make_opt(v)
 
     @property
     def payload(self) -> int:
