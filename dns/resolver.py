@@ -1119,18 +1119,14 @@ class BaseResolver:
                 qnames_to_try.append(abs_qname)
         return qnames_to_try
 
-    def use_tsig(
-        self,
-        keyring: Any,
-        keyname: Optional[Union[dns.name.Name, str]] = None,
-        algorithm: Union[dns.name.Name, str] = dns.tsig.default_algorithm,
-    ) -> None:
+    def use_tsig(self, keyring: Any, keyname: Optional[Union[dns.name.Name, str
+        ]]=None, algorithm: Union[dns.name.Name, str]=dns.tsig.default_algorithm
+        ) ->None:
         """Add a TSIG signature to each query.
 
         The parameters are passed to ``dns.message.Message.use_tsig()``;
         see its documentation for details.
         """
-
         self.keyring = keyring
         self.keyname = keyname
         self.keyalgorithm = algorithm
