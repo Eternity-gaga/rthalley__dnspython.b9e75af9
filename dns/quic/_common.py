@@ -149,6 +149,30 @@ class BaseQuicStream:
 
 
 class BaseQuicConnection:
+
+    def _handle_timer(self, expiration):
+        now = time.time()
+        if expiration <= now:
+            self._connection.handle_timer(now)
+
+    def _get_timer_values(self, closed_is_special=True):
+        now = time.time()
+        expiration = self._connection.get_timer()
+        if expiration is None:
+            expiration = now + 3600  # arbitrary "big" value
+        interval = max(expiration - now, 0)
+        if self._closed and closed_is_special:
+            # lower sleep interval to avoid a race in the closing process
+            # which can lead to higher latency closing due to sleeping when
+            # we have events.
+            interval = min(interval, 0.05)
+        return (expiration, interval)
+
+    def close_stream(self, stream_id):
+        del self._streams[stream_id]
+
+    def send_data(self, stream_id, data, is_end=False):
+        self._h3_conn.send_data(stream_id, data, is_end)
     def __init__(
         self,
         connection,
@@ -183,35 +207,11 @@ class BaseQuicConnection:
         else:
             self._source = None
 
-    def is_h3(self):
-        return self._h3_conn is not None
-
-    def close_stream(self, stream_id):
-        del self._streams[stream_id]
-
     def send_headers(self, stream_id, headers, is_end=False):
         self._h3_conn.send_headers(stream_id, headers, is_end)
 
-    def send_data(self, stream_id, data, is_end=False):
-        self._h3_conn.send_data(stream_id, data, is_end)
-
-    def _get_timer_values(self, closed_is_special=True):
-        now = time.time()
-        expiration = self._connection.get_timer()
-        if expiration is None:
-            expiration = now + 3600  # arbitrary "big" value
-        interval = max(expiration - now, 0)
-        if self._closed and closed_is_special:
-            # lower sleep interval to avoid a race in the closing process
-            # which can lead to higher latency closing due to sleeping when
-            # we have events.
-            interval = min(interval, 0.05)
-        return (expiration, interval)
-
-    def _handle_timer(self, expiration):
-        now = time.time()
-        if expiration <= now:
-            self._connection.handle_timer(now)
+    def is_h3(self):
+        return self._h3_conn is not None
 
 
 class AsyncQuicConnection(BaseQuicConnection):
