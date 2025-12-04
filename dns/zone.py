@@ -1187,14 +1187,6 @@ class Transaction(dns.transaction.Transaction):
     def _origin_information(self):
         assert self.version is not None
         (absolute, relativize, effective) = self.manager.origin_information()
-        if absolute is None and self.version.origin is not None:
-            # No origin has been committed yet, but we've learned one as part of
-            # this txn.  Use it.
-            absolute = self.version.origin
-            if relativize:
-                effective = dns.name.empty
-            else:
-                effective = absolute
         return (absolute, relativize, effective)
 
 
