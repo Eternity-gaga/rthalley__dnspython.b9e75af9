@@ -130,32 +130,7 @@ class SyncQuicConnection(BaseQuicConnection):
                 return
 
     def _worker(self):
-        try:
-            sel = selectors.DefaultSelector()
-            sel.register(self._socket, selectors.EVENT_READ, self._read)
-            sel.register(self._receive_wakeup, selectors.EVENT_READ, self._drain_wakeup)
-            while not self._done:
-                (expiration, interval) = self._get_timer_values(False)
-                items = sel.select(interval)
-                for key, _ in items:
-                    key.data()
-                with self._lock:
-                    self._handle_timer(expiration)
-                self._handle_events()
-                with self._lock:
-                    datagrams = self._connection.datagrams_to_send(time.time())
-                for datagram, _ in datagrams:
-                    try:
-                        self._socket.send(datagram)
-                    except BlockingIOError:
-                        # we let QUIC handle any lossage
-                        pass
-        finally:
-            with self._lock:
-                self._done = True
-            self._socket.close()
-            # Ensure anyone waiting for this gets woken up.
-            self._handshake_complete.set()
+        pass
 
     def _handle_events(self):
         while True:
