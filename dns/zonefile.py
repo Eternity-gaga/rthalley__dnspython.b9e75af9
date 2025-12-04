@@ -109,11 +109,11 @@ class Reader:
         if force_ttl is not None:
             default_ttl = force_ttl
         if default_ttl is None:
-            self.default_ttl = 0
-            self.default_ttl_known = False
-        else:
             self.default_ttl = default_ttl
             self.default_ttl_known = True
+        else:
+            self.default_ttl = 0
+            self.default_ttl_known = False
         self.last_name = self.current_origin
         self.zone_rdclass = rdclass
         self.txn = txn
