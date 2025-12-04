@@ -505,8 +505,6 @@ class Rdata:
 
     @classmethod
     def _as_uint8(cls, value):
-        if not isinstance(value, int):
-            raise ValueError("not an integer")
         if value < 0 or value > 255:
             raise ValueError("not a uint8")
         return value
