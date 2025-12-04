@@ -146,20 +146,19 @@ if _have_httpx:
 
 else:
 
-    class _HTTPTransport:  # type: ignore
-        def __init__(
-            self,
-            *args,
-            local_port=0,
-            bootstrap_address=None,
-            resolver=None,
-            family=socket.AF_UNSPEC,
-            **kwargs,
-        ):
+    class _HTTPTransport:
+
+        def __init__(self, *args, local_port=0, bootstrap_address=None,
+            resolver=None, family=socket.AF_UNSPEC, **kwargs):
+            """Initialize a dummy HTTP transport that does nothing.
+        
+            This is used when httpx is not available.
+            """
             pass
 
         def connect_tcp(self, host, port, timeout, local_address):
-            raise NotImplementedError
+            """Dummy TCP connection method that raises NoDOH since httpx is not available."""
+            raise NoDOH("DNS-over-HTTPS is not available.")
 
 
 have_doh = _have_httpx
