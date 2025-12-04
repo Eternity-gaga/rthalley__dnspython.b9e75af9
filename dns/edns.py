@@ -129,8 +129,6 @@ class Option:
     def __ne__(self, other):
         if not isinstance(other, Option):
             return True
-        if self.otype != other.otype:
-            return True
         return self._cmp(other) != 0
 
     def __lt__(self, other):
