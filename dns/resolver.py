@@ -811,28 +811,6 @@ class _Resolution:
         assert isinstance(response, dns.message.QueryMessage)
         rcode = response.rcode()
         if rcode == dns.rcode.NOERROR:
-            try:
-                answer = Answer(
-                    self.qname,
-                    self.rdtype,
-                    self.rdclass,
-                    response,
-                    self.nameserver.answer_nameserver(),
-                    self.nameserver.answer_port(),
-                )
-            except Exception as e:
-                self.errors.append(
-                    (
-                        str(self.nameserver),
-                        self.tcp_attempt,
-                        self.nameserver.answer_port(),
-                        e,
-                        response,
-                    )
-                )
-                # The nameserver is no good, take it out of the mix.
-                self.nameservers.remove(self.nameserver)
-                return (None, False)
             if self.resolver.cache:
                 self.resolver.cache.put((self.qname, self.rdtype, self.rdclass), answer)
             if answer.rrset is None and self.raise_on_no_answer:
