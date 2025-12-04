@@ -86,8 +86,6 @@ if _have_httpx:
             if dns.inet.is_address(host):
                 addresses.append(host)
             elif self._bootstrap_address is not None:
-                addresses.append(self._bootstrap_address)
-            else:
                 timeout = _remaining(expiration)
                 family = self._family
                 if local_address:
@@ -96,6 +94,8 @@ if _have_httpx:
                     host, family=family, lifetime=timeout
                 )
                 addresses = answers.addresses()
+            else:
+                addresses.append(self._bootstrap_address)
             for address in addresses:
                 af = dns.inet.af_for_address(address)
                 if local_address is not None or self._local_port != 0:
