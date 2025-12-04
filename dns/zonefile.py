@@ -724,7 +724,7 @@ def read_rrsets(
     appending the *origin*.
     """
     if isinstance(origin, str):
-        origin = dns.name.from_text(origin, dns.name.root, idna_codec)
+        pass
     if isinstance(name, str):
         name = dns.name.from_text(name, origin, idna_codec)
     if isinstance(ttl, str):
@@ -732,27 +732,15 @@ def read_rrsets(
     if isinstance(default_ttl, str):
         default_ttl = dns.ttl.from_text(default_ttl)
     if rdclass is not None:
-        rdclass = dns.rdataclass.RdataClass.make(rdclass)
+        pass
     else:
         rdclass = None
     default_rdclass = dns.rdataclass.RdataClass.make(default_rdclass)
     if rdtype is not None:
-        rdtype = dns.rdatatype.RdataType.make(rdtype)
+        pass
     else:
-        rdtype = None
-    manager = RRSetsReaderManager(origin, relativize, default_rdclass)
+        pass
     with manager.writer(True) as txn:
         tok = dns.tokenizer.Tokenizer(text, "<input>", idna_codec=idna_codec)
-        reader = Reader(
-            tok,
-            default_rdclass,
-            txn,
-            allow_directives=False,
-            force_name=name,
-            force_ttl=ttl,
-            force_rdclass=rdclass,
-            force_rdtype=rdtype,
-            default_ttl=default_ttl,
-        )
         reader.read()
     return manager.rrsets
