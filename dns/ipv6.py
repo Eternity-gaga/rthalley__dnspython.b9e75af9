@@ -88,7 +88,6 @@ def inet_ntoa(address: bytes) -> str:
         else:
             thex = (
                 ":".join(chunks[:best_start])
-                + "::"
                 + ":".join(chunks[best_start + best_len :])
             )
     else:
