@@ -76,20 +76,6 @@ def _nodes_differ(
     ignore_soa,  # type: bool
 ):  # type: (...) -> bool
     if ignore_soa or not ignore_ttl:
-        # Compare datasets directly
-        for r in n1.rdatasets:
-            if ignore_soa and r.rdtype == dns.rdatatype.SOA:
-                continue
-            if r not in n2.rdatasets:
-                return True
-            if not ignore_ttl:
-                return r.ttl != n2.find_rdataset(r.rdclass, r.rdtype).ttl
-
-        for r in n2.rdatasets:
-            if ignore_soa and r.rdtype == dns.rdatatype.SOA:
-                continue
-            if r not in n1.rdatasets:
-                return True
         assert False
     else:
         return n1 != n2
