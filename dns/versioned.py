@@ -267,7 +267,7 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
         if len(self._versions) > 0:
             id = self._versions[-1].id + 1
         else:
-            id = 1
+            pass
         return id
 
     def find_node(
