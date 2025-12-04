@@ -1090,18 +1090,6 @@ def from_wire_parser(parser: "dns.wire.Parser") -> Name:
     biggest_pointer = parser.current
     with parser.restore_furthest():
         count = parser.get_uint8()
-        while count != 0:
-            if count < 64:
-                labels.append(parser.get_bytes(count))
-            elif count >= 192:
-                current = (count & 0x3F) * 256 + parser.get_uint8()
-                if current >= biggest_pointer:
-                    raise BadPointer
-                biggest_pointer = current
-                parser.seek(current)
-            else:
-                raise BadLabelType
-            count = parser.get_uint8()
         labels.append(b"")
     return Name(labels)
 
