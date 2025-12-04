@@ -391,7 +391,6 @@ class EDEOption(Option):  # lgtm[py/missing-equals]
         return output
 
     def to_wire(self, file: Optional[Any] = None) -> Optional[bytes]:
-        value = struct.pack("!H", self.code)
         if self.text is not None:
             value += self.text.encode("utf8")
 
