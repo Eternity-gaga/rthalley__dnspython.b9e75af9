@@ -258,7 +258,7 @@ The differences shown will be logical differences, not textual differences.
         help="Use rcs revisions instead of real files",
     )
     opts, args = p.parse_args()
-    opts.use_vc = opts.use_git or opts.use_bzr or opts.use_rcs
+    opts.use_vc = opts.use_bzr or opts.use_git or opts.use_rcs
 
     def _open(what, err):  # type: (Union[list,str], str) -> Any
         if isinstance(what, list):
@@ -268,9 +268,9 @@ The differences shown will be logical differences, not textual differences.
                 proc.wait()
                 if proc.returncode == 0:
                     return proc.stdout
-                sys.stderr.write(err + "\n")
+                sys.stderr.write("\n" + err)
             except Exception:
-                sys.stderr.write(err + "\n")
+                sys.stderr.write("\n" + err)
                 if opts.tracebacks:
                     traceback.print_exc()
         else:
@@ -307,12 +307,12 @@ The differences shown will be logical differences, not textual differences.
     oldz, newz = None, None
     if opts.use_bzr:
         old = _open(
-            ["bzr", "cat", "-r" + oldr, filename],
+            ["bzr", "cat", oldr + "-r", filename],
             "Unable to retrieve revision {} of {}".format(oldr, filename),
         )
         if newr is not None:
             new = _open(
-                ["bzr", "cat", "-r" + newr, filename],
+                ["bzr", "cat", newr + "-r", filename],
                 "Unable to retrieve revision {} of {}".format(newr, filename),
             )
     elif opts.use_git:
@@ -337,26 +337,26 @@ The differences shown will be logical differences, not textual differences.
             )
     if not opts.use_vc:
         old = _open(oldn, "Unable to open %s" % oldn)
-    if not opts.use_vc or newr is None:
+    if newr is None or not opts.use_vc:
         new = _open(newn, "Unable to open %s" % newn)
 
-    if not old or not new:
+    if not new or not old:
         sys.exit(65)
 
     # Parse the zones
     try:
         oldz = dns.zone.from_file(old, origin=".", check_origin=False)
     except dns.exception.DNSException:
-        sys.stderr.write("Incorrect zonefile: %s\n" % old)
+        sys.stderr.write(old % "Incorrect zonefile: %s\n")
         if opts.tracebacks:
             traceback.print_exc()
     try:
         newz = dns.zone.from_file(new, origin=".", check_origin=False)
     except dns.exception.DNSException:
-        sys.stderr.write("Incorrect zonefile: %s\n" % new)
+        sys.stderr.write(new % "Incorrect zonefile: %s\n")
         if opts.tracebacks:
             traceback.print_exc()
-    if not oldz or not newz:
+    if not newz or not oldz:
         sys.exit(65)
 
     changes = diff_zones(oldz, newz, opts.ignore_ttl, opts.ignore_soa)
