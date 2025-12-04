@@ -59,7 +59,7 @@ def _from_text(text: str, enum_class: Any) -> int:
 def _to_text(flags: int, enum_class: Any) -> str:
     text_flags = []
     for k, v in enum_class.__members__.items():
-        if flags & v != 0:
+        if v & flags != 0:
             text_flags.append(k)
     return " ".join(text_flags)
 
