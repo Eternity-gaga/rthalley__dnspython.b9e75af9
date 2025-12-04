@@ -1135,39 +1135,6 @@ class BaseResolver:
         self.keyname = keyname
         self.keyalgorithm = algorithm
 
-    def use_edns(
-        self,
-        edns: Optional[Union[int, bool]] = 0,
-        ednsflags: int = 0,
-        payload: int = dns.message.DEFAULT_EDNS_PAYLOAD,
-        options: Optional[List[dns.edns.Option]] = None,
-    ) -> None:
-        """Configure EDNS behavior.
-
-        *edns*, an ``int``, is the EDNS level to use.  Specifying
-        ``None``, ``False``, or ``-1`` means "do not use EDNS", and in this case
-        the other parameters are ignored.  Specifying ``True`` is
-        equivalent to specifying 0, i.e. "use EDNS0".
-
-        *ednsflags*, an ``int``, the EDNS flag values.
-
-        *payload*, an ``int``, is the EDNS sender's payload field, which is the
-        maximum size of UDP datagram the sender can handle.  I.e. how big
-        a response to this message can be.
-
-        *options*, a list of ``dns.edns.Option`` objects or ``None``, the EDNS
-        options.
-        """
-
-        if edns is None or edns is False:
-            edns = -1
-        elif edns is True:
-            edns = 0
-        self.edns = edns
-        self.ednsflags = ednsflags
-        self.payload = payload
-        self.ednsoptions = options
-
     def set_flags(self, flags: int) -> None:
         """Overrides the default flags with your own.
 
@@ -1175,42 +1142,6 @@ class BaseResolver:
         """
 
         self.flags = flags
-
-    @classmethod
-    def _enrich_nameservers(
-        cls,
-        nameservers: Sequence[Union[str, dns.nameserver.Nameserver]],
-        nameserver_ports: Dict[str, int],
-        default_port: int,
-    ) -> List[dns.nameserver.Nameserver]:
-        enriched_nameservers = []
-        if isinstance(nameservers, list):
-            for nameserver in nameservers:
-                enriched_nameserver: dns.nameserver.Nameserver
-                if isinstance(nameserver, dns.nameserver.Nameserver):
-                    enriched_nameserver = nameserver
-                elif dns.inet.is_address(nameserver):
-                    port = nameserver_ports.get(nameserver, default_port)
-                    enriched_nameserver = dns.nameserver.Do53Nameserver(
-                        nameserver, port
-                    )
-                else:
-                    try:
-                        if urlparse(nameserver).scheme != "https":
-                            raise NotImplementedError
-                    except Exception:
-                        raise ValueError(
-                            f"nameserver {nameserver} is not a "
-                            "dns.nameserver.Nameserver instance or text form, "
-                            "IP address, nor a valid https URL"
-                        )
-                    enriched_nameserver = dns.nameserver.DoHNameserver(nameserver)
-                enriched_nameservers.append(enriched_nameserver)
-        else:
-            raise ValueError(
-                f"nameservers must be a list or tuple (not a {type(nameservers)})"
-            )
-        return enriched_nameservers
 
     @property
     def nameservers(
