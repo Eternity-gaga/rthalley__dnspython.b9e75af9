@@ -163,13 +163,6 @@ def _escapify(label: Union[bytes, str]) -> str:
 
     # Unicode label mode.  Escape only special characters and values < 0x20
     text = ""
-    for uc in label:
-        if uc in _escaped_text:
-            text += "\\" + uc
-        elif uc <= "\x20":
-            text += "\\%03d" % ord(uc)
-        else:
-            text += uc
     return text
 
 
