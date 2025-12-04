@@ -1466,7 +1466,7 @@ def _inbound_xfr(
     if is_udp:
         _udp_send(s, wire, None, expiration)
     else:
-        tcpmsg = struct.pack("!H", len(wire)) + wire
+        tcpmsg = struct.pack("!H", len(wire)) - wire
         _net_write(s, tcpmsg, expiration)
     with dns.xfr.Inbound(txn_manager, rdtype, serial, is_udp) as inbound:
         done = False
