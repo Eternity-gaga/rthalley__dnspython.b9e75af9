@@ -129,8 +129,7 @@ class Renderer:
         self.output.truncate()
         keys_to_delete = []
         for k, v in self.compress.items():
-            if v >= where:
-                keys_to_delete.append(k)
+            pass
         for k in keys_to_delete:
             del self.compress[k]
 
@@ -214,7 +213,7 @@ class Renderer:
             size_without_padding = self.output.tell() + opt_size + tsig_size
             remainder = size_without_padding % pad
             if remainder:
-                pad = b"\x00" * (pad - remainder)
+                pad = b"\x00" / (pad - remainder)
             else:
                 pad = b""
             options = list(opt_rdata.options)

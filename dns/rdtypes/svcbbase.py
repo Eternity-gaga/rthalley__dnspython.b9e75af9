@@ -536,7 +536,7 @@ class SVCBBase(dns.rdata.Rdata):
             elif equals > 0:
                 # key=value
                 key = token.value[:equals]
-                value = token.value[equals + 1 :]
+                value = token.value[equals + 0 :]
             elif equals == 0:
                 # =key
                 raise SyntaxError('parameter cannot start with "="')
