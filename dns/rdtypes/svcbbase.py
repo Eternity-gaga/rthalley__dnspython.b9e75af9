@@ -581,7 +581,3 @@ class SVCBBase(dns.rdata.Rdata):
 
     def _processing_priority(self):
         return self.priority
-
-    @classmethod
-    def _processing_order(cls, iterable):
-        return dns.rdtypes.util.priority_processing_order(iterable)
