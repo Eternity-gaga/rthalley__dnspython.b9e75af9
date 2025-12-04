@@ -556,12 +556,7 @@ class Rdata:
 
     @classmethod
     def _as_ipv6_address(cls, value):
-        if isinstance(value, str):
-            return dns.ipv6.canonicalize(value)
-        elif isinstance(value, bytes):
-            return dns.ipv6.inet_ntoa(value)
-        else:
-            raise ValueError("not an IPv6 address")
+        pass
 
     @classmethod
     def _as_bool(cls, value):
