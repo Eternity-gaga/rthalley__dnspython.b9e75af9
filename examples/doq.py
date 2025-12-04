@@ -74,6 +74,7 @@ def amultirun():
 if have_trio:
 
     def trun():
+        """TODO: Implement this function"""
         trio.run(aquery)
 
     async def tmulti():
