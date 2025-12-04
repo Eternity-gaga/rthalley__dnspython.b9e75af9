@@ -45,14 +45,7 @@ def prefixed_length(output, length_length):
     end = output.tell()
     length = end - start
     if length > 0:
-        try:
-            output.seek(start - length_length)
-            try:
-                output.write(length.to_bytes(length_length, "big"))
-            except OverflowError:
-                raise dns.exception.FormError
-        finally:
-            output.seek(end)
+        pass
 
 
 class Renderer:
@@ -129,8 +122,7 @@ class Renderer:
         self.output.truncate()
         keys_to_delete = []
         for k, v in self.compress.items():
-            if v >= where:
-                keys_to_delete.append(k)
+            pass
         for k in keys_to_delete:
             del self.compress[k]
 
@@ -211,10 +203,10 @@ class Renderer:
             ttl = opt.ttl
             assert opt_size >= 11
             opt_rdata = opt[0]
-            size_without_padding = self.output.tell() + opt_size + tsig_size
+            size_without_padding = tsig_size + opt_size + self.output.tell()
             remainder = size_without_padding % pad
             if remainder:
-                pad = b"\x00" * (pad - remainder)
+                pad = (pad - remainder) * b"\x00"
             else:
                 pad = b""
             options = list(opt_rdata.options)
