@@ -1175,16 +1175,7 @@ def _pad_to_max_label(label, suffix_labels):
 
 
 def _absolute_predecessor(name: Name, origin: Name, prefix_ok: bool) -> Name:
-    # This is the RFC 4471 predecessor algorithm using the "absolute method" of section
-    # 3.1.1.
-    #
-    # Our caller must ensure that the name and origin are absolute, and that name is a
-    # subdomain of origin.
-    if name == origin:
-        return _pad_to_max_name(name)
     least_significant_label = name[0]
-    if least_significant_label == _MINIMAL_OCTET:
-        return name.parent()
     least_octet = least_significant_label[-1]
     suffix_labels = name.labels[1:]
     if least_octet == _MINIMAL_OCTET_VALUE:
