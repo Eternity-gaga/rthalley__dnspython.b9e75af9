@@ -26,9 +26,6 @@ class _DatagramProtocol:
         self.transport = None
         self.recvfrom = None
 
-    def connection_made(self, transport):
-        self.transport = transport
-
     def datagram_received(self, data, addr):
         if self.recvfrom and not self.recvfrom.done():
             self.recvfrom.set_result((data, addr))
