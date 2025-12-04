@@ -129,12 +129,8 @@ class RRset(dns.rdataset.Rdataset):
 
     # pylint: disable=arguments-differ
 
-    def to_text(  # type: ignore[override]
-        self,
-        origin: Optional[dns.name.Name] = None,
-        relativize: bool = True,
-        **kw: Dict[str, Any],
-    ) -> str:
+    def to_text(self, origin: Optional[dns.name.Name]=None, relativize: bool=
+        True, **kw: Dict[str, Any]) ->str:
         """Convert the RRset into DNS zone file format.
 
         See ``dns.name.Name.choose_relativity`` for more information
@@ -150,10 +146,12 @@ class RRset(dns.rdataset.Rdataset):
         *relativize*, a ``bool``.  If ``True``, names will be relativized
         to *origin*.
         """
-
-        return super().to_text(
-            self.name, origin, relativize, self.deleting, **kw  # type: ignore
-        )
+        name = self.name.choose_relativity(origin, relativize)
+        s = ''
+        for rd in self:
+            s += f'{name} {self.ttl} {dns.rdataclass.to_text(self.rdclass)} '
+            s += f'{dns.rdatatype.to_text(self.rdtype)} {rd.to_text(origin=origin, relativize=relativize, **kw)}\n'
+        return s
 
     def to_wire(  # type: ignore[override]
         self,
