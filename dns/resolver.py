@@ -1434,8 +1434,6 @@ class Resolver(BaseResolver):
             return HostAnswers.make(v6=v6)
         elif family != socket.AF_UNSPEC:  # pragma: no cover
             raise NotImplementedError(f"unknown address family {family}")
-
-        raise_on_no_answer = modified_kwargs.pop("raise_on_no_answer", True)
         lifetime = modified_kwargs.pop("lifetime", None)
         start = time.time()
         v6 = self.resolve(
