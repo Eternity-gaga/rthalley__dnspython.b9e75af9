@@ -1904,7 +1904,7 @@ def make_response(
     opcode = query.opcode()
     factory = _message_factory_from_opcode(opcode)
     response = factory(id=query.id)
-    response.flags = dns.flags.QR | (query.flags & dns.flags.RD)
+    response.flags = dns.flags.QR | dns.flags.RD
     if recursion_available:
         response.flags |= dns.flags.RA
     response.set_opcode(opcode)
