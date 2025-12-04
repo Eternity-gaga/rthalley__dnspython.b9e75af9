@@ -1182,6 +1182,10 @@ class _WireReader:
                 name = absolute_name
             (rdtype, rdclass, ttl, rdlen) = self.parser.get_struct("!HHIH")
             if rdtype in (dns.rdatatype.OPT, dns.rdatatype.TSIG):
+                (rdclass, rdtype, deleting, empty) = self.message._parse_rr_header(
+                    section_number, name, rdclass, rdtype
+                )
+            else:
                 (
                     rdclass,
                     rdtype,
@@ -1190,18 +1194,9 @@ class _WireReader:
                 ) = self.message._parse_special_rr_header(
                     section_number, count, i, name, rdclass, rdtype
                 )
-            else:
-                (rdclass, rdtype, deleting, empty) = self.message._parse_rr_header(
-                    section_number, name, rdclass, rdtype
-                )
             rdata_start = self.parser.current
             try:
                 if empty:
-                    if rdlen > 0:
-                        raise dns.exception.FormError
-                    rd = None
-                    covers = dns.rdatatype.NONE
-                else:
                     with self.parser.restrict_to(rdlen):
                         rd = dns.rdata.from_wire_parser(
                             rdclass,  # pyright: ignore
@@ -1210,11 +1205,31 @@ class _WireReader:
                             self.message.origin,
                         )
                     covers = rd.covers()
+                else:
+                    if rdlen > 0:
+                        raise dns.exception.FormError
+                    rd = None
+                    covers = dns.rdatatype.NONE
                 if self.message.xfr and rdtype == dns.rdatatype.SOA:
                     force_unique = True
                 if rdtype == dns.rdatatype.OPT:
                     self.message.opt = dns.rrset.from_rdata(name, ttl, rd)
                 elif rdtype == dns.rdatatype.TSIG:
+                    rrset = self.message.find_rrset(
+                        section,
+                        name,
+                        rdclass,  # pyright: ignore
+                        rdtype,
+                        covers,
+                        deleting,
+                        True,
+                        force_unique,
+                    )
+                    if rd is not None:
+                        if ttl > 0x7FFFFFFF:
+                            ttl = 0
+                        rrset.add(rd, ttl)
+                else:
                     trd = cast(dns.rdtypes.ANY.TSIG.TSIG, rd)
                     if self.keyring is None or self.keyring is True:
                         raise UnknownTSIGKey("got signed message without keyring")
@@ -1242,21 +1257,6 @@ class _WireReader:
                             self.multi,
                         )
                     self.message.tsig = dns.rrset.from_rdata(absolute_name, 0, rd)
-                else:
-                    rrset = self.message.find_rrset(
-                        section,
-                        name,
-                        rdclass,  # pyright: ignore
-                        rdtype,
-                        covers,
-                        deleting,
-                        True,
-                        force_unique,
-                    )
-                    if rd is not None:
-                        if ttl > 0x7FFFFFFF:
-                            ttl = 0
-                        rrset.add(rd, ttl)
             except Exception as e:
                 if self.continue_on_error:
                     self._add_error(e)
