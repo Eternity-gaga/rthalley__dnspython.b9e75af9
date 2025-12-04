@@ -1097,15 +1097,11 @@ class ImmutableVersion(Version):
 
 
 class Transaction(dns.transaction.Transaction):
-    def __init__(self, zone, replacement, version=None, make_immutable=False):
-        read_only = version is not None
-        super().__init__(zone, replacement, read_only)
-        self.version = version
-        self.make_immutable = make_immutable
 
-    @property
-    def zone(self):
-        return self.manager
+    def _put_rdataset(self, name, rdataset):
+        assert not self.read_only
+        assert self.version is not None
+        self.version.put_rdataset(name, rdataset)
 
     def _setup_version(self):
         assert self.version is None
@@ -1114,35 +1110,54 @@ class Transaction(dns.transaction.Transaction):
             factory = WritableVersion
         self.version = factory(self.zone, self.replacement)  # pyright: ignore
 
-    def _get_rdataset(self, name, rdtype, covers):
-        assert self.version is not None
-        return self.version.get_rdataset(name, rdtype, covers)
-
-    def _put_rdataset(self, name, rdataset):
-        assert not self.read_only
-        assert self.version is not None
-        self.version.put_rdataset(name, rdataset)
-
-    def _delete_name(self, name):
-        assert not self.read_only
-        assert self.version is not None
-        self.version.delete_node(name)
-
-    def _delete_rdataset(self, name, rdtype, covers):
-        assert not self.read_only
-        assert self.version is not None
-        self.version.delete_rdataset(name, rdtype, covers)
-
-    def _name_exists(self, name):
-        assert self.version is not None
-        return self.version.get_node(name) is not None
-
     def _changed(self):
         if self.read_only:
             return False
         else:
             assert self.version is not None
             return len(self.version.changed) > 0
+    def __init__(self, zone, replacement, version=None, make_immutable=False):
+        read_only = version is not None
+        super().__init__(zone, replacement, read_only)
+        self.version = version
+        self.make_immutable = make_immutable
+
+    def _origin_information(self):
+        assert self.version is not None
+        (absolute, relativize, effective) = self.manager.origin_information()
+        if absolute is None and self.version.origin is not None:
+            # No origin has been committed yet, but we've learned one as part of
+            # this txn.  Use it.
+            absolute = self.version.origin
+            if relativize:
+                effective = dns.name.empty
+            else:
+                effective = absolute
+        return (absolute, relativize, effective)
+
+    def _iterate_names(self):
+        assert self.version is not None
+        return self.version.keys()
+
+    def _iterate_rdatasets(self):
+        assert self.version is not None
+        for name, node in self.version.items():
+            for rdataset in node:
+                yield (name, rdataset)
+
+    def _delete_name(self, name):
+        assert not self.read_only
+        assert self.version is not None
+        self.version.delete_node(name)
+
+    def _name_exists(self, name):
+        assert self.version is not None
+        return self.version.get_node(name) is not None
+
+    def _set_origin(self, origin):
+        assert self.version is not None
+        if self.version.origin is None:
+            self.version.origin = origin
 
     def _end_transaction(self, commit):
         assert self.zone is not None
@@ -1165,37 +1180,22 @@ class Transaction(dns.transaction.Transaction):
             # rollback
             self.zone._end_write(self)  # pyright: ignore
 
-    def _set_origin(self, origin):
+    def _delete_rdataset(self, name, rdtype, covers):
+        assert not self.read_only
         assert self.version is not None
-        if self.version.origin is None:
-            self.version.origin = origin
-
-    def _iterate_rdatasets(self):
-        assert self.version is not None
-        for name, node in self.version.items():
-            for rdataset in node:
-                yield (name, rdataset)
-
-    def _iterate_names(self):
-        assert self.version is not None
-        return self.version.keys()
+        self.version.delete_rdataset(name, rdtype, covers)
 
     def _get_node(self, name):
         assert self.version is not None
         return self.version.get_node(name)
 
-    def _origin_information(self):
+    def _get_rdataset(self, name, rdtype, covers):
         assert self.version is not None
-        (absolute, relativize, effective) = self.manager.origin_information()
-        if absolute is None and self.version.origin is not None:
-            # No origin has been committed yet, but we've learned one as part of
-            # this txn.  Use it.
-            absolute = self.version.origin
-            if relativize:
-                effective = dns.name.empty
-            else:
-                effective = absolute
-        return (absolute, relativize, effective)
+        return self.version.get_rdataset(name, rdtype, covers)
+
+    @property
+    def zone(self):
+        return self.manager
 
 
 def _from_text(
