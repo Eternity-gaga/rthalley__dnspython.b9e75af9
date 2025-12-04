@@ -157,8 +157,20 @@ class Rdataset(dns.set.Set):
 
     def _rdata_repr(self):
         def maybe_truncate(s):
-            if len(s) > 100:
-                return s[:100] + "..."
+            """Truncate long strings for display purposes.
+    
+            If the string is longer than 50 characters, it will be truncated
+            to show the first and last 25 characters with '...' in between.
+            Otherwise, the string is returned unchanged.
+    
+            Args:
+                s: The string to potentially truncate
+        
+            Returns:
+                The original string or a truncated version if it was too long
+            """
+            if len(s) > 50:
+                return s[:25] + '...' + s[-25:]
             return s
 
         return "[" + ", ".join(f"<{maybe_truncate(str(rr))}>" for rr in self) + "]"
