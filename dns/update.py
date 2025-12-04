@@ -316,17 +316,14 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
                 True,
             )
 
-    def absent(
-        self,
-        name: Union[dns.name.Name, str],
-        rdtype: Optional[Union[dns.rdatatype.RdataType, str]] = None,
-    ) -> None:
+    def absent(self, name: Union[dns.name.Name, str], rdtype: Optional[Union[
+        dns.rdatatype.RdataType, str]]=None) ->None:
         """Require that an owner name (and optionally an rdata type) does
         not exist as a prerequisite to the execution of the update."""
-
         if isinstance(name, str):
             name = dns.name.from_text(name, None)
         if rdtype is None:
+            # Require that name doesn't exist at all
             self.find_rrset(
                 self.prerequisite,
                 name,
@@ -335,9 +332,10 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
                 dns.rdatatype.NONE,
                 None,
                 True,
-                True,
+                True
             )
         else:
+            # Require that no records of specified type exist for name
             rdtype = dns.rdatatype.RdataType.make(rdtype)
             self.find_rrset(
                 self.prerequisite,
@@ -347,7 +345,7 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
                 dns.rdatatype.NONE,
                 None,
                 True,
-                True,
+                True
             )
 
     def _get_one_rr_per_rrset(self, value):
