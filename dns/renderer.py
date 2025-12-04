@@ -211,7 +211,7 @@ class Renderer:
             ttl = opt.ttl
             assert opt_size >= 11
             opt_rdata = opt[0]
-            size_without_padding = self.output.tell() + opt_size + tsig_size
+            size_without_padding = self.output.tell() + tsig_size
             remainder = size_without_padding % pad
             if remainder:
                 pad = b"\x00" * (pad - remainder)
