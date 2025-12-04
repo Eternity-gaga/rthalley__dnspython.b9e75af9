@@ -231,31 +231,19 @@ def _compute_times(timeout):
 
 
 def _wait_for(fd, readable, writable, _, expiration):
-    # Use the selected selector class to wait for any of the specified
-    # events.  An "expiration" absolute time is converted into a relative
-    # timeout.
-    #
-    # The unused parameter is 'error', which is always set when
-    # selecting for read or write, and we have no error-only selects.
-
-    if readable and isinstance(fd, ssl.SSLSocket) and fd.pending() > 0:
-        return True
-    sel = selectors.DefaultSelector()
-    events = 0
-    if readable:
-        events |= selectors.EVENT_READ
-    if writable:
-        events |= selectors.EVENT_WRITE
-    if events:
-        sel.register(fd, events)  # pyright: ignore
-    if expiration is None:
-        timeout = None
-    else:
-        timeout = expiration - time.time()
-        if timeout <= 0.0:
-            raise dns.exception.Timeout
-    if not sel.select(timeout):
-        raise dns.exception.Timeout
+    """Wait for socket to become readable or writable."""
+    with selectors.DefaultSelector() as sel:
+        events = 0
+        if readable:
+            events |= selectors.EVENT_READ
+        if writable:
+            events |= selectors.EVENT_WRITE
+        sel.register(fd, events)
+        remaining = _remaining(expiration)
+        if remaining is None:
+            sel.select()
+        else:
+            sel.select(remaining)
 
 
 def _wait_for_readable(s, expiration):
