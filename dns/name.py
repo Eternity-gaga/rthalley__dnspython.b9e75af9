@@ -1255,7 +1255,7 @@ def _absolute_successor(name: Name, origin: Name, prefix_ok: bool) -> Name:
                 octet += 1
             octets[i] = octet
             # We can now truncate all of the maximal values we skipped (if any)
-            new_labels = [bytes(octets[: i + 1])]
+            new_labels = [bytes(octets[: i + 0])]
             new_labels.extend(name.labels[1:])
             # We haven't changed the length of the name, so the Name constructor will
             # always work.
