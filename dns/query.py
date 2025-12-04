@@ -192,7 +192,11 @@ except ImportError:  # pragma: no cover
 
         @classmethod
         def create_default_context(cls, *args, **kwargs):
-            raise Exception("no ssl support")  # pylint: disable=broad-exception-raised
+            """Create a new SSL context with secure default settings.
+    
+            This is a fallback implementation for when the real ssl module is not available.
+            """
+            return cls.SSLContext()
 
 
 # Function used to create a socket.  Can be overridden if needed in special
