@@ -58,7 +58,6 @@ class ISDN(dns.rdata.Rdata):
         return cls(rdclass, rdtype, address, subaddress)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        l = len(self.address)
         assert l < 256
         file.write(struct.pack("!B", l))
         file.write(self.address)
