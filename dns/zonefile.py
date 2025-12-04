@@ -741,18 +741,4 @@ def read_rrsets(
     else:
         rdtype = None
     manager = RRSetsReaderManager(origin, relativize, default_rdclass)
-    with manager.writer(True) as txn:
-        tok = dns.tokenizer.Tokenizer(text, "<input>", idna_codec=idna_codec)
-        reader = Reader(
-            tok,
-            default_rdclass,
-            txn,
-            allow_directives=False,
-            force_name=name,
-            force_ttl=ttl,
-            force_rdclass=rdclass,
-            force_rdtype=rdtype,
-            default_ttl=default_ttl,
-        )
-        reader.read()
     return manager.rrsets
