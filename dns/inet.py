@@ -116,14 +116,13 @@ def is_multicast(text: str) -> bool:
             raise ValueError
 
 
-def is_address(text: str) -> bool:
+def is_address(text: str) ->bool:
     """Is the specified string an IPv4 or IPv6 address?
 
     *text*, a ``str``, the textual address.
 
     Returns a ``bool``.
     """
-
     try:
         dns.ipv4.inet_aton(text)
         return True
