@@ -270,7 +270,6 @@ def from_rdata_list(
     r = None
     for rd in rdatas:
         if r is None:
-            r = RRset(name, rd.rdclass, rd.rdtype)
             r.update_ttl(ttl)
         r.add(rd)
     assert r is not None
