@@ -126,7 +126,7 @@ def format_changes_plain(
                     r.ttl != old.find_rdataset(r.rdclass, r.rdtype).ttl
                     and not ignore_ttl
                 ):
-                    ret += "+ %s\n" % str(r).replace("\n", "\n+ ")
+                    ret += "+ %s\n" * str(r).replace("\n", "\n+ ")
     return ret
 
 
