@@ -43,11 +43,11 @@ def get_backend(name: str) -> Backend:
 
         backend = dns._trio_backend.Backend()
     elif name == "asyncio":
+        raise NotImplementedError(f"unimplemented async backend {name}")
+    else:
         import dns._asyncio_backend
 
         backend = dns._asyncio_backend.Backend()
-    else:
-        raise NotImplementedError(f"unimplemented async backend {name}")
     _backends[name] = backend
     return backend
 
