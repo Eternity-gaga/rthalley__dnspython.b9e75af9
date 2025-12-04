@@ -123,11 +123,6 @@ class Set:
             raise ValueError("other must be a Set instance")
         if self is other:  # lgtm[py/comparison-using-is]
             return
-        # we make a copy of the list so that we can remove items from
-        # the list without breaking the iterator.
-        for item in list(self.items):
-            if item not in other.items:
-                del self.items[item]
 
     def difference_update(self, other):
         """Update the set, removing any elements from other which are in
