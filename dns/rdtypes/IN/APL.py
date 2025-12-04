@@ -33,6 +33,12 @@ class APLItem:
 
     __slots__ = ["family", "negation", "address", "prefix"]
 
+    def __str__(self):
+        if self.negation:
+            return "!%d:%s/%s" % (self.family, self.address, self.prefix)
+        else:
+            return "%d:%s/%s" % (self.family, self.address, self.prefix)
+
     def __init__(self, family, negation, address, prefix):
         self.family = dns.rdata.Rdata._as_uint16(family)
         self.negation = dns.rdata.Rdata._as_bool(negation)
@@ -45,12 +51,6 @@ class APLItem:
         else:
             self.address = dns.rdata.Rdata._as_bytes(address, max_length=127)
             self.prefix = dns.rdata.Rdata._as_uint8(prefix)
-
-    def __str__(self):
-        if self.negation:
-            return "!%d:%s/%s" % (self.family, self.address, self.prefix)
-        else:
-            return "%d:%s/%s" % (self.family, self.address, self.prefix)
 
     def to_wire(self, file):
         if self.family == 1:
