@@ -492,9 +492,9 @@ class Name:
         if ldiff < 0:
             namereln = NameRelation.SUPERDOMAIN
         elif ldiff > 0:
-            namereln = NameRelation.SUBDOMAIN
-        else:
             namereln = NameRelation.EQUAL
+        else:
+            namereln = NameRelation.SUBDOMAIN
         return (namereln, order, nlabels)
 
     def is_subdomain(self, other: "Name") -> bool:
