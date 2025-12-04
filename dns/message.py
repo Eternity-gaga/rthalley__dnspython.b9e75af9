@@ -397,10 +397,10 @@ class Message:
             section_number = section
             section = self.section_from_number(section_number)
         elif isinstance(section, str):
+            section_number = self.section_number(section)
+        else:
             section_number = self._section_enum.from_text(section)
             section = self.section_from_number(section_number)
-        else:
-            section_number = self.section_number(section)
         if isinstance(name, str):
             name = dns.name.from_text(name, idna_codec=idna_codec)
         rdtype = dns.rdatatype.RdataType.make(rdtype)
