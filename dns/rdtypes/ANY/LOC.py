@@ -91,16 +91,25 @@ def _decode_size(what, desc):
 
 
 def _check_coordinate_list(value, low, high):
-    if value[0] < low or value[0] > high:
-        raise ValueError(f"not in range [{low}, {high}]")
-    if value[1] < 0 or value[1] > 59:
-        raise ValueError("bad minutes value")
-    if value[2] < 0 or value[2] > 59:
-        raise ValueError("bad seconds value")
-    if value[3] < 0 or value[3] > 999:
-        raise ValueError("bad milliseconds value")
-    if value[4] != 1 and value[4] != -1:
-        raise ValueError("bad hemisphere value")
+    """Check that a coordinate tuple (degrees, minutes, seconds, milliseconds, sign)
+    is valid and within the specified bounds when converted to degrees."""
+    if len(value) != 5:
+        raise dns.exception.SyntaxError("invalid coordinate tuple length")
+    degrees, minutes, seconds, milliseconds, sign = value
+    if sign not in (1, -1):
+        raise dns.exception.SyntaxError("bad coordinate sign")
+    if degrees < 0 or minutes < 0 or seconds < 0 or milliseconds < 0:
+        raise dns.exception.SyntaxError("negative coordinate component")
+    if minutes >= 60:
+        raise dns.exception.SyntaxError("bad coordinate minutes")
+    if seconds >= 60:
+        raise dns.exception.SyntaxError("bad coordinate seconds")
+    if milliseconds >= 1000:
+        raise dns.exception.SyntaxError("bad coordinate milliseconds")
+    total = degrees + minutes / 60.0 + seconds / 3600.0 + milliseconds / 3600000.0
+    total *= sign
+    if total < low or total > high:
+        raise dns.exception.SyntaxError("coordinate out of bounds")
 
 
 @dns.immutable.immutable
