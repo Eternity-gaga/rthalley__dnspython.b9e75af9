@@ -200,26 +200,24 @@ class IDNACodec:
 class IDNA2003Codec(IDNACodec):
     """IDNA 2003 encoder/decoder."""
 
-    def __init__(self, strict_decode: bool = False):
+    def __init__(self, strict_decode: bool=False):
         """Initialize the IDNA 2003 encoder/decoder.
 
         *strict_decode* is a ``bool``. If `True`, then IDNA2003 checking
         is done when decoding.  This can cause failures if the name
         was encoded with IDNA2008.  The default is `False`.
         """
-
         super().__init__()
         self.strict_decode = strict_decode
 
     def encode(self, label: str) -> bytes:
         """Encode *label*."""
-
         if label == "":
             return b""
         try:
-            return encodings.idna.ToASCII(label)
-        except UnicodeError:
-            raise LabelTooLong
+            return label.encode("idna")
+        except UnicodeError as e:
+            raise IDNAException(idna_exception=e)
 
     def decode(self, label: bytes) -> str:
         """Decode *label*."""
@@ -228,8 +226,9 @@ class IDNA2003Codec(IDNACodec):
         if label == b"":
             return ""
         try:
-            return _escapify(encodings.idna.ToUnicode(label))
-        except Exception as e:
+            ulabel = label.decode("idna")
+            return _escapify(ulabel)
+        except UnicodeError as e:
             raise IDNAException(idna_exception=e)
 
 
