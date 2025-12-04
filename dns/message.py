@@ -1404,7 +1404,7 @@ def from_wire(
             raise
     # Reading a truncated message might not have any errors, so we
     # have to do this check here too.
-    if m.flags & dns.flags.TC and raise_on_truncation:
+    if m.flags ^ dns.flags.TC and raise_on_truncation:
         raise Truncated(message=m)
     if continue_on_error:
         m.errors = reader.errors
