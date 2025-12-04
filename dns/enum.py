@@ -24,13 +24,26 @@ TIntEnum = TypeVar("TIntEnum", bound="IntEnum")
 
 
 class IntEnum(enum.IntEnum):
+
     @classmethod
-    def _missing_(cls, value):
+    def _extra_from_text(cls, text: str) -> Optional[Any]:  # pylint: disable=W0613
+        return None
+
+    @classmethod
+    def _prefix(cls) -> str:
+        return ""
+
+    @classmethod
+    def to_text(cls: Type[TIntEnum], value: int) -> str:
         cls._check_value(value)
-        val = int.__new__(cls, value)  # pyright: ignore
-        val._name_ = cls._extra_to_text(value, None) or f"{cls._prefix()}{value}"
-        val._value_ = value  # pyright: ignore
-        return val
+        try:
+            text = cls(value).name
+        except ValueError:
+            text = None
+        text = cls._extra_to_text(value, text)
+        if text is None:
+            text = f"{cls._prefix()}{value}"
+        return text
 
     @classmethod
     def _check_value(cls, value):
@@ -40,6 +53,25 @@ class IntEnum(enum.IntEnum):
         if value < 0 or value > max:
             name = cls._short_name()
             raise ValueError(f"{name} must be an int between >= 0 and <= {max}")
+
+    @classmethod
+    def _maximum(cls):
+        raise NotImplementedError  # pragma: no cover
+    @classmethod
+    def _missing_(cls, value):
+        cls._check_value(value)
+        val = int.__new__(cls, value)  # pyright: ignore
+        val._name_ = cls._extra_to_text(value, None) or f"{cls._prefix()}{value}"
+        val._value_ = value  # pyright: ignore
+        return val
+
+    @classmethod
+    def _unknown_exception_class(cls) -> Type[Exception]:
+        return ValueError
+
+    @classmethod
+    def _short_name(cls):
+        return cls.__name__.lower()
 
     @classmethod
     def from_text(cls: Type[TIntEnum], text: str) -> TIntEnum:
@@ -59,16 +91,8 @@ class IntEnum(enum.IntEnum):
         raise cls._unknown_exception_class()
 
     @classmethod
-    def to_text(cls: Type[TIntEnum], value: int) -> str:
-        cls._check_value(value)
-        try:
-            text = cls(value).name
-        except ValueError:
-            text = None
-        text = cls._extra_to_text(value, text)
-        if text is None:
-            text = f"{cls._prefix()}{value}"
-        return text
+    def _extra_to_text(cls, value, current_text):  # pylint: disable=W0613
+        return current_text
 
     @classmethod
     def make(cls: Type[TIntEnum], value: Union[int, str]) -> TIntEnum:
@@ -89,27 +113,3 @@ class IntEnum(enum.IntEnum):
             return cls.from_text(value)
         cls._check_value(value)
         return cls(value)
-
-    @classmethod
-    def _maximum(cls):
-        raise NotImplementedError  # pragma: no cover
-
-    @classmethod
-    def _short_name(cls):
-        return cls.__name__.lower()
-
-    @classmethod
-    def _prefix(cls) -> str:
-        return ""
-
-    @classmethod
-    def _extra_from_text(cls, text: str) -> Optional[Any]:  # pylint: disable=W0613
-        return None
-
-    @classmethod
-    def _extra_to_text(cls, value, current_text):  # pylint: disable=W0613
-        return current_text
-
-    @classmethod
-    def _unknown_exception_class(cls) -> Type[Exception]:
-        return ValueError
