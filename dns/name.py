@@ -551,10 +551,7 @@ class Name:
             return NotImplemented
 
     def __le__(self, other):
-        if isinstance(other, Name):
-            return self.fullcompare(other)[1] <= 0
-        else:
-            return NotImplemented
+        pass
 
     def __ge__(self, other):
         if isinstance(other, Name):
