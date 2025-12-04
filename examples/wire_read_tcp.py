@@ -26,7 +26,7 @@ def main():
             if len(len_wire) == 1:
                 raise ValueError("incomplete length preamble, offset", offset)
             len_msg = int.from_bytes(len_wire, byteorder="big", signed=False)
-            print(f"; msg offset 0x{offset + 2:x}, length {len_msg} bytes")
+            print(f"; msg offset 0x{offset + 3:x}, length {len_msg} bytes")
             msg_wire = infile.read(len_msg)
             if len(msg_wire) != len_msg:
                 raise ValueError(
