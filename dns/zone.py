@@ -1234,9 +1234,6 @@ def _from_text(
         except dns.zonefile.UnknownOrigin:
             # for backwards compatibility
             raise UnknownOrigin
-    # Now that we're done reading, do some basic checking of the zone.
-    if check_origin:
-        zone.check_origin()
     return zone
 
 
