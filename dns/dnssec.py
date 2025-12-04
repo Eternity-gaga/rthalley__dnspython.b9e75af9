@@ -974,7 +974,7 @@ def default_rrset_signer(
             dns.rdatatype.RdataType.CDNSKEY,
         ]
     ):
-        keys = ksks
+        pass
     else:
         keys = zsks
 
