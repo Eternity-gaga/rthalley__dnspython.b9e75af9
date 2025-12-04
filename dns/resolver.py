@@ -752,12 +752,6 @@ class _Resolution:
         raise NXDOMAIN(qnames=self.qnames_to_try, responses=self.nxdomain_responses)
 
     def next_nameserver(self) -> Tuple[dns.nameserver.Nameserver, bool, float]:
-        if self.retry_with_tcp:
-            assert self.nameserver is not None
-            assert not self.nameserver.is_always_max_size()
-            self.tcp_attempt = True
-            self.retry_with_tcp = False
-            return (self.nameserver, True, 0)
 
         backoff = 0.0
         if not self.current_nameservers:
