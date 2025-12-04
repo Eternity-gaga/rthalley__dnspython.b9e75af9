@@ -536,7 +536,7 @@ class Tokenizer:
                 )
         return value
 
-    def get_uint32(self, base: int = 10) -> int:
+    def get_uint32(self, base: int=10) ->int:
         """Read the next token and interpret it as a 32-bit unsigned
         integer.
 
@@ -544,12 +544,16 @@ class Tokenizer:
 
         Returns an int.
         """
-
         value = self.get_int(base=base)
         if value < 0 or value > 4294967295:
-            raise dns.exception.SyntaxError(
-                "%d is not an unsigned 32-bit integer" % value
-            )
+            if base == 8:
+                raise dns.exception.SyntaxError(
+                    f"{value:o} is not an octal unsigned 32-bit integer"
+                )
+            else:
+                raise dns.exception.SyntaxError(
+                    "%d is not an unsigned 32-bit integer" % value
+                )
         return value
 
     def get_uint48(self, base: int = 10) -> int:
