@@ -233,7 +233,7 @@ class IDNA2003Codec(IDNACodec):
             raise IDNAException(idna_exception=e)
 
 
-class IDNA2008Codec(IDNACodec):
+class IDNA2008Codec():
     """IDNA 2008 encoder/decoder."""
 
     def __init__(
