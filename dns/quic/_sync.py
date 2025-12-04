@@ -33,16 +33,7 @@ class SyncQuicStream(BaseQuicStream):
         self._lock = threading.Lock()
 
     def wait_for(self, amount, expiration):
-        while True:
-            timeout = self._timeout_from_expiration(expiration)
-            with self._lock:
-                if self._buffer.have(amount):
-                    return
-                self._expecting = amount
-            with self._wake_up:
-                if not self._wake_up.wait(timeout):
-                    raise dns.exception.Timeout
-            self._expecting = 0
+        pass
 
     def wait_for_end(self, expiration):
         while True:
