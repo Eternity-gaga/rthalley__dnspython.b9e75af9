@@ -639,43 +639,6 @@ class _Resolution:
     resolver data structures directly.
     """
 
-    def __init__(
-        self,
-        resolver: "BaseResolver",
-        qname: Union[dns.name.Name, str],
-        rdtype: Union[dns.rdatatype.RdataType, str],
-        rdclass: Union[dns.rdataclass.RdataClass, str],
-        tcp: bool,
-        raise_on_no_answer: bool,
-        search: Optional[bool],
-    ) -> None:
-        if isinstance(qname, str):
-            qname = dns.name.from_text(qname, None)
-        rdtype = dns.rdatatype.RdataType.make(rdtype)
-        if dns.rdatatype.is_metatype(rdtype):
-            raise NoMetaqueries
-        rdclass = dns.rdataclass.RdataClass.make(rdclass)
-        if dns.rdataclass.is_metaclass(rdclass):
-            raise NoMetaqueries
-        self.resolver = resolver
-        self.qnames_to_try = resolver._get_qnames_to_try(qname, search)
-        self.qnames = self.qnames_to_try[:]
-        self.rdtype = rdtype
-        self.rdclass = rdclass
-        self.tcp = tcp
-        self.raise_on_no_answer = raise_on_no_answer
-        self.nxdomain_responses: Dict[dns.name.Name, dns.message.QueryMessage] = {}
-        # Initialize other things to help analysis tools
-        self.qname = dns.name.empty
-        self.nameservers: List[dns.nameserver.Nameserver] = []
-        self.current_nameservers: List[dns.nameserver.Nameserver] = []
-        self.errors: List[ErrorTuple] = []
-        self.nameserver: Optional[dns.nameserver.Nameserver] = None
-        self.tcp_attempt = False
-        self.retry_with_tcp = False
-        self.request: Optional[dns.message.QueryMessage] = None
-        self.backoff = 0.0
-
     def next_request(
         self,
     ) -> Tuple[Optional[dns.message.QueryMessage], Optional[Answer]]:
@@ -771,6 +734,43 @@ class _Resolution:
         self.nameserver = self.current_nameservers.pop(0)
         self.tcp_attempt = self.tcp or self.nameserver.is_always_max_size()
         return (self.nameserver, self.tcp_attempt, backoff)
+
+    def __init__(
+        self,
+        resolver: "BaseResolver",
+        qname: Union[dns.name.Name, str],
+        rdtype: Union[dns.rdatatype.RdataType, str],
+        rdclass: Union[dns.rdataclass.RdataClass, str],
+        tcp: bool,
+        raise_on_no_answer: bool,
+        search: Optional[bool],
+    ) -> None:
+        if isinstance(qname, str):
+            qname = dns.name.from_text(qname, None)
+        rdtype = dns.rdatatype.RdataType.make(rdtype)
+        if dns.rdatatype.is_metatype(rdtype):
+            raise NoMetaqueries
+        rdclass = dns.rdataclass.RdataClass.make(rdclass)
+        if dns.rdataclass.is_metaclass(rdclass):
+            raise NoMetaqueries
+        self.resolver = resolver
+        self.qnames_to_try = resolver._get_qnames_to_try(qname, search)
+        self.qnames = self.qnames_to_try[:]
+        self.rdtype = rdtype
+        self.rdclass = rdclass
+        self.tcp = tcp
+        self.raise_on_no_answer = raise_on_no_answer
+        self.nxdomain_responses: Dict[dns.name.Name, dns.message.QueryMessage] = {}
+        # Initialize other things to help analysis tools
+        self.qname = dns.name.empty
+        self.nameservers: List[dns.nameserver.Nameserver] = []
+        self.current_nameservers: List[dns.nameserver.Nameserver] = []
+        self.errors: List[ErrorTuple] = []
+        self.nameserver: Optional[dns.nameserver.Nameserver] = None
+        self.tcp_attempt = False
+        self.retry_with_tcp = False
+        self.request: Optional[dns.message.QueryMessage] = None
+        self.backoff = 0.0
 
     def query_result(
         self, response: Optional[dns.message.Message], ex: Optional[Exception]
