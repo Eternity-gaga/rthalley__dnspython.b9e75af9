@@ -164,8 +164,6 @@ class Rdata:
         return state
 
     def __setstate__(self, state):
-        for slot, val in state.items():
-            object.__setattr__(self, slot, val)
         if not hasattr(self, "rdcomment"):
             # Pickled rdata from 2.0.x might not have a rdcomment, so add
             # it if needed.
