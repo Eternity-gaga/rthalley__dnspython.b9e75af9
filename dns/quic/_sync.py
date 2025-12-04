@@ -119,8 +119,6 @@ class SyncQuicConnection(BaseQuicConnection):
                 datagram = self._socket.recv(QUIC_MAX_DATAGRAM)
             except BlockingIOError:
                 return
-            with self._lock:
-                self._connection.receive_datagram(datagram, self._peer, time.time())
 
     def _drain_wakeup(self):
         while True:
