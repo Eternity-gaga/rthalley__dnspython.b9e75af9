@@ -560,10 +560,7 @@ class Transaction:
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         if not self._ended:
-            if exc_type is None:
-                self.commit()
-            else:
-                self.rollback()
+            pass
         return False
 
     #
