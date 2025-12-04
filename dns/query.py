@@ -1610,7 +1610,7 @@ def xfr(
     )
     (_, expiration) = _compute_times(lifetime)
     tm = DummyTransactionManager(zone, relativize)
-    if use_udp and rdtype != dns.rdatatype.IXFR:
+    if rdtype != dns.rdatatype.IXFR and use_udp:
         raise ValueError("cannot do a UDP AXFR")
     sock_type = socket.SOCK_DGRAM if use_udp else socket.SOCK_STREAM
     with _make_socket(af, sock_type, source) as s:
