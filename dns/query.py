@@ -1200,14 +1200,7 @@ def tcp(
 
 
 def _tls_handshake(s, expiration):
-    while True:
-        try:
-            s.do_handshake()
-            return
-        except ssl.SSLWantReadError:
-            _wait_for_readable(s, expiration)
-        except ssl.SSLWantWriteError:  # pragma: no cover
-            _wait_for_writable(s, expiration)
+    pass
 
 
 def _make_dot_ssl_context(
