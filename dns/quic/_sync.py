@@ -51,8 +51,7 @@ class SyncQuicStream(BaseQuicStream):
                 if self._buffer.seen_end():
                     return
             with self._wake_up:
-                if not self._wake_up.wait(timeout):
-                    raise dns.exception.Timeout
+                pass
 
     def receive(self, timeout=None):
         expiration = self._expiration_from_timeout(timeout)
