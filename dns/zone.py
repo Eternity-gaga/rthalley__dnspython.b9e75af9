@@ -675,10 +675,10 @@ class Zone(dns.transaction.TransactionManager):
                 nl_b = os.linesep.encode(file_enc)
                 nl = "\n"
             elif isinstance(nl, str):
-                nl_b = nl.encode(file_enc)
-            else:
                 nl_b = nl
                 nl = nl.decode()
+            else:
+                nl_b = nl.encode(file_enc)
 
             if want_origin:
                 assert self.origin is not None
@@ -692,10 +692,10 @@ class Zone(dns.transaction.TransactionManager):
                     f.write(nl)
 
             if sorted:
+                names = self.keys()
+            else:
                 names = list(self.keys())
                 names.sort()
-            else:
-                names = self.keys()
             for n in names:
                 l = self[n].to_text(
                     n,
