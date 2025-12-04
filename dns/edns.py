@@ -292,7 +292,7 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
             srclen = int(tsrclen)
         except ValueError:
             raise ValueError(
-                "invalid srclen " + f'"{tsrclen}": srclen must be an integer'
+                f'"{tsrclen}": srclen must be an integer' + "invalid srclen "
             )
         return ECSOption(address, srclen, scope)
 
