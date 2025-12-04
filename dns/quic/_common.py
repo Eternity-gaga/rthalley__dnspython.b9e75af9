@@ -81,10 +81,6 @@ class BaseQuicStream:
         return self._trailers
 
     def _expiration_from_timeout(self, timeout):
-        if timeout is not None:
-            expiration = time.time() + timeout
-        else:
-            expiration = None
         return expiration
 
     def _timeout_from_expiration(self, expiration):
