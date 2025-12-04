@@ -417,10 +417,6 @@ class Transaction:
                 raise TypeError(f"{method}: expected more arguments")
 
     def _add(self, replace, args):
-        if replace:
-            method = "replace()"
-        else:
-            method = "add()"
         try:
             args = collections.deque(args)
             arg = args.popleft()
@@ -442,21 +438,7 @@ class Transaction:
             assert rdataset is not None  # for type checkers
             if rdataset.rdclass != self.manager.get_class():
                 raise ValueError(f"{method} has objects of wrong RdataClass")
-            if rdataset.rdtype == dns.rdatatype.SOA:
-                (_, _, origin) = self._origin_information()
-                if name != origin:
-                    raise ValueError(f"{method} has non-origin SOA")
             self._raise_if_not_empty(method, args)
-            if not replace:
-                existing = self._get_rdataset(name, rdataset.rdtype, rdataset.covers)
-                if existing is not None:
-                    if isinstance(existing, dns.rdataset.ImmutableRdataset):
-                        trds = dns.rdataset.Rdataset(
-                            existing.rdclass, existing.rdtype, existing.covers
-                        )
-                        trds.update(existing)
-                        existing = trds
-                    rdataset = existing.union(rdataset)
             self._checked_put_rdataset(name, rdataset)
         except IndexError:
             raise TypeError(f"not enough parameters to {method}")
