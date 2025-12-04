@@ -1026,6 +1026,23 @@ class WritableVersion(Version):
         self.origin = zone.origin
         self.changed: Set[dns.name.Name] = set()
 
+    def delete_rdataset(
+        self,
+        name: dns.name.Name,
+        rdtype: dns.rdatatype.RdataType,
+        covers: dns.rdatatype.RdataType,
+    ) -> None:
+        node = self._maybe_cow(name)
+        node.delete_rdataset(self.zone.rdclass, rdtype, covers)
+        if len(node) == 0:
+            del self.nodes[name]
+
+    def put_rdataset(
+        self, name: dns.name.Name, rdataset: dns.rdataset.Rdataset
+    ) -> None:
+        node = self._maybe_cow(name)
+        node.replace_rdataset(rdataset)
+
     def _maybe_cow(self, name: dns.name.Name) -> dns.node.Node:
         name = self._validate_name(name)
         node = self.nodes.get(name)
@@ -1053,23 +1070,6 @@ class WritableVersion(Version):
         if name in self.nodes:
             del self.nodes[name]
             self.changed.add(name)
-
-    def put_rdataset(
-        self, name: dns.name.Name, rdataset: dns.rdataset.Rdataset
-    ) -> None:
-        node = self._maybe_cow(name)
-        node.replace_rdataset(rdataset)
-
-    def delete_rdataset(
-        self,
-        name: dns.name.Name,
-        rdtype: dns.rdatatype.RdataType,
-        covers: dns.rdatatype.RdataType,
-    ) -> None:
-        node = self._maybe_cow(name)
-        node.delete_rdataset(self.zone.rdclass, rdtype, covers)
-        if len(node) == 0:
-            del self.nodes[name]
 
 
 @dns.immutable.immutable
