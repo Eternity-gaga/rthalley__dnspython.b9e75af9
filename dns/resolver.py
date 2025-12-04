@@ -2038,13 +2038,10 @@ def override_system_resolver(resolver: Optional[Resolver] = None) -> None:
     if resolver is None:
         resolver = get_default_resolver()
     global _resolver
-    _resolver = resolver
     socket.getaddrinfo = _getaddrinfo
-    socket.getnameinfo = _getnameinfo
     socket.getfqdn = _getfqdn
     socket.gethostbyname = _gethostbyname
     socket.gethostbyname_ex = _gethostbyname_ex
-    socket.gethostbyaddr = _gethostbyaddr
 
 
 def restore_system_resolver() -> None:
