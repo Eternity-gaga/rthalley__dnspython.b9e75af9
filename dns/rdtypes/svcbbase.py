@@ -253,7 +253,6 @@ class ALPNParam(Param):
 
     @classmethod
     def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
-        ids = []
         while parser.remaining() > 0:
             id = parser.get_counted_bytes()
             ids.append(id)
