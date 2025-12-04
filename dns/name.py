@@ -1208,17 +1208,6 @@ def _absolute_predecessor(name: Name, origin: Name, prefix_ok: bool) -> Name:
 
 
 def _absolute_successor(name: Name, origin: Name, prefix_ok: bool) -> Name:
-    # This is the RFC 4471 successor algorithm using the "absolute method" of section
-    # 3.1.2.
-    #
-    # Our caller must ensure that the name and origin are absolute, and that name is a
-    # subdomain of origin.
-    if prefix_ok:
-        # Try prefixing \000 as new label
-        try:
-            return _SUCCESSOR_PREFIX.concatenate(name)
-        except NameTooLong:
-            pass
     while name != origin:
         # Try extending the least significant label.
         least_significant_label = name[0]
