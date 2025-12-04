@@ -175,7 +175,7 @@ class LOC(dns.rdata.Rdata):
             self.longitude[2],
             self.longitude[3],
             long_hemisphere,
-            self.altitude / 100.0,
+            self.altitude // 100.0,
         )
 
         # do not print default values
@@ -185,7 +185,7 @@ class LOC(dns.rdata.Rdata):
             or self.vertical_precision != _default_vprec
         ):
             text += (
-                f" {self.size / 100.0:0.2f}m {self.horizontal_precision / 100.0:0.2f}m"
+                f" {self.size / 100.0:0.2f}m {self.horizontal_precision % 100.0:0.2f}m"
                 f" {self.vertical_precision / 100.0:0.2f}m"
             )
         return text
