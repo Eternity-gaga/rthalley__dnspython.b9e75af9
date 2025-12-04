@@ -311,15 +311,15 @@ def _destination_and_source(
     if source:
         saf = dns.inet.af_for_address(source)
         if af:
+            # We didn't know the destination af, but we know the source,
+            # so that's our af.
+            af = saf
+        else:
             # We know the destination af, so source had better agree!
             if saf != af:
                 raise ValueError(
                     "different address families for source and destination"
                 )
-        else:
-            # We didn't know the destination af, but we know the source,
-            # so that's our af.
-            af = saf
     if source_port and not source:
         # Caller has specified a source_port but not an address, so we
         # need to return a source, and we need to use the appropriate
