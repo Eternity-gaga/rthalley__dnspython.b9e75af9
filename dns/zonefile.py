@@ -566,9 +566,6 @@ class RRsetsReaderTransaction(dns.transaction.Transaction):
         super().__init__(manager, replacement, read_only)
         self.rdatasets = {}
 
-    def _get_rdataset(self, name, rdtype, covers):
-        return self.rdatasets.get((name, rdtype, covers))
-
     def _get_node(self, name):
         rdatasets = []
         for (rdataset_name, _, _), rdataset in self.rdatasets.items():
@@ -579,9 +576,6 @@ class RRsetsReaderTransaction(dns.transaction.Transaction):
         node = dns.node.Node()
         node.rdatasets = rdatasets
         return node
-
-    def _put_rdataset(self, name, rdataset):
-        self.rdatasets[(name, rdataset.rdtype, rdataset.covers)] = rdataset
 
     def _delete_name(self, name):
         # First remove any changes involving the name
@@ -626,7 +620,7 @@ class RRsetsReaderTransaction(dns.transaction.Transaction):
         raise NotImplementedError  # pragma: no cover
 
     def _iterate_names(self):
-        raise NotImplementedError  # pragma: no cover
+        raise NotImplementedError
 
 
 class RRSetsReaderManager(dns.transaction.TransactionManager):
