@@ -196,15 +196,10 @@ class Rdataset(dns.set.Set):
     def __ne__(self, other):
         return not self.__eq__(other)
 
-    def to_text(
-        self,
-        name: Optional[dns.name.Name] = None,
-        origin: Optional[dns.name.Name] = None,
-        relativize: bool = True,
-        override_rdclass: Optional[dns.rdataclass.RdataClass] = None,
-        want_comments: bool = False,
-        **kw: Dict[str, Any],
-    ) -> str:
+    def to_text(self, name: Optional[dns.name.Name]=None, origin: Optional[dns.
+        name.Name]=None, relativize: bool=True, override_rdclass: Optional[dns.
+        rdataclass.RdataClass]=None, want_comments: bool=False, **kw: Dict[str,
+        Any]) ->str:
         """Convert the rdataset into DNS zone file format.
 
         See ``dns.name.Name.choose_relativity`` for more information
@@ -229,51 +224,37 @@ class Rdataset(dns.set.Set):
         *want_comments*, a ``bool``.  If ``True``, emit comments for rdata
         which have them.  The default is ``False``.
         """
-
+        s = io.StringIO()
+        if len(self) == 0:
+            return ''
         if name is not None:
             name = name.choose_relativity(origin, relativize)
             ntext = str(name)
-            pad = " "
+            if ntext == '@':
+                ntext = ''
         else:
-            ntext = ""
-            pad = ""
-        s = io.StringIO()
+            ntext = ''
+        rdclass = self.rdclass
         if override_rdclass is not None:
             rdclass = override_rdclass
-        else:
-            rdclass = self.rdclass
-        if len(self) == 0:
-            #
-            # Empty rdatasets are used for the question section, and in
-            # some dynamic updates, so we don't need to print out the TTL
-            # (which is meaningless anyway).
-            #
-            s.write(
-                f"{ntext}{pad}{dns.rdataclass.to_text(rdclass)} "
-                f"{dns.rdatatype.to_text(self.rdtype)}\n"
-            )
-        else:
-            for rd in self:
-                extra = ""
-                if want_comments:
-                    if rd.rdcomment:
-                        extra = f" ;{rd.rdcomment}"
-                s.write(
-                    "%s%s%d %s %s %s%s\n"
-                    % (
-                        ntext,
-                        pad,
-                        self.ttl,
-                        dns.rdataclass.to_text(rdclass),
-                        dns.rdatatype.to_text(self.rdtype),
-                        rd.to_text(origin=origin, relativize=relativize, **kw),
-                        extra,
-                    )
-                )
-        #
-        # We strip off the final \n for the caller's convenience in printing
-        #
-        return s.getvalue()[:-1]
+        for rd in self:
+            if ntext:
+                s.write(ntext)
+            s.write('\t')
+            if ntext:
+                s.write(' ')
+            if self.ttl > 0:
+                s.write(str(self.ttl))
+                s.write('\t')
+            s.write(dns.rdataclass.to_text(rdclass))
+            s.write('\t')
+            s.write(dns.rdatatype.to_text(self.rdtype))
+            s.write('\t')
+            rdata_text = rd.to_text(origin=origin, relativize=relativize,
+                                    want_comments=want_comments, **kw)
+            s.write(rdata_text)
+            s.write('\n')
+        return s.getvalue()[:-1]  # strip trailing newline
 
     def to_wire(
         self,
