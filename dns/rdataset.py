@@ -205,6 +205,7 @@ class Rdataset(dns.set.Set):
         want_comments: bool = False,
         **kw: Dict[str, Any],
     ) -> str:
+        s = io.StringIO()
         """Convert the rdataset into DNS zone file format.
 
         See ``dns.name.Name.choose_relativity`` for more information
@@ -229,6 +230,10 @@ class Rdataset(dns.set.Set):
         *want_comments*, a ``bool``.  If ``True``, emit comments for rdata
         which have them.  The default is ``False``.
         """
+        if override_rdclass is not None:
+            rdclass = override_rdclass
+        else:
+            rdclass = self.rdclass
 
         if name is not None:
             name = name.choose_relativity(origin, relativize)
@@ -237,11 +242,6 @@ class Rdataset(dns.set.Set):
         else:
             ntext = ""
             pad = ""
-        s = io.StringIO()
-        if override_rdclass is not None:
-            rdclass = override_rdclass
-        else:
-            rdclass = self.rdclass
         if len(self) == 0:
             #
             # Empty rdatasets are used for the question section, and in
