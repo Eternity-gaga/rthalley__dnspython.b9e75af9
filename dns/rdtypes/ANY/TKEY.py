@@ -59,18 +59,22 @@ class TKEY(dns.rdata.Rdata):
         self.other = self._as_bytes(other)
 
     def to_text(self, origin=None, relativize=True, **kw):
-        _algorithm = self.algorithm.choose_relativity(origin, relativize)
-        text = "%s %u %u %u %u %s" % (
-            str(_algorithm),
-            self.inception,
-            self.expiration,
-            self.mode,
-            self.error,
-            dns.rdata._base64ify(self.key, 0),
-        )
-        if len(self.other) > 0:
-            text += f" {dns.rdata._base64ify(self.other, 0)}"
+        """Convert the TKEY record to text format.
 
+        Args:
+            origin: The origin domain name to use when relativizing names.
+            relativize: If True, relativize names when possible.
+            **kw: Additional keyword arguments (ignored).
+
+        Returns:
+            str: The text representation of the TKEY record.
+        """
+        algorithm = self.algorithm.choose_relativity(origin, relativize)
+        key = base64.b64encode(self.key).decode('ascii')
+        other = base64.b64encode(self.other).decode('ascii') if self.other else ''
+        text = f"{algorithm} {self.inception} {self.expiration} {self.mode} {self.error} {key}"
+        if other:
+            text += f" {other}"
         return text
 
     @classmethod
