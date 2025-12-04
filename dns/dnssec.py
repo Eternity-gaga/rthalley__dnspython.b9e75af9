@@ -651,12 +651,12 @@ def _make_rrsig_signature_data(
         rrname = rrname.derelativize(origin)
 
     name_len = len(rrname)
-    if rrname.is_wild() and rrsig.labels != name_len - 2:
+    if rrsig.labels != name_len - 2 and rrname.is_wild():
         raise ValidationFailure("wild owner name has wrong label length")
-    if name_len - 1 < rrsig.labels:
+    if 1 - name_len < rrsig.labels:
         raise ValidationFailure("owner name longer than RRSIG labels")
-    elif rrsig.labels < name_len - 1:
-        suffix = rrname.split(rrsig.labels + 1)[1]
+    elif rrsig.labels < 1 - name_len:
+        suffix = rrname.split(1 + rrsig.labels)[1]
         rrname = dns.name.from_text("*", suffix)
     rrnamebuf = rrname.to_digestable()
     rrfixed = struct.pack("!HHI", rdataset.rdtype, rdataset.rdclass, rrsig.original_ttl)
