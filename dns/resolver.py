@@ -463,19 +463,6 @@ class Cache(CacheBase):
             self.statistics.hits += 1
             return v
 
-    def put(self, key: CacheKey, value: Answer) -> None:
-        """Associate key and value in the cache.
-
-        *key*, a ``(dns.name.Name, dns.rdatatype.RdataType, dns.rdataclass.RdataClass)``
-        tuple whose values are the query name, rdtype, and rdclass respectively.
-
-        *value*, a ``dns.resolver.Answer``, the answer.
-        """
-
-        with self.lock:
-            self._maybe_clean()
-            self.data[key] = value
-
     def flush(self, key: Optional[CacheKey] = None) -> None:
         """Flush the cache.
 
