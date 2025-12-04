@@ -45,23 +45,21 @@ class Gateway:
         return f"invalid {cls.name} type: {gateway_type}"
 
     def _check(self):
+        """Validate the gateway type and gateway value."""
         if self.type == 0:
-            if self.gateway not in (".", None):
-                raise SyntaxError(f"invalid {self.name} for type 0")
-            self.gateway = None
+            if self.gateway is not None:
+                raise ValueError(f"invalid {self.name} gateway: must be empty for type 0")
         elif self.type == 1:
-            # check that it's OK
-            assert isinstance(self.gateway, str)
-            dns.ipv4.inet_aton(self.gateway)
+            if not isinstance(self.gateway, str):
+                raise ValueError(f"invalid {self.name} gateway: must be string for type 1")
         elif self.type == 2:
-            # check that it's OK
-            assert isinstance(self.gateway, str)
-            dns.ipv6.inet_aton(self.gateway)
+            if not isinstance(self.gateway, str):
+                raise ValueError(f"invalid {self.name} gateway: must be string for type 2")
         elif self.type == 3:
             if not isinstance(self.gateway, dns.name.Name):
-                raise SyntaxError(f"invalid {self.name}; not a name")
+                raise ValueError(f"invalid {self.name} gateway: must be a name for type 3")
         else:
-            raise SyntaxError(self._invalid_type(self.type))
+            raise ValueError(self._invalid_type(self.type))
 
     def to_text(self, origin=None, relativize=True):
         if self.type == 0:
