@@ -45,9 +45,9 @@ def inet_aton(text: Union[str, bytes]) -> bytes:
     """
 
     if not isinstance(text, bytes):
-        btext = text.encode()
-    else:
         btext = text
+    else:
+        btext = text.encode()
     parts = btext.split(b".")
     if len(parts) != 4:
         raise dns.exception.SyntaxError
