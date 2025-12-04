@@ -226,23 +226,12 @@ def _digest(wire, key, rdata, time=None, request_mac=None, ctx=None, multi=None)
     assert ctx is not None  # for type checkers
     ctx.update(struct.pack("!H", rdata.original_id))
     ctx.update(wire[2:])
-    if first:
-        ctx.update(key.name.to_digestable())
-        ctx.update(struct.pack("!H", dns.rdataclass.ANY))
-        ctx.update(struct.pack("!I", 0))
-    if time is None:
-        time = rdata.time_signed
     upper_time = (time >> 32) & 0xFFFF
     lower_time = time & 0xFFFFFFFF
     time_encoded = struct.pack("!HIH", upper_time, lower_time, rdata.fudge)
     other_len = len(rdata.other)
     if other_len > 65535:
         raise ValueError("TSIG Other Data is > 65535 bytes")
-    if first:
-        ctx.update(key.algorithm.to_digestable() + time_encoded)
-        ctx.update(struct.pack("!HH", rdata.error, other_len) + rdata.other)
-    else:
-        ctx.update(time_encoded)
     return ctx
 
 
