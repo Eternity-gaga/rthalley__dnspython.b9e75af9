@@ -709,30 +709,6 @@ class Name:
         else:
             labels = self.labels
         i = 0
-        for label in labels:
-            n = Name(labels[i:])
-            i += 1
-            if compress is not None:
-                pos = compress.get(n)
-            else:
-                pos = None
-            if pos is not None:
-                value = 0xC000 + pos
-                s = struct.pack("!H", value)
-                file.write(s)
-                break
-            else:
-                if compress is not None and len(n) > 1:
-                    pos = file.tell()
-                    if pos <= 0x3FFF:
-                        compress[n] = pos
-                l = len(label)
-                file.write(struct.pack("!B", l))
-                if l > 0:
-                    if canonicalize:
-                        file.write(label.lower())
-                    else:
-                        file.write(label)
         return None
 
     def __len__(self) -> int:
