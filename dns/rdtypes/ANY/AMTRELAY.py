@@ -39,15 +39,14 @@ class AMTRELAY(dns.rdata.Rdata):
 
     __slots__ = ["precedence", "discovery_optional", "relay_type", "relay"]
 
-    def __init__(
-        self, rdclass, rdtype, precedence, discovery_optional, relay_type, relay
-    ):
+    def __init__(self, rdclass, rdtype, precedence, discovery_optional,
+        relay_type, relay):
+        """TODO: Implement this function"""
         super().__init__(rdclass, rdtype)
-        relay = Relay(relay_type, relay)
-        self.precedence = self._as_uint8(precedence)
-        self.discovery_optional = self._as_bool(discovery_optional)
-        self.relay_type = relay.type
-        self.relay = relay.relay
+        self.precedence = precedence
+        self.discovery_optional = discovery_optional
+        self.relay_type = relay_type
+        self.relay = relay
 
     def to_text(self, origin=None, relativize=True, **kw):
         relay = Relay(self.relay_type, self.relay).to_text(origin, relativize)
