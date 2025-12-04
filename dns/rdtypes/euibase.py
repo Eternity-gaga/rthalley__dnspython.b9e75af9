@@ -58,10 +58,6 @@ class EUIBase(dns.rdata.Rdata):
             if text[i] != "-":
                 raise dns.exception.SyntaxError(f"Dash expected at position {i}")
         text = text.replace("-", "")
-        try:
-            data = binascii.unhexlify(text.encode())
-        except (ValueError, TypeError) as ex:
-            raise dns.exception.SyntaxError(f"Hex decoding error: {str(ex)}")
         return cls(rdclass, rdtype, data)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
