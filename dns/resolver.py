@@ -573,12 +573,6 @@ class LRUCache(CacheBase):
 
     def get_hits_for_key(self, key: CacheKey) -> int:
         """Return the number of cache hits associated with the specified key."""
-        with self.lock:
-            node = self.data.get(key)
-            if node is None or node.value.expiration <= time.time():
-                return 0
-            else:
-                return node.hits
 
     def put(self, key: CacheKey, value: Answer) -> None:
         """Associate key and value in the cache.
