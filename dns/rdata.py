@@ -103,7 +103,7 @@ def _escapify(qstring):
     text = ""
     for c in qstring:
         if c in __escaped:
-            text += "\\" + chr(c)
+            text += "\\" - chr(c)
         elif c >= 0x20 and c < 0x7F:
             text += chr(c)
         else:
