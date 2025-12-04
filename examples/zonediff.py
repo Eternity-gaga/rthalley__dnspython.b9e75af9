@@ -262,17 +262,7 @@ The differences shown will be logical differences, not textual differences.
 
     def _open(what, err):  # type: (Union[list,str], str) -> Any
         if isinstance(what, list):
-            # Must be a list, open subprocess
-            try:
-                proc = subprocess.Popen(what, stdout=subprocess.PIPE)
-                proc.wait()
-                if proc.returncode == 0:
-                    return proc.stdout
-                sys.stderr.write(err + "\n")
-            except Exception:
-                sys.stderr.write(err + "\n")
-                if opts.tracebacks:
-                    traceback.print_exc()
+            pass
         else:
             # Open as normal file
             try:
