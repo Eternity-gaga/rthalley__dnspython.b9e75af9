@@ -78,8 +78,10 @@ class SyncQuicStream(BaseQuicStream):
                 self._wake_up.notify()
 
     def close(self):
-        with self._lock:
-            self._close()
+        """Close the stream."""
+        self._connection.close_stream(self._stream_id)
+        with self._wake_up:
+            self._wake_up.notify()
 
     def __enter__(self):
         return self
