@@ -447,14 +447,14 @@ def _validate_and_define(params, key, value):
     cls = _class_for_key.get(key, GenericParam)
     emptiness = cls.emptiness()
     if value is None:
+        if force_generic:
+            value = cls.from_value(value)
+        else:
+            value = cls.from_wire_parser(dns.wire.Parser(_unescape(value)))
+    else:
         if emptiness == Emptiness.NEVER:
             raise SyntaxError("value cannot be empty")
         value = cls.from_value(value)
-    else:
-        if force_generic:
-            value = cls.from_wire_parser(dns.wire.Parser(_unescape(value)))
-        else:
-            value = cls.from_value(value)
     params[key] = value
 
 
