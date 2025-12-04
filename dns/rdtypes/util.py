@@ -126,36 +126,6 @@ class Bitmap:
 
     type_name = ""
 
-    def __init__(self, windows: Optional[Iterable[Tuple[int, bytes]]] = None):
-        last_window = -1
-        if windows is None:
-            windows = []
-        self.windows = windows
-        for window, bitmap in self.windows:
-            if not isinstance(window, int):
-                raise ValueError(f"bad {self.type_name} window type")
-            if window <= last_window:
-                raise ValueError(f"bad {self.type_name} window order")
-            if window > 256:
-                raise ValueError(f"bad {self.type_name} window number")
-            last_window = window
-            if not isinstance(bitmap, bytes):
-                raise ValueError(f"bad {self.type_name} octets type")
-            if len(bitmap) == 0 or len(bitmap) > 32:
-                raise ValueError(f"bad {self.type_name} octets")
-
-    def to_text(self) -> str:
-        text = ""
-        for window, bitmap in self.windows:
-            bits = []
-            for i, byte in enumerate(bitmap):
-                for j in range(0, 8):
-                    if byte & (0x80 >> j):
-                        rdtype = dns.rdatatype.RdataType.make(window * 256 + i * 8 + j)
-                        bits.append(dns.rdatatype.to_text(rdtype))
-            text += " " + " ".join(bits)
-        return text
-
     @classmethod
     def from_text(cls, tok: "dns.tokenizer.Tokenizer") -> "Bitmap":
         rdtypes = []
@@ -165,33 +135,6 @@ class Bitmap:
                 raise dns.exception.SyntaxError(f"{cls.type_name} with bit 0")
             rdtypes.append(rdtype)
         return cls.from_rdtypes(rdtypes)
-
-    @classmethod
-    def from_rdtypes(cls, rdtypes: List[dns.rdatatype.RdataType]) -> "Bitmap":
-        rdtypes = sorted(rdtypes)
-        window = 0
-        octets = 0
-        prior_rdtype = 0
-        bitmap = bytearray(b"\0" * 32)
-        windows = []
-        for rdtype in rdtypes:
-            if rdtype == prior_rdtype:
-                continue
-            prior_rdtype = rdtype
-            new_window = rdtype // 256
-            if new_window != window:
-                if octets != 0:
-                    windows.append((window, bytes(bitmap[0:octets])))
-                bitmap = bytearray(b"\0" * 32)
-                window = new_window
-            offset = rdtype % 256
-            byte = offset // 8
-            bit = offset % 8
-            octets = byte + 1
-            bitmap[byte] = bitmap[byte] | (0x80 >> bit)
-        if octets != 0:
-            windows.append((window, bytes(bitmap[0:octets])))
-        return cls(windows)
 
     def to_wire(self, file: Any) -> None:
         for window, bitmap in self.windows:
