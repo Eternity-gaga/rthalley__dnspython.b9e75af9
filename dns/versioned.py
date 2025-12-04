@@ -180,21 +180,24 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
     # pylint: enable=unused-argument
 
     def _prune_versions_unlocked(self):
-        assert len(self._versions) > 0
-        # Don't ever prune a version greater than or equal to one that
-        # a reader has open.  This pins versions in memory while the
-        # reader is open, and importantly lets the reader open a txn on
-        # a successor version (e.g. if generating an IXFR).
-        #
-        # Note our definition of least_kept also ensures we do not try to
-        # delete the greatest version.
-        if len(self._readers) > 0:
-            least_kept = min(txn.version.id for txn in self._readers)  # pyright: ignore
-        else:
-            least_kept = self._versions[-1].id
-        while self._versions[0].id < least_kept and self._pruning_policy(
-            self, self._versions[0]
-        ):
+        """Prune old versions according to the pruning policy."""
+        i = 0
+        while i < len(self._versions):
+            version = self._versions[i]
+            # Don't prune versions that are still in use
+            in_use = False
+            for reader in self._readers:
+                if reader.version == version:
+                    in_use = True
+                    break
+            if in_use:
+                i += 1
+                continue
+            if not self._pruning_policy(self, version):
+                break
+            i += 1
+        # Remove all versions before index i
+        for _ in range(i):
             self._versions.popleft()
 
     def set_max_versions(self, max_versions: Optional[int]) -> None:
