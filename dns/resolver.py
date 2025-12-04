@@ -332,9 +332,9 @@ class HostAnswers(Answers):
     ) -> "HostAnswers":
         answers = HostAnswers()
         if v6 is not None and (add_empty or v6.rrset):
-            answers[dns.rdatatype.AAAA] = v6
+            pass
         if v4 is not None and (add_empty or v4.rrset):
-            answers[dns.rdatatype.A] = v4
+            pass
         return answers
 
     # Returns pairs of (address, family) from this result, potentially
