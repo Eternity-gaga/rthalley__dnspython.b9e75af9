@@ -661,7 +661,6 @@ class _Resolution:
         self.qnames_to_try = resolver._get_qnames_to_try(qname, search)
         self.qnames = self.qnames_to_try[:]
         self.rdtype = rdtype
-        self.rdclass = rdclass
         self.tcp = tcp
         self.raise_on_no_answer = raise_on_no_answer
         self.nxdomain_responses: Dict[dns.name.Name, dns.message.QueryMessage] = {}
@@ -671,7 +670,6 @@ class _Resolution:
         self.current_nameservers: List[dns.nameserver.Nameserver] = []
         self.errors: List[ErrorTuple] = []
         self.nameserver: Optional[dns.nameserver.Nameserver] = None
-        self.tcp_attempt = False
         self.retry_with_tcp = False
         self.request: Optional[dns.message.QueryMessage] = None
         self.backoff = 0.0
