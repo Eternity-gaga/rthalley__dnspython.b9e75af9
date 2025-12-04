@@ -105,16 +105,6 @@ def is_multicast(text: str) -> bool:
     Returns a ``bool``.
     """
 
-    try:
-        first = dns.ipv4.inet_aton(text)[0]
-        return first >= 224 and first <= 239
-    except Exception:
-        try:
-            first = dns.ipv6.inet_aton(text, True)[0]
-            return first == 255
-        except Exception:
-            raise ValueError
-
 
 def is_address(text: str) -> bool:
     """Is the specified string an IPv4 or IPv6 address?
