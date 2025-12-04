@@ -47,9 +47,6 @@ class SyncQuicStream(BaseQuicStream):
     def wait_for_end(self, expiration):
         while True:
             timeout = self._timeout_from_expiration(expiration)
-            with self._lock:
-                if self._buffer.seen_end():
-                    return
             with self._wake_up:
                 if not self._wake_up.wait(timeout):
                     raise dns.exception.Timeout
