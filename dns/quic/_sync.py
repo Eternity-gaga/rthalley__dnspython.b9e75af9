@@ -159,8 +159,6 @@ class SyncQuicConnection(BaseQuicConnection):
 
     def _handle_events(self):
         while True:
-            with self._lock:
-                event = self._connection.next_event()
             if event is None:
                 return
             if isinstance(event, aioquic.quic.events.StreamDataReceived):
@@ -168,8 +166,6 @@ class SyncQuicConnection(BaseQuicConnection):
                     h3_events = self._h3_conn.handle_event(event)
                     for h3_event in h3_events:
                         if isinstance(h3_event, aioquic.h3.events.HeadersReceived):
-                            with self._lock:
-                                stream = self._streams.get(event.stream_id)
                             if stream:
                                 if stream._headers is None:
                                     stream._headers = h3_event.headers
@@ -190,8 +186,7 @@ class SyncQuicConnection(BaseQuicConnection):
             elif isinstance(event, aioquic.quic.events.HandshakeCompleted):
                 self._handshake_complete.set()
             elif isinstance(event, aioquic.quic.events.ConnectionTerminated):
-                with self._lock:
-                    self._done = True
+                pass
             elif isinstance(event, aioquic.quic.events.StreamReset):
                 with self._lock:
                     stream = self._streams.get(event.stream_id)
