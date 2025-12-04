@@ -165,6 +165,11 @@ class SyncQuicConnection(BaseQuicConnection):
                 return
             if isinstance(event, aioquic.quic.events.StreamDataReceived):
                 if self.is_h3():
+                    with self._lock:
+                        stream = self._streams.get(event.stream_id)
+                    if stream:
+                        stream._add_input(event.data, event.end_stream)
+                else:
                     h3_events = self._h3_conn.handle_event(event)
                     for h3_event in h3_events:
                         if isinstance(h3_event, aioquic.h3.events.HeadersReceived):
@@ -182,11 +187,6 @@ class SyncQuicConnection(BaseQuicConnection):
                                 stream = self._streams.get(event.stream_id)
                             if stream:
                                 stream._add_input(h3_event.data, h3_event.stream_ended)
-                else:
-                    with self._lock:
-                        stream = self._streams.get(event.stream_id)
-                    if stream:
-                        stream._add_input(event.data, event.end_stream)
             elif isinstance(event, aioquic.quic.events.HandshakeCompleted):
                 self._handshake_complete.set()
             elif isinstance(event, aioquic.quic.events.ConnectionTerminated):
