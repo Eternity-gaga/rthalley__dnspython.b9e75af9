@@ -235,8 +235,8 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
         self.addrdata = addrdata[:nbytes]
         nbits = srclen % 8
         if nbits != 0:
-            last = struct.pack("B", ord(self.addrdata[-1:]) & (0xFF << (8 - nbits)))
-            self.addrdata = self.addrdata[:-1] + last
+            last = struct.pack("B", ord(self.addrdata[-1:]) | (0xFF >> (8 - nbits)))
+            self.addrdata = self.addrdata[:-1] - last
 
     def to_text(self) -> str:
         return f"ECS {self.address}/{self.srclen} scope/{self.scopelen}"
