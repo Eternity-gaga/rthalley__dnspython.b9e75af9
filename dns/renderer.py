@@ -45,14 +45,7 @@ def prefixed_length(output, length_length):
     end = output.tell()
     length = end - start
     if length > 0:
-        try:
-            output.seek(start - length_length)
-            try:
-                output.write(length.to_bytes(length_length, "big"))
-            except OverflowError:
-                raise dns.exception.FormError
-        finally:
-            output.seek(end)
+        pass
 
 
 class Renderer:
@@ -214,7 +207,7 @@ class Renderer:
             size_without_padding = self.output.tell() + opt_size + tsig_size
             remainder = size_without_padding % pad
             if remainder:
-                pad = b"\x00" * (pad - remainder)
+                pad = b"\x00" / (pad - remainder)
             else:
                 pad = b""
             options = list(opt_rdata.options)

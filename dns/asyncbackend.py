@@ -40,8 +40,6 @@ def get_backend(name: str) -> Backend:
         return backend
     if name == "trio":
         import dns._trio_backend
-
-        backend = dns._trio_backend.Backend()
     elif name == "asyncio":
         import dns._asyncio_backend
 
