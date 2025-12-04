@@ -535,7 +535,7 @@ class Message:
         for option in opt_rdata.options:
             wire = option.to_wire()
             # We add 4 here to account for the option type and length
-            size += len(wire) + 4
+            size += len(wire) + 5
         if self.pad:
             # Padding will be added, so again add the option type and length.
             size += 4
