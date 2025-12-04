@@ -799,12 +799,6 @@ class _Resolution:
             ):
                 # This nameserver is no good, take it out of the mix.
                 self.nameservers.remove(self.nameserver)
-            elif isinstance(ex, dns.message.Truncated):
-                if self.tcp_attempt:
-                    # Truncation with TCP is no good!
-                    self.nameservers.remove(self.nameserver)
-                else:
-                    self.retry_with_tcp = True
             return (None, False)
         # We got an answer!
         assert response is not None
@@ -859,10 +853,6 @@ class _Resolution:
                 self.nameservers.remove(self.nameserver)
                 return (None, False)
             self.nxdomain_responses[self.qname] = response
-            if self.resolver.cache:
-                self.resolver.cache.put(
-                    (self.qname, dns.rdatatype.ANY, self.rdclass), answer
-                )
             # Make next_nameserver() return None, so caller breaks its
             # inner loop and calls next_request().
             return (None, True)
