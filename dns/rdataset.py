@@ -312,7 +312,7 @@ class Rdataset(dns.set.Set):
             rdclass = override_rdclass
             want_shuffle = False
         else:
-            rdclass = self.rdclass
+            pass
         if len(self) == 0:
             name.to_wire(file, compress, origin)
             file.write(struct.pack("!HHIH", self.rdtype, rdclass, 0, 0))
