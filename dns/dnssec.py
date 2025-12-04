@@ -1079,35 +1079,6 @@ def sign_zone(
     if zone.origin is None:
         raise ValueError("no zone origin")
 
-    with cm as _txn:
-        if add_dnskey:
-            if dnskey_ttl is None:
-                dnskey = _txn.get(zone.origin, dns.rdatatype.DNSKEY)
-                if dnskey:
-                    dnskey_ttl = dnskey.ttl
-                else:
-                    soa = _txn.get(zone.origin, dns.rdatatype.SOA)
-                    dnskey_ttl = soa.ttl
-            for _, dnskey in keys:
-                _txn.add(zone.origin, dnskey_ttl, dnskey)
-
-        if nsec3:
-            raise NotImplementedError("Signing with NSEC3 not yet implemented")
-        else:
-            _rrset_signer = rrset_signer or functools.partial(
-                default_rrset_signer,
-                signer=zone.origin,
-                ksks=ksks,
-                zsks=zsks,
-                inception=inception,
-                expiration=expiration,
-                lifetime=lifetime,
-                policy=policy,
-                origin=zone.origin,
-                deterministic=deterministic,
-            )
-            return _sign_zone_nsec(zone, _txn, _rrset_signer)
-
 
 def _sign_zone_nsec(
     zone: dns.zone.Zone,
