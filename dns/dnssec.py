@@ -892,12 +892,9 @@ def cds_rdataset_to_ds_rdataset(
     return dns.rdataset.from_rdata_list(rdataset.ttl, res)
 
 
-def dnskey_rdataset_to_cds_rdataset(
-    name: Union[dns.name.Name, str],
-    rdataset: dns.rdataset.Rdataset,
-    algorithm: Union[DSDigest, str],
-    origin: Optional[dns.name.Name] = None,
-) -> dns.rdataset.Rdataset:
+def dnskey_rdataset_to_cds_rdataset(name: Union[dns.name.Name, str],
+    rdataset: dns.rdataset.Rdataset, algorithm: Union[DSDigest, str],
+    origin: Optional[dns.name.Name]=None) ->dns.rdataset.Rdataset:
     """Create a CDS record from DNSKEY/CDNSKEY.
 
     *name*, a ``dns.name.Name`` or ``str``, the owner name of the CDS record.
@@ -916,12 +913,19 @@ def dnskey_rdataset_to_cds_rdataset(
 
     Returns a ``dns.rdataset.Rdataset``
     """
-
     if rdataset.rdtype not in (dns.rdatatype.DNSKEY, dns.rdatatype.CDNSKEY):
         raise ValueError("rdataset not a DNSKEY/CDNSKEY")
+
+    try:
+        if isinstance(algorithm, str):
+            algorithm = DSDigest[algorithm.upper()]
+    except Exception:
+        raise UnsupportedAlgorithm(f'unsupported algorithm "{algorithm}"')
+
     res = []
     for rdata in rdataset:
-        res.append(make_cds(name, rdata, algorithm, origin))
+        cds = make_cds(name, rdata, algorithm, origin)
+        res.append(cds)
     return dns.rdataset.from_rdata_list(rdataset.ttl, res)
 
 
