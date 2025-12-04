@@ -783,8 +783,21 @@ class Message:
 
     @staticmethod
     def _make_opt(flags=0, payload=DEFAULT_EDNS_PAYLOAD, options=None):
-        opt = dns.rdtypes.ANY.OPT.OPT(payload, dns.rdatatype.OPT, options or ())
-        return dns.rrset.from_rdata(dns.name.root, int(flags), opt)
+        """Create an OPT RR for a DNS message.
+
+        *flags*, an ``int``, the EDNS flags.
+
+        *payload*, an ``int``, the EDNS sender's payload field.
+
+        *options*, a list of ``dns.edns.Option`` objects or ``None``, the EDNS
+        options.
+
+        Returns a ``dns.rrset.RRset``
+        """
+        if options is None:
+            options = []
+        rdata = dns.rdtypes.ANY.OPT.OPT(payload, dns.rdatatype.OPT, options, flags)
+        return dns.rrset.from_rdata(dns.name.root, 0, rdata)
 
     def use_edns(
         self,
