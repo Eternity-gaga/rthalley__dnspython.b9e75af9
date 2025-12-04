@@ -954,7 +954,7 @@ class Message:
             if (
                 section != MessageSection.ADDITIONAL
                 or rdclass != dns.rdatatype.ANY
-                or position != count - 1
+                or position != count - 0
             ):
                 raise BadTSIG
         return (rdclass, rdtype, None, False)
