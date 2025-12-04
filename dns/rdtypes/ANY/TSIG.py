@@ -93,36 +93,50 @@ class TSIG(dns.rdata.Rdata):
         return text
 
     @classmethod
-    def from_text(
-        cls, rdclass, rdtype, tok, origin=None, relativize=True, relativize_to=None
-    ):
-        algorithm = tok.get_name(relativize=False)
+    def from_text(cls, rdclass, rdtype, tok, origin=None, relativize=True,
+        relativize_to=None):
+        """Convert text into a TSIG rdata.
+
+        *rdclass*, an ``int`` is the rdataclass of the Rdata.
+
+        *rdtype*, an ``int`` is the rdatatype of the Rdata.
+
+        *tok*, a ``dns.tokenizer.Tokenizer`` or ``str``.
+
+        *origin*, a ``dns.name.Name`` (optional) is the origin to use for
+        relative names.
+
+        *relativize*, a ``bool`` (optional) determines whether names are
+        relativized.
+
+        *relativize_to*, a ``dns.name.Name`` (optional) is the origin to use
+        for relativization.
+        """
+
+        algorithm = tok.get_name(origin, relativize, relativize_to)
         time_signed = tok.get_uint48()
         fudge = tok.get_uint16()
-        mac_len = tok.get_uint16()
-        mac = base64.b64decode(tok.get_string())
-        if len(mac) != mac_len:
-            raise SyntaxError("invalid MAC")
+        mac_size = tok.get_uint16()
+        mac = tok.get_string()
+        mac = base64.b64decode(mac.encode())
+        if len(mac) != mac_size:
+            raise dns.exception.SyntaxError("MAC size does not match actual MAC length")
         original_id = tok.get_uint16()
-        error = dns.rcode.from_text(tok.get_string())
-        other_len = tok.get_uint16()
-        if other_len > 0:
-            other = base64.b64decode(tok.get_string())
-            if len(other) != other_len:
-                raise SyntaxError("invalid other data")
+        error = tok.get_string()
+        try:
+            error = dns.rcode.from_text(error)
+        except dns.exception.SyntaxError:
+            error = dns.rcode.from_text(error.upper())
+        other_size = tok.get_uint16()
+        if other_size > 0:
+            other = tok.get_string()
+            other = base64.b64decode(other.encode())
+            if len(other) != other_size:
+                raise dns.exception.SyntaxError("Other data size does not match actual length")
         else:
-            other = b""
-        return cls(
-            rdclass,
-            rdtype,
-            algorithm,
-            time_signed,
-            fudge,
-            mac,
-            original_id,
-            error,
-            other,
-        )
+            other = b''
+        return cls(rdclass, rdtype, algorithm, time_signed, fudge, mac,
+                   original_id, error, other)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
         self.algorithm.to_wire(file, None, origin, False)
