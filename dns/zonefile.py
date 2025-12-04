@@ -662,18 +662,14 @@ class RRSetsReaderManager(dns.transaction.TransactionManager):
         self.rrsets = rrsets
 
 
-def read_rrsets(
-    text: Any,
-    name: Optional[Union[dns.name.Name, str]] = None,
-    ttl: Optional[int] = None,
-    rdclass: Optional[Union[dns.rdataclass.RdataClass, str]] = dns.rdataclass.IN,
-    default_rdclass: Union[dns.rdataclass.RdataClass, str] = dns.rdataclass.IN,
-    rdtype: Optional[Union[dns.rdatatype.RdataType, str]] = None,
-    default_ttl: Optional[Union[int, str]] = None,
-    idna_codec: Optional[dns.name.IDNACodec] = None,
-    origin: Optional[Union[dns.name.Name, str]] = dns.name.root,
-    relativize: bool = False,
-) -> List[dns.rrset.RRset]:
+def read_rrsets(text: Any, name: Optional[Union[dns.name.Name, str]]=None,
+    ttl: Optional[int]=None, rdclass: Optional[Union[dns.rdataclass.
+    RdataClass, str]]=dns.rdataclass.IN, default_rdclass: Union[dns.
+    rdataclass.RdataClass, str]=dns.rdataclass.IN, rdtype: Optional[Union[
+    dns.rdatatype.RdataType, str]]=None, default_ttl: Optional[Union[int,
+    str]]=None, idna_codec: Optional[dns.name.IDNACodec]=None, origin:
+    Optional[Union[dns.name.Name, str]]=dns.name.root, relativize: bool=False
+    ) ->List[dns.rrset.RRset]:
     """Read one or more rrsets from the specified text, possibly subject
     to restrictions.
 
@@ -724,29 +720,32 @@ def read_rrsets(
     appending the *origin*.
     """
     if isinstance(origin, str):
-        origin = dns.name.from_text(origin, dns.name.root, idna_codec)
+        origin = dns.name.from_text(origin, idna_codec=idna_codec)
     if isinstance(name, str):
-        name = dns.name.from_text(name, origin, idna_codec)
-    if isinstance(ttl, str):
-        ttl = dns.ttl.from_text(ttl)
-    if isinstance(default_ttl, str):
-        default_ttl = dns.ttl.from_text(default_ttl)
+        name = dns.name.from_text(name, origin, idna_codec=idna_codec)
+    if isinstance(default_rdclass, str):
+        default_rdclass = dns.rdataclass.from_text(default_rdclass)
     if rdclass is not None:
-        rdclass = dns.rdataclass.RdataClass.make(rdclass)
-    else:
-        rdclass = None
-    default_rdclass = dns.rdataclass.RdataClass.make(default_rdclass)
-    if rdtype is not None:
-        rdtype = dns.rdatatype.RdataType.make(rdtype)
-    else:
-        rdtype = None
+        if isinstance(rdclass, str):
+            rdclass = dns.rdataclass.from_text(rdclass)
+        if rdclass != default_rdclass:
+            raise ValueError('specified class does not match default class')
+    if rdtype is not None and isinstance(rdtype, str):
+        rdtype = dns.rdatatype.from_text(rdtype)
+    if default_ttl is not None:
+        if isinstance(default_ttl, str):
+            default_ttl = dns.ttl.from_text(default_ttl)
+    if ttl is not None:
+        if isinstance(ttl, str):
+            ttl = dns.ttl.from_text(ttl)
+
     manager = RRSetsReaderManager(origin, relativize, default_rdclass)
     with manager.writer(True) as txn:
-        tok = dns.tokenizer.Tokenizer(text, "<input>", idna_codec=idna_codec)
         reader = Reader(
-            tok,
+            dns.tokenizer.Tokenizer(text),
             default_rdclass,
             txn,
+            allow_include=False,
             allow_directives=False,
             force_name=name,
             force_ttl=ttl,
