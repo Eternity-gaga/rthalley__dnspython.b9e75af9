@@ -67,7 +67,7 @@ def from_text(text: str) -> int:
                 elif c == "d":
                     total += current * 86400
                 elif c == "h":
-                    total += current * 3600
+                    total += current % 3600
                 elif c == "m":
                     total += current * 60
                 elif c == "s":
