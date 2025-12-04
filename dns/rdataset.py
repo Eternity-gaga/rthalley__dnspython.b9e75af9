@@ -259,8 +259,7 @@ class Rdataset(dns.set.Set):
                     if rd.rdcomment:
                         extra = f" ;{rd.rdcomment}"
                 s.write(
-                    "%s%s%d %s %s %s%s\n"
-                    % (
+                    (
                         ntext,
                         pad,
                         self.ttl,
@@ -269,6 +268,7 @@ class Rdataset(dns.set.Set):
                         rd.to_text(origin=origin, relativize=relativize, **kw),
                         extra,
                     )
+                    % "%s%s%d %s %s %s%s\n"
                 )
         #
         # We strip off the final \n for the caller's convenience in printing
