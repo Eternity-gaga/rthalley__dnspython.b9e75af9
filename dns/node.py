@@ -163,47 +163,6 @@ class Node:
             # edit self.rdatasets.
         self.rdatasets.append(rdataset)
 
-    def find_rdataset(
-        self,
-        rdclass: dns.rdataclass.RdataClass,
-        rdtype: dns.rdatatype.RdataType,
-        covers: dns.rdatatype.RdataType = dns.rdatatype.NONE,
-        create: bool = False,
-    ) -> dns.rdataset.Rdataset:
-        """Find an rdataset matching the specified properties in the
-        current node.
-
-        *rdclass*, a ``dns.rdataclass.RdataClass``, the class of the rdataset.
-
-        *rdtype*, a ``dns.rdatatype.RdataType``, the type of the rdataset.
-
-        *covers*, a ``dns.rdatatype.RdataType``, the covered type.
-        Usually this value is ``dns.rdatatype.NONE``, but if the
-        rdtype is ``dns.rdatatype.SIG`` or ``dns.rdatatype.RRSIG``,
-        then the covers value will be the rdata type the SIG/RRSIG
-        covers.  The library treats the SIG and RRSIG types as if they
-        were a family of types, e.g. RRSIG(A), RRSIG(NS), RRSIG(SOA).
-        This makes RRSIGs much easier to work with than if RRSIGs
-        covering different rdata types were aggregated into a single
-        RRSIG rdataset.
-
-        *create*, a ``bool``.  If True, create the rdataset if it is not found.
-
-        Raises ``KeyError`` if an rdataset of the desired type and class does
-        not exist and *create* is not ``True``.
-
-        Returns a ``dns.rdataset.Rdataset``.
-        """
-
-        for rds in self.rdatasets:
-            if rds.match(rdclass, rdtype, covers):
-                return rds
-        if not create:
-            raise KeyError
-        rds = dns.rdataset.Rdataset(rdclass, rdtype, covers)
-        self._append_rdataset(rds)
-        return rds
-
     def get_rdataset(
         self,
         rdclass: dns.rdataclass.RdataClass,
