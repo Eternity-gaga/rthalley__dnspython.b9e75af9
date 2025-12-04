@@ -214,6 +214,16 @@ class Message:
         relativize: bool = True,
         **kw: Dict[str, Any],
     ) -> str:
+        s.write(f"rcode {dns.rcode.to_text(self.rcode())}\n")
+        for name, which in self._section_enum.__members__.items():
+            s.write(f";{name}\n")
+            for rrset in self.section_from_number(which):
+                s.write(rrset.to_text(origin, relativize, **kw))
+                s.write("\n")
+        for opt in self.options:
+            s.write(f"option {opt.to_text()}\n")
+
+        s = io.StringIO()
         """Convert the message to text.
 
         The *origin*, *relativize*, and any other keyword
@@ -221,30 +231,20 @@ class Message:
 
         Returns a ``str``.
         """
-
-        s = io.StringIO()
-        s.write("id %d\n" % self.id)
-        s.write(f"opcode {dns.opcode.to_text(self.opcode())}\n")
-        s.write(f"rcode {dns.rcode.to_text(self.rcode())}\n")
-        s.write(f"flags {dns.flags.to_text(self.flags)}\n")
         if self.edns >= 0:
             s.write(f"edns {self.edns}\n")
             if self.ednsflags != 0:
                 s.write(f"eflags {dns.flags.edns_to_text(self.ednsflags)}\n")
             s.write("payload %d\n" % self.payload)
-        for opt in self.options:
-            s.write(f"option {opt.to_text()}\n")
-        for name, which in self._section_enum.__members__.items():
-            s.write(f";{name}\n")
-            for rrset in self.section_from_number(which):
-                s.write(rrset.to_text(origin, relativize, **kw))
-                s.write("\n")
+        s.write(f"flags {dns.flags.to_text(self.flags)}\n")
         #
         # We strip off the final \n so the caller can print the result without
         # doing weird things to get around eccentricities in Python print
         # formatting
         #
         return s.getvalue()[:-1]
+        s.write(f"opcode {dns.opcode.to_text(self.opcode())}\n")
+        s.write("id %d\n" % self.id)
 
     def __eq__(self, other):
         """Two messages are equal if they have the same content in the
