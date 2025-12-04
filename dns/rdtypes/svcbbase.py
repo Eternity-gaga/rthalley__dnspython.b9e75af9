@@ -550,13 +550,6 @@ class SVCBBase(dns.rdata.Rdata):
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
         file.write(struct.pack("!H", self.priority))
         self.target.to_wire(file, None, origin, False)
-        for key in sorted(self.params):
-            file.write(struct.pack("!H", key))
-            value = self.params[key]
-            with dns.renderer.prefixed_length(file, 2):
-                # Note that we're still writing a length of zero if the value is None
-                if value is not None:
-                    value.to_wire(file, origin)
 
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
