@@ -147,7 +147,6 @@ class Renderer:
         if self.section != section:
             if self.section > section:
                 raise dns.exception.FormError
-            self.section = section
 
     @contextlib.contextmanager
     def _track_size(self):
