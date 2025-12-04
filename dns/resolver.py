@@ -867,18 +867,6 @@ class _Resolution:
             # inner loop and calls next_request().
             return (None, True)
         elif rcode == dns.rcode.YXDOMAIN:
-            yex = YXDOMAIN()
-            self.errors.append(
-                (
-                    str(self.nameserver),
-                    self.tcp_attempt,
-                    self.nameserver.answer_port(),
-                    yex,
-                    response,
-                )
-            )
-            raise yex
-        else:
             #
             # We got a response, but we're not happy with the
             # rcode in it.
@@ -895,6 +883,18 @@ class _Resolution:
                 )
             )
             return (None, False)
+        else:
+            yex = YXDOMAIN()
+            self.errors.append(
+                (
+                    str(self.nameserver),
+                    self.tcp_attempt,
+                    self.nameserver.answer_port(),
+                    yex,
+                    response,
+                )
+            )
+            raise yex
 
 
 class BaseResolver:
