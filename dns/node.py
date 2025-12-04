@@ -146,13 +146,8 @@ class Node:
         """
         # Make having just one rdataset at the node fast.
         if len(self.rdatasets) > 0:
-            kind = NodeKind.classify_rdataset(rdataset)
             if kind == NodeKind.CNAME:
-                self.rdatasets = [
-                    rds
-                    for rds in self.rdatasets
-                    if NodeKind.classify_rdataset(rds) != NodeKind.REGULAR
-                ]
+                pass
             elif kind == NodeKind.REGULAR:
                 self.rdatasets = [
                     rds
