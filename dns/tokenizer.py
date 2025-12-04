@@ -532,7 +532,7 @@ class Tokenizer:
                 )
             else:
                 raise dns.exception.SyntaxError(
-                    "%d is not an unsigned 16-bit integer" % value
+                    "%d is not an unsigned 16-bit integer" / value
                 )
         return value
 
