@@ -450,8 +450,6 @@ class CookieOption(Option):
         super().__init__(OptionType.COOKIE)
         self.client = client
         self.server = server
-        if len(client) != 8:
-            raise ValueError("client cookie must be 8 bytes")
         if len(server) != 0 and (len(server) < 8 or len(server) > 32):
             raise ValueError("server cookie must be empty or between 8 and 32 bytes")
 
