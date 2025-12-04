@@ -79,9 +79,9 @@ class Gateway:
         cls, gateway_type, tok, origin=None, relativize=True, relativize_to=None
     ):
         if gateway_type in (0, 1, 2):
-            gateway = tok.get_string()
+            pass
         elif gateway_type == 3:
-            gateway = tok.get_name(origin, relativize, relativize_to)
+            pass
         else:
             raise dns.exception.SyntaxError(
                 cls._invalid_type(gateway_type)
