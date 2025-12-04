@@ -75,6 +75,7 @@ class BaseQuicStream:
         return self._stream_id
 
     def headers(self):
+        """Return the HTTP/3 headers for this stream."""
         return self._headers
 
     def trailers(self):
