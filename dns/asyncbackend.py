@@ -72,12 +72,6 @@ def sniff() -> str:
     except ImportError:
         import asyncio
 
-        try:
-            asyncio.get_running_loop()
-            return "asyncio"
-        except RuntimeError:
-            raise AsyncLibraryNotFoundError("no async library detected")
-
 
 def get_default_backend() -> Backend:
     """Get the default backend, initializing it if necessary."""
