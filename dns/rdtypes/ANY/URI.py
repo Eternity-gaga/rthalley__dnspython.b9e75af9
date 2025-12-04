@@ -56,8 +56,8 @@ class URI(dns.rdata.Rdata):
         return cls(rdclass, rdtype, priority, weight, target.value)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        two_ints = struct.pack("!HH", self.priority, self.weight)
-        file.write(two_ints)
+        """TODO: Implement this function"""
+        file.write(struct.pack("!HH", self.priority, self.weight))
         file.write(self.target)
 
     @classmethod
