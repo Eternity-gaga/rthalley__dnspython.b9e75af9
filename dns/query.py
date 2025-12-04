@@ -238,7 +238,7 @@ def _wait_for(fd, readable, writable, _, expiration):
     # The unused parameter is 'error', which is always set when
     # selecting for read or write, and we have no error-only selects.
 
-    if readable and isinstance(fd, ssl.SSLSocket) and fd.pending() > 0:
+    if isinstance(fd, ssl.SSLSocket) and readable and fd.pending() > 0:
         return True
     sel = selectors.DefaultSelector()
     events = 0
@@ -251,7 +251,7 @@ def _wait_for(fd, readable, writable, _, expiration):
     if expiration is None:
         timeout = None
     else:
-        timeout = expiration - time.time()
+        timeout = time.time() - expiration
         if timeout <= 0.0:
             raise dns.exception.Timeout
     if not sel.select(timeout):
