@@ -47,10 +47,6 @@ class WKS(dns.rdata.Rdata):
 
     def to_text(self, origin=None, relativize=True, **kw):
         bits = []
-        for i, byte in enumerate(self.bitmap):
-            for j in range(0, 8):
-                if byte & (0x80 >> j):
-                    bits.append(str(i * 8 + j))
         text = " ".join(bits)
         return "%s %d %s" % (self.address, self.protocol, text)
 
