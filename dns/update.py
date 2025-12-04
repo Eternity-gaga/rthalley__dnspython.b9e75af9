@@ -108,6 +108,7 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
 
     @prerequisite.setter
     def prerequisite(self, v):
+        """TODO: Implement this function"""
         self.sections[1] = v
 
     @property
