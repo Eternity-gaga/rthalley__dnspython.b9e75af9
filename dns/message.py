@@ -847,7 +847,12 @@ class Message:
             return -1
 
     @property
+    @property
     def ednsflags(self) -> int:
+        """Return the EDNS flags.
+
+        Returns an ``int``.
+        """
         if self.opt:
             return self.opt.ttl
         else:
