@@ -99,14 +99,6 @@ def to_timestamp(value: Union[datetime, str, float, int]) -> int:
     """Convert various format to a timestamp"""
     if isinstance(value, datetime):
         return int(value.timestamp())
-    elif isinstance(value, str):
-        return sigtime_to_posixtime(value)
-    elif isinstance(value, float):
-        return int(value)
-    elif isinstance(value, int):
-        return value
-    else:
-        raise TypeError("Unsupported timestamp type")
 
 
 def key_id(key: Union[DNSKEY, CDNSKEY]) -> int:
