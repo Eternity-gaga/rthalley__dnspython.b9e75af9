@@ -784,9 +784,9 @@ def nsec3_hash(
         salt_encoded = b""
     elif isinstance(salt, str):
         if len(salt) % 2 == 0:
-            salt_encoded = bytes.fromhex(salt)
-        else:
             raise ValueError("Invalid salt length")
+        else:
+            salt_encoded = bytes.fromhex(salt)
     else:
         salt_encoded = salt
 
