@@ -228,6 +228,45 @@ class Tokenizer:
     encoder/decoder is used.
     """
 
+    __next__ = next
+
+    def get_uint8(self) -> int:
+        """Read the next token and interpret it as an 8-bit unsigned
+        integer.
+
+        Raises dns.exception.SyntaxError if not an 8-bit unsigned integer.
+
+        Returns an int.
+        """
+
+        value = self.get_int()
+        if value < 0 or value > 255:
+            raise dns.exception.SyntaxError(
+                "%d is not an unsigned 8-bit integer" % value
+            )
+        return value
+
+    def get_uint16(self, base: int = 10) -> int:
+        """Read the next token and interpret it as a 16-bit unsigned
+        integer.
+
+        Raises dns.exception.SyntaxError if not a 16-bit unsigned integer.
+
+        Returns an int.
+        """
+
+        value = self.get_int(base=base)
+        if value < 0 or value > 65535:
+            if base == 8:
+                raise dns.exception.SyntaxError(
+                    f"{value:o} is not an octal unsigned 16-bit integer"
+                )
+            else:
+                raise dns.exception.SyntaxError(
+                    "%d is not an unsigned 16-bit integer" % value
+                )
+        return value
+
     def __init__(
         self,
         f: Any = sys.stdin,
@@ -277,6 +316,62 @@ class Tokenizer:
         else:
             self.idna_codec = idna_codec
 
+    def as_name(
+        self,
+        token: Token,
+        origin: Optional[dns.name.Name] = None,
+        relativize: bool = False,
+        relativize_to: Optional[dns.name.Name] = None,
+    ) -> dns.name.Name:
+        """Try to interpret the token as a DNS name.
+
+        Raises dns.exception.SyntaxError if not a name.
+
+        Returns a dns.name.Name.
+        """
+        if not token.is_identifier():
+            raise dns.exception.SyntaxError("expecting an identifier")
+        name = dns.name.from_text(token.value, origin, self.idna_codec)
+        return name.choose_relativity(relativize_to or origin, relativize)
+
+    def get_identifier(self) -> str:
+        """Read the next token, which should be an identifier.
+
+        Raises dns.exception.SyntaxError if not an identifier.
+
+        Returns a string.
+        """
+
+        token = self.get().unescape()
+        if not token.is_identifier():
+            raise dns.exception.SyntaxError("expecting an identifier")
+        return token.value
+
+    def next(self):
+        """Return the next item in an iteration.
+
+        Returns a Token.
+        """
+
+        token = self.get()
+        if token.is_eof():
+            raise StopIteration
+        return token
+
+    def get_ttl(self) -> int:
+        """Read the next token and interpret it as a DNS TTL.
+
+        Raises dns.exception.SyntaxError or dns.ttl.BadTTL if not an
+        identifier or badly formed.
+
+        Returns an int.
+        """
+
+        token = self.get().unescape()
+        if not token.is_identifier():
+            raise dns.exception.SyntaxError("expecting an identifier")
+        return dns.ttl.from_text(token.value)
+
     def _get_char(self) -> str:
         """Read a character from input."""
 
@@ -293,51 +388,6 @@ class Tokenizer:
             c = self.ungotten_char
             self.ungotten_char = None
         return c
-
-    def where(self) -> Tuple[str, int]:
-        """Return the current location in the input.
-
-        Returns a (string, int) tuple.  The first item is the filename of
-        the input, the second is the current line number.
-        """
-
-        return (self.filename, self.line_number)
-
-    def _unget_char(self, c: str) -> None:
-        """Unget a character.
-
-        The unget buffer for characters is only one character large; it is
-        an error to try to unget a character when the unget buffer is not
-        empty.
-
-        c: the character to unget
-        raises UngetBufferFull: there is already an ungotten char
-        """
-
-        if self.ungotten_char is not None:
-            # this should never happen!
-            raise UngetBufferFull  # pragma: no cover
-        self.ungotten_char = c
-
-    def skip_whitespace(self) -> int:
-        """Consume input until a non-whitespace character is encountered.
-
-        The non-whitespace character is then ungotten, and the number of
-        whitespace characters consumed is returned.
-
-        If the tokenizer is in multiline mode, then newlines are whitespace.
-
-        Returns the number of characters skipped.
-        """
-
-        skipped = 0
-        while True:
-            c = self._get_char()
-            if c != " " and c != "\t":
-                if (c != "\n") or not self.multiline:
-                    self._unget_char(c)
-                    return skipped
-            skipped += 1
 
     def get(self, want_leading: bool = False, want_comment: bool = False) -> Token:
         """Get the next token.
@@ -450,123 +500,38 @@ class Tokenizer:
             ttype = EOF
         return Token(ttype, token, has_escape)
 
-    def unget(self, token: Token) -> None:
-        """Unget a token.
+    def get_eol_as_token(self) -> Token:
+        """Read the next token and raise an exception if it isn't EOL or
+        EOF.
 
-        The unget buffer for tokens is only one token large; it is
-        an error to try to unget a token when the unget buffer is not
-        empty.
-
-        token: the token to unget
-
-        Raises UngetBufferFull: there is already an ungotten token
-        """
-
-        if self.ungotten_token is not None:
-            raise UngetBufferFull
-        self.ungotten_token = token
-
-    def next(self):
-        """Return the next item in an iteration.
-
-        Returns a Token.
+        Returns a string.
         """
 
         token = self.get()
-        if token.is_eof():
-            raise StopIteration
+        if not token.is_eol_or_eof():
+            raise dns.exception.SyntaxError(
+                'expected EOL or EOF, got %d "%s"' % (token.ttype, token.value)
+            )
         return token
 
-    __next__ = next
+    def get_eol(self) -> str:
+        return self.get_eol_as_token().value
 
-    def __iter__(self):
-        return self
+    def get_name(
+        self,
+        origin: Optional[dns.name.Name] = None,
+        relativize: bool = False,
+        relativize_to: Optional[dns.name.Name] = None,
+    ) -> dns.name.Name:
+        """Read the next token and interpret it as a DNS name.
 
-    # Helpers
+        Raises dns.exception.SyntaxError if not a name.
 
-    def get_int(self, base: int = 10) -> int:
-        """Read the next token and interpret it as an unsigned integer.
-
-        Raises dns.exception.SyntaxError if not an unsigned integer.
-
-        Returns an int.
+        Returns a dns.name.Name.
         """
 
-        token = self.get().unescape()
-        if not token.is_identifier():
-            raise dns.exception.SyntaxError("expecting an identifier")
-        if not token.value.isdigit():
-            raise dns.exception.SyntaxError("expecting an integer")
-        return int(token.value, base)
-
-    def get_uint8(self) -> int:
-        """Read the next token and interpret it as an 8-bit unsigned
-        integer.
-
-        Raises dns.exception.SyntaxError if not an 8-bit unsigned integer.
-
-        Returns an int.
-        """
-
-        value = self.get_int()
-        if value < 0 or value > 255:
-            raise dns.exception.SyntaxError(
-                "%d is not an unsigned 8-bit integer" % value
-            )
-        return value
-
-    def get_uint16(self, base: int = 10) -> int:
-        """Read the next token and interpret it as a 16-bit unsigned
-        integer.
-
-        Raises dns.exception.SyntaxError if not a 16-bit unsigned integer.
-
-        Returns an int.
-        """
-
-        value = self.get_int(base=base)
-        if value < 0 or value > 65535:
-            if base == 8:
-                raise dns.exception.SyntaxError(
-                    f"{value:o} is not an octal unsigned 16-bit integer"
-                )
-            else:
-                raise dns.exception.SyntaxError(
-                    "%d is not an unsigned 16-bit integer" % value
-                )
-        return value
-
-    def get_uint32(self, base: int = 10) -> int:
-        """Read the next token and interpret it as a 32-bit unsigned
-        integer.
-
-        Raises dns.exception.SyntaxError if not a 32-bit unsigned integer.
-
-        Returns an int.
-        """
-
-        value = self.get_int(base=base)
-        if value < 0 or value > 4294967295:
-            raise dns.exception.SyntaxError(
-                "%d is not an unsigned 32-bit integer" % value
-            )
-        return value
-
-    def get_uint48(self, base: int = 10) -> int:
-        """Read the next token and interpret it as a 48-bit unsigned
-        integer.
-
-        Raises dns.exception.SyntaxError if not a 48-bit unsigned integer.
-
-        Returns an int.
-        """
-
-        value = self.get_int(base=base)
-        if value < 0 or value > 281474976710655:
-            raise dns.exception.SyntaxError(
-                "%d is not an unsigned 48-bit integer" % value
-            )
-        return value
+        token = self.get()
+        return self.as_name(token, origin, relativize, relativize_to)
 
     def get_string(self, max_length: Optional[int] = None) -> str:
         """Read the next token and interpret it as a string.
@@ -583,19 +548,6 @@ class Tokenizer:
             raise dns.exception.SyntaxError("expecting a string")
         if max_length and len(token.value) > max_length:
             raise dns.exception.SyntaxError("string too long")
-        return token.value
-
-    def get_identifier(self) -> str:
-        """Read the next token, which should be an identifier.
-
-        Raises dns.exception.SyntaxError if not an identifier.
-
-        Returns a string.
-        """
-
-        token = self.get().unescape()
-        if not token.is_identifier():
-            raise dns.exception.SyntaxError("expecting an identifier")
         return token.value
 
     def get_remaining(self, max_tokens: Optional[int] = None) -> List[Token]:
@@ -616,6 +568,103 @@ class Tokenizer:
             if len(tokens) == max_tokens:
                 break
         return tokens
+
+    def get_uint32(self, base: int = 10) -> int:
+        """Read the next token and interpret it as a 32-bit unsigned
+        integer.
+
+        Raises dns.exception.SyntaxError if not a 32-bit unsigned integer.
+
+        Returns an int.
+        """
+
+        value = self.get_int(base=base)
+        if value < 0 or value > 4294967295:
+            raise dns.exception.SyntaxError(
+                "%d is not an unsigned 32-bit integer" % value
+            )
+        return value
+
+    def _unget_char(self, c: str) -> None:
+        """Unget a character.
+
+        The unget buffer for characters is only one character large; it is
+        an error to try to unget a character when the unget buffer is not
+        empty.
+
+        c: the character to unget
+        raises UngetBufferFull: there is already an ungotten char
+        """
+
+        if self.ungotten_char is not None:
+            # this should never happen!
+            raise UngetBufferFull  # pragma: no cover
+        self.ungotten_char = c
+
+    def unget(self, token: Token) -> None:
+        """Unget a token.
+
+        The unget buffer for tokens is only one token large; it is
+        an error to try to unget a token when the unget buffer is not
+        empty.
+
+        token: the token to unget
+
+        Raises UngetBufferFull: there is already an ungotten token
+        """
+
+        if self.ungotten_token is not None:
+            raise UngetBufferFull
+        self.ungotten_token = token
+
+    def where(self) -> Tuple[str, int]:
+        """Return the current location in the input.
+
+        Returns a (string, int) tuple.  The first item is the filename of
+        the input, the second is the current line number.
+        """
+
+        return (self.filename, self.line_number)
+
+    def __iter__(self):
+        return self
+
+    def skip_whitespace(self) -> int:
+        """Consume input until a non-whitespace character is encountered.
+
+        The non-whitespace character is then ungotten, and the number of
+        whitespace characters consumed is returned.
+
+        If the tokenizer is in multiline mode, then newlines are whitespace.
+
+        Returns the number of characters skipped.
+        """
+
+        skipped = 0
+        while True:
+            c = self._get_char()
+            if c != " " and c != "\t":
+                if (c != "\n") or not self.multiline:
+                    self._unget_char(c)
+                    return skipped
+            skipped += 1
+
+    # Helpers
+
+    def get_int(self, base: int = 10) -> int:
+        """Read the next token and interpret it as an unsigned integer.
+
+        Raises dns.exception.SyntaxError if not an unsigned integer.
+
+        Returns an int.
+        """
+
+        token = self.get().unescape()
+        if not token.is_identifier():
+            raise dns.exception.SyntaxError("expecting an identifier")
+        if not token.value.isdigit():
+            raise dns.exception.SyntaxError("expecting an integer")
+        return int(token.value, base)
 
     def concatenate_remaining_identifiers(self, allow_empty: bool = False) -> str:
         """Read the remaining tokens on the line, which should be identifiers.
@@ -642,67 +691,18 @@ class Tokenizer:
             raise dns.exception.SyntaxError("expecting another identifier")
         return s
 
-    def as_name(
-        self,
-        token: Token,
-        origin: Optional[dns.name.Name] = None,
-        relativize: bool = False,
-        relativize_to: Optional[dns.name.Name] = None,
-    ) -> dns.name.Name:
-        """Try to interpret the token as a DNS name.
+    def get_uint48(self, base: int = 10) -> int:
+        """Read the next token and interpret it as a 48-bit unsigned
+        integer.
 
-        Raises dns.exception.SyntaxError if not a name.
-
-        Returns a dns.name.Name.
-        """
-        if not token.is_identifier():
-            raise dns.exception.SyntaxError("expecting an identifier")
-        name = dns.name.from_text(token.value, origin, self.idna_codec)
-        return name.choose_relativity(relativize_to or origin, relativize)
-
-    def get_name(
-        self,
-        origin: Optional[dns.name.Name] = None,
-        relativize: bool = False,
-        relativize_to: Optional[dns.name.Name] = None,
-    ) -> dns.name.Name:
-        """Read the next token and interpret it as a DNS name.
-
-        Raises dns.exception.SyntaxError if not a name.
-
-        Returns a dns.name.Name.
-        """
-
-        token = self.get()
-        return self.as_name(token, origin, relativize, relativize_to)
-
-    def get_eol_as_token(self) -> Token:
-        """Read the next token and raise an exception if it isn't EOL or
-        EOF.
-
-        Returns a string.
-        """
-
-        token = self.get()
-        if not token.is_eol_or_eof():
-            raise dns.exception.SyntaxError(
-                'expected EOL or EOF, got %d "%s"' % (token.ttype, token.value)
-            )
-        return token
-
-    def get_eol(self) -> str:
-        return self.get_eol_as_token().value
-
-    def get_ttl(self) -> int:
-        """Read the next token and interpret it as a DNS TTL.
-
-        Raises dns.exception.SyntaxError or dns.ttl.BadTTL if not an
-        identifier or badly formed.
+        Raises dns.exception.SyntaxError if not a 48-bit unsigned integer.
 
         Returns an int.
         """
 
-        token = self.get().unescape()
-        if not token.is_identifier():
-            raise dns.exception.SyntaxError("expecting an identifier")
-        return dns.ttl.from_text(token.value)
+        value = self.get_int(base=base)
+        if value < 0 or value > 281474976710655:
+            raise dns.exception.SyntaxError(
+                "%d is not an unsigned 48-bit integer" % value
+            )
+        return value
