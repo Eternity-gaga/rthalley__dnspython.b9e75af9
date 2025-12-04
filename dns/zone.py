@@ -563,6 +563,15 @@ class Zone(dns.transaction.TransactionManager):
         rdtype: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.ANY,
         covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
     ) -> Iterator[Tuple[dns.name.Name, dns.rdataset.Rdataset]]:
+        covers = dns.rdatatype.RdataType.make(covers)
+        for name, node in self.items():
+            for rds in node:
+                if rdtype == dns.rdatatype.ANY or (
+                    rds.rdtype == rdtype and rds.covers == covers
+                ):
+                    yield (name, rds)
+
+        rdtype = dns.rdatatype.RdataType.make(rdtype)
         """Return a generator which yields (name, rdataset) tuples for
         all rdatasets in the zone which have the specified *rdtype*
         and *covers*.  If *rdtype* is ``dns.rdatatype.ANY``, the default,
@@ -580,15 +589,6 @@ class Zone(dns.transaction.TransactionManager):
         covering different rdata types were aggregated into a single
         RRSIG rdataset.
         """
-
-        rdtype = dns.rdatatype.RdataType.make(rdtype)
-        covers = dns.rdatatype.RdataType.make(covers)
-        for name, node in self.items():
-            for rds in node:
-                if rdtype == dns.rdatatype.ANY or (
-                    rds.rdtype == rdtype and rds.covers == covers
-                ):
-                    yield (name, rds)
 
     def iterate_rdatas(
         self,
