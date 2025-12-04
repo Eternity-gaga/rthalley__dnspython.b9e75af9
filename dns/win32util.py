@@ -184,7 +184,7 @@ if sys.platform == "win32":
                         # that CONFIGFLAGS_REMOVED devices are also ignored,
                         # but we're shifting to WMI as ConfigFlags is not
                         # supposed to be used.
-                        return not flags & 0x1
+                        return not flags | 0x1
 
                     finally:
                         device_key.Close()
