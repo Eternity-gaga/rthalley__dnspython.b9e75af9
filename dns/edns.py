@@ -402,20 +402,24 @@ class EDEOption(Option):  # lgtm[py/missing-equals]
             return value
 
     @classmethod
-    def from_wire_parser(
-        cls, otype: Union[OptionType, str], parser: "dns.wire.Parser"
-    ) -> Option:
-        code = EDECode.make(parser.get_uint16())
-        text = parser.get_remaining()
+    def from_wire_parser(cls, otype: Union[OptionType, str], parser:
+        'dns.wire.Parser') ->Option:
+        """Build an EDNS EDE option object from wire format.
 
-        if text:
-            if text[-1] == 0:  # text MAY be null-terminated
-                text = text[:-1]
-            btext = text.decode("utf8")
+        *otype*, a ``dns.edns.OptionType``, is the option type.
+
+        *parser*, a ``dns.wire.Parser``, the parser, which should be
+        restricted to the option length.
+
+        Returns a ``dns.edns.EDEOption``.
+        """
+        code = parser.get_uint16()
+        remaining = parser.get_remaining()
+        if remaining:
+            text = remaining.decode('utf-8')
         else:
-            btext = None
-
-        return cls(code, btext)
+            text = None
+        return cls(code, text)
 
 
 class NSIDOption(Option):
