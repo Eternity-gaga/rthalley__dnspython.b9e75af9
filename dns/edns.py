@@ -191,56 +191,6 @@ class GenericOption(Option):  # lgtm[py/missing-equals]
 class ECSOption(Option):  # lgtm[py/missing-equals]
     """EDNS Client Subnet (ECS, RFC7871)"""
 
-    def __init__(self, address: str, srclen: Optional[int] = None, scopelen: int = 0):
-        """*address*, a ``str``, is the client address information.
-
-        *srclen*, an ``int``, the source prefix length, which is the
-        leftmost number of bits of the address to be used for the
-        lookup.  The default is 24 for IPv4 and 56 for IPv6.
-
-        *scopelen*, an ``int``, the scope prefix length.  This value
-        must be 0 in queries, and should be set in responses.
-        """
-
-        super().__init__(OptionType.ECS)
-        af = dns.inet.af_for_address(address)
-
-        if af == socket.AF_INET6:
-            self.family = 2
-            if srclen is None:
-                srclen = 56
-            address = dns.rdata.Rdata._as_ipv6_address(address)
-            srclen = dns.rdata.Rdata._as_int(srclen, 0, 128)
-            scopelen = dns.rdata.Rdata._as_int(scopelen, 0, 128)
-        elif af == socket.AF_INET:
-            self.family = 1
-            if srclen is None:
-                srclen = 24
-            address = dns.rdata.Rdata._as_ipv4_address(address)
-            srclen = dns.rdata.Rdata._as_int(srclen, 0, 32)
-            scopelen = dns.rdata.Rdata._as_int(scopelen, 0, 32)
-        else:  # pragma: no cover   (this will never happen)
-            raise ValueError("Bad address family")
-
-        assert srclen is not None
-        self.address = address
-        self.srclen = srclen
-        self.scopelen = scopelen
-
-        addrdata = dns.inet.inet_pton(af, address)
-        nbytes = int(math.ceil(srclen / 8.0))
-
-        # Truncate to srclen and pad to the end of the last octet needed
-        # See RFC section 6
-        self.addrdata = addrdata[:nbytes]
-        nbits = srclen % 8
-        if nbits != 0:
-            last = struct.pack("B", ord(self.addrdata[-1:]) & (0xFF << (8 - nbits)))
-            self.addrdata = self.addrdata[:-1] + last
-
-    def to_text(self) -> str:
-        return f"ECS {self.address}/{self.srclen} scope/{self.scopelen}"
-
     @staticmethod
     def from_text(text: str) -> Option:
         """Convert a string into a `dns.edns.ECSOption`
@@ -296,16 +246,6 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
             )
         return ECSOption(address, srclen, scope)
 
-    def to_wire(self, file: Optional[Any] = None) -> Optional[bytes]:
-        value = (
-            struct.pack("!HBB", self.family, self.srclen, self.scopelen) + self.addrdata
-        )
-        if file:
-            file.write(value)
-            return None
-        else:
-            return value
-
     @classmethod
     def from_wire_parser(
         cls, otype: Union[OptionType, str], parser: "dns.wire.Parser"
@@ -323,6 +263,66 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
             raise ValueError("unsupported family")
 
         return cls(addr, src, scope)
+
+    def __init__(self, address: str, srclen: Optional[int] = None, scopelen: int = 0):
+        """*address*, a ``str``, is the client address information.
+
+        *srclen*, an ``int``, the source prefix length, which is the
+        leftmost number of bits of the address to be used for the
+        lookup.  The default is 24 for IPv4 and 56 for IPv6.
+
+        *scopelen*, an ``int``, the scope prefix length.  This value
+        must be 0 in queries, and should be set in responses.
+        """
+
+        super().__init__(OptionType.ECS)
+        af = dns.inet.af_for_address(address)
+
+        if af == socket.AF_INET6:
+            self.family = 2
+            if srclen is None:
+                srclen = 56
+            address = dns.rdata.Rdata._as_ipv6_address(address)
+            srclen = dns.rdata.Rdata._as_int(srclen, 0, 128)
+            scopelen = dns.rdata.Rdata._as_int(scopelen, 0, 128)
+        elif af == socket.AF_INET:
+            self.family = 1
+            if srclen is None:
+                srclen = 24
+            address = dns.rdata.Rdata._as_ipv4_address(address)
+            srclen = dns.rdata.Rdata._as_int(srclen, 0, 32)
+            scopelen = dns.rdata.Rdata._as_int(scopelen, 0, 32)
+        else:  # pragma: no cover   (this will never happen)
+            raise ValueError("Bad address family")
+
+        assert srclen is not None
+        self.address = address
+        self.srclen = srclen
+        self.scopelen = scopelen
+
+        addrdata = dns.inet.inet_pton(af, address)
+        nbytes = int(math.ceil(srclen / 8.0))
+
+        # Truncate to srclen and pad to the end of the last octet needed
+        # See RFC section 6
+        self.addrdata = addrdata[:nbytes]
+        nbits = srclen % 8
+        if nbits != 0:
+            last = struct.pack("B", ord(self.addrdata[-1:]) & (0xFF << (8 - nbits)))
+            self.addrdata = self.addrdata[:-1] + last
+
+    def to_wire(self, file: Optional[Any] = None) -> Optional[bytes]:
+        value = (
+            struct.pack("!HBB", self.family, self.srclen, self.scopelen) + self.addrdata
+        )
+        if file:
+            file.write(value)
+            return None
+        else:
+            return value
+
+    def to_text(self) -> str:
+        return f"ECS {self.address}/{self.srclen} scope/{self.scopelen}"
 
 
 class EDECode(dns.enum.IntEnum):
