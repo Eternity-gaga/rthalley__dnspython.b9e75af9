@@ -166,23 +166,6 @@ class Zone(dns.transaction.TransactionManager):
         self.nodes: MutableMapping[dns.name.Name, dns.node.Node] = self.map_factory()
         self.relativize = relativize
 
-    def __eq__(self, other):
-        """Two zones are equal if they have the same origin, class, and
-        nodes.
-
-        Returns a ``bool``.
-        """
-
-        if not isinstance(other, Zone):
-            return False
-        if (
-            self.rdclass != other.rdclass
-            or self.origin != other.origin
-            or self.nodes != other.nodes
-        ):
-            return False
-        return True
-
     def __ne__(self, other):
         """Are two zones not equal?
 
@@ -190,15 +173,6 @@ class Zone(dns.transaction.TransactionManager):
         """
 
         return not self.__eq__(other)
-
-    def _validate_name(self, name: Union[dns.name.Name, str]) -> dns.name.Name:
-        # Note that any changes in this method should have corresponding changes
-        # made in the Version _validate_name() method.
-        if isinstance(name, str):
-            name = dns.name.from_text(name, None)
-        elif not isinstance(name, dns.name.Name):
-            raise KeyError("name parameter must be convertible to a DNS name")
-        return _validate_name(name, self.origin, self.relativize)
 
     def __getitem__(self, key):
         key = self._validate_name(key)
@@ -228,10 +202,6 @@ class Zone(dns.transaction.TransactionManager):
         key = self._validate_name(key)
         return self.nodes.get(key)
 
-    def __contains__(self, key):
-        key = self._validate_name(key)
-        return key in self.nodes
-
     def find_node(
         self, name: Union[dns.name.Name, str], create: bool = False
     ) -> dns.node.Node:
@@ -258,32 +228,6 @@ class Zone(dns.transaction.TransactionManager):
                 raise KeyError
             node = self.node_factory()
             self.nodes[name] = node
-        return node
-
-    def get_node(
-        self, name: Union[dns.name.Name, str], create: bool = False
-    ) -> Optional[dns.node.Node]:
-        """Get a node in the zone, possibly creating it.
-
-        This method is like ``find_node()``, except it returns None instead
-        of raising an exception if the node does not exist and creation
-        has not been requested.
-
-        *name*: the name of the node to find.
-        The value may be a ``dns.name.Name`` or a ``str``.  If absolute, the
-        name must be a subdomain of the zone's origin.  If ``zone.relativize``
-        is ``True``, then the name will be relativized.
-
-        *create*, a ``bool``.  If true, the node will be created if it does
-        not exist.
-
-        Returns a ``dns.node.Node`` or ``None``.
-        """
-
-        try:
-            node = self.find_node(name, create)
-        except KeyError:
-            node = None
         return node
 
     def delete_node(self, name: Union[dns.name.Name, str]) -> None:
@@ -770,34 +714,6 @@ class Zone(dns.transaction.TransactionManager):
         if self.get_rdataset(name, dns.rdatatype.NS) is None:
             raise NoNS
 
-    def get_soa(
-        self, txn: Optional[dns.transaction.Transaction] = None
-    ) -> dns.rdtypes.ANY.SOA.SOA:
-        """Get the zone SOA rdata.
-
-        Raises ``dns.zone.NoSOA`` if there is no SOA RRset.
-
-        Returns a ``dns.rdtypes.ANY.SOA.SOA`` Rdata.
-        """
-        if self.relativize:
-            origin_name = dns.name.empty
-        else:
-            if self.origin is None:
-                # get_soa() has been called very early, and there must not be
-                # an SOA if there is no origin.
-                raise NoSOA
-            origin_name = self.origin
-        soa_rds: Optional[dns.rdataset.Rdataset]
-        if txn:
-            soa_rds = txn.get(origin_name, dns.rdatatype.SOA)
-        else:
-            soa_rds = self.get_rdataset(origin_name, dns.rdatatype.SOA)
-        if soa_rds is None:
-            raise NoSOA
-        else:
-            soa = cast(dns.rdtypes.ANY.SOA.SOA, soa_rds[0])
-            return soa
-
     def _compute_digest(
         self,
         hash_algorithm: DigestHashAlgorithm,
@@ -894,11 +810,6 @@ class Zone(dns.transaction.TransactionManager):
 
     def _end_write(self, txn):
         pass
-
-    def _commit_version(self, txn, version, origin):
-        self.nodes = version.nodes
-        if self.origin is None:
-            self.origin = origin
 
     def _get_next_version_id(self) -> int:
         # Versions are ephemeral and all have id 1
