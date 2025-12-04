@@ -70,7 +70,7 @@ class Set:
         (k, _) = self.items.popitem()
         return k
 
-    def _clone(self) -> "Set":
+    def _clone(self) ->'Set':
         """Make a (shallow) copy of the set.
 
         There is a 'clone protocol' that subclasses of this class
@@ -82,15 +82,9 @@ class Set:
         return new instances (e.g. union) once, and keep using them in
         subclasses.
         """
-
-        if hasattr(self, "_clone_class"):
-            cls = self._clone_class  # type: ignore
-        else:
-            cls = self.__class__
-        obj = cls.__new__(cls)
-        obj.items = dict()
-        obj.items.update(self.items)
-        return obj
+        new_set = Set()
+        new_set.items = self.items.copy()
+        return new_set
 
     def __copy__(self):
         """Make a (shallow) copy of the set."""
