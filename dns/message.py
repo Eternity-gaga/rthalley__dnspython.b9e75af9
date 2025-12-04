@@ -1617,46 +1617,56 @@ class _TextReader:
     def read(self):
         """Read a text format DNS message and build a dns.message.Message
         object."""
-
-        line_method = self._header_line
-        section_number = None
-        while 1:
-            token = self.tok.get(True, True)
+        # Process header section
+        while True:
+            token = self.tok.get(want_leading=True)
             if token.is_eol_or_eof():
                 break
             if token.is_comment():
-                u = token.value.upper()
-                if u == "HEADER":
-                    line_method = self._header_line
-
-                if self.message:
-                    message = self.message
-                else:
-                    # If we don't have a message, create one with the current
-                    # opcode, so that we know which section names to parse.
-                    message = self._make_message()
-                try:
-                    section_number = message._section_enum.from_text(u)
-                    # We found a section name.  If we don't have a message,
-                    # use the one we just created.
-                    if not self.message:
-                        self.message = message
-                        self.one_rr_per_rrset = message._get_one_rr_per_rrset(
-                            self.one_rr_per_rrset
-                        )
-                    if section_number == MessageSection.QUESTION:
-                        line_method = self._question_line
-                    else:
-                        line_method = self._rr_line
-                except Exception:
-                    # It's just a comment.
-                    pass
                 self.tok.get_eol()
                 continue
-            self.tok.unget(token)
-            line_method(section_number)
-        if not self.message:
-            self.message = self._make_message()
+            if token.is_whitespace():
+                # Header line continuation
+                self._header_line(MessageSection.QUESTION)
+            else:
+                self.tok.unget(token)
+                self._header_line(MessageSection.QUESTION)
+
+        # Create message with parsed header values
+        self.message = self._make_message()
+
+        # Process sections
+        section = None
+        while True:
+            token = self.tok.get(want_leading=True)
+            if token.is_eof():
+                break
+            if token.is_comment():
+                self.tok.get_eol()
+                continue
+            if token.is_whitespace():
+                # Handle indented records
+                if section is None:
+                    section = MessageSection.QUESTION
+            else:
+                # Check for section marker
+                if token.value.startswith(';'):
+                    section_name = token.value[1:].upper()
+                    try:
+                        section = MessageSection[section_name]
+                    except KeyError:
+                        # Skip unknown sections
+                        section = None
+                    self.tok.get_eol()
+                    continue
+                self.tok.unget(token)
+        
+            if section is not None:
+                if section == MessageSection.QUESTION:
+                    self._question_line(section)
+                else:
+                    self._rr_line(section)
+    
         return self.message
 
 
