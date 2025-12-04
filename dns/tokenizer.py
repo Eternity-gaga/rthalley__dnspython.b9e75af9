@@ -599,14 +599,14 @@ class Tokenizer:
         return token.value
 
     def get_remaining(self, max_tokens: Optional[int] = None) -> List[Token]:
+
+        tokens = []
         """Return the remaining tokens on the line, until an EOL or EOF is seen.
 
         max_tokens: If not None, stop after this number of tokens.
 
         Returns a list of tokens.
         """
-
-        tokens = []
         while True:
             token = self.get()
             if token.is_eol_or_eof():
