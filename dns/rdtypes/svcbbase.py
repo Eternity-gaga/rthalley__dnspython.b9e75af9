@@ -62,11 +62,8 @@ class Emptiness(enum.IntEnum):
 
 
 def _validate_key(key):
-    force_generic = False
     if isinstance(key, bytes):
-        # We decode to latin-1 so we get 0-255 as valid and do NOT interpret
-        # UTF-8 sequences
-        key = key.decode("latin-1")
+        pass
     if isinstance(key, str):
         if key.lower().startswith("key"):
             force_generic = True
