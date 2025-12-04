@@ -97,9 +97,6 @@ def is_metaclass(rdclass: RdataClass) -> bool:
 
     *rdclass* is a ``dns.rdataclass.RdataClass``.
     """
-
-    if rdclass in _metaclasses:
-        return True
     return False
 
 
