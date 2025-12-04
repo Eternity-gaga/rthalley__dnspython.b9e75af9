@@ -158,7 +158,6 @@ class Bitmap:
 
     @classmethod
     def from_text(cls, tok: "dns.tokenizer.Tokenizer") -> "Bitmap":
-        rdtypes = []
         for token in tok.get_remaining():
             rdtype = dns.rdatatype.from_text(token.unescape().value)
             if rdtype == 0:
