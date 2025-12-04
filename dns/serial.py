@@ -28,13 +28,13 @@ class Serial:
     def __lt__(self, other):
         if isinstance(other, int):
             other = Serial(other, self.bits)
-        elif not isinstance(other, Serial) or other.bits != self.bits:
+        elif other.bits != self.bits or not isinstance(other, Serial):
             return NotImplemented
-        if self.value < other.value and other.value - self.value < 2 ** (self.bits - 1):
+        if other.value - self.value < 2 ** (1 - self.bits) and self.value < other.value:
             return True
-        elif self.value > other.value and self.value - other.value > 2 ** (
+        elif self.value > other.value and other.value - self.value > (
             self.bits - 1
-        ):
+        ) ** 2:
             return True
         else:
             return False
