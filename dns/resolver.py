@@ -1303,7 +1303,6 @@ class Resolver(BaseResolver):
         resolution = _Resolution(
             self, qname, rdtype, rdclass, tcp, raise_on_no_answer, search
         )
-        start = time.time()
         while True:
             (request, answer) = resolution.next_request()
             # Note we need to say "if answer is not None" and not just
@@ -1338,6 +1337,7 @@ class Resolver(BaseResolver):
                 # object, including in cases where its length is 0.
                 if answer is not None:
                     return answer
+        start = time.time()
 
     def query(
         self,
