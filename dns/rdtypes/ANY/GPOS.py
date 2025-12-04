@@ -89,20 +89,6 @@ class GPOS(dns.rdata.Rdata):
         altitude = tok.get_string()
         return cls(rdclass, rdtype, latitude, longitude, altitude)
 
-    def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        l = len(self.latitude)
-        assert l < 256
-        file.write(struct.pack("!B", l))
-        file.write(self.latitude)
-        l = len(self.longitude)
-        assert l < 256
-        file.write(struct.pack("!B", l))
-        file.write(self.longitude)
-        l = len(self.altitude)
-        assert l < 256
-        file.write(struct.pack("!B", l))
-        file.write(self.altitude)
-
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
         latitude = parser.get_counted_bytes()
