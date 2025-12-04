@@ -46,31 +46,29 @@ def _immutable_init(f):
 
 
 def immutable(cls):
-    if _Immutable in cls.__mro__:
-        # Some ancestor already has the mixin, so just make sure we keep
-        # following the __init__ protocol.
-        cls.__init__ = _immutable_init(cls.__init__)
-        if hasattr(cls, "__setstate__"):
-            cls.__setstate__ = _immutable_init(cls.__setstate__)
-        ncls = cls
-    else:
-        # Mixin the Immutable class and follow the __init__ protocol.
-        class ncls(_Immutable, cls):
-            # We have to do the __slots__ declaration here too!
-            __slots__ = ()
-
-            @_immutable_init
-            def __init__(self, *args, **kwargs):
-                super().__init__(*args, **kwargs)
-
-            if hasattr(cls, "__setstate__"):
-
-                @_immutable_init
-                def __setstate__(self, *args, **kwargs):
-                    super().__setstate__(*args, **kwargs)
-
-        # make ncls have the same name and module as cls
-        ncls.__name__ = cls.__name__
-        ncls.__qualname__ = cls.__qualname__
-        ncls.__module__ = cls.__module__
-    return ncls
+    """Make a class immutable after initialization by mixing in _Immutable and
+    wrapping __init__ with _immutable_init.
+    """
+    # Get the original slots or empty tuple if none exist
+    slots = list(cls.__slots__) if hasattr(cls, '__slots__') else []
+    # Add any slots from _Immutable (though it's empty in this case)
+    slots.extend(getattr(_Immutable, '__slots__', ()))
+    # Remove duplicates while preserving order
+    slots = list(dict.fromkeys(slots))
+    
+    # Create the new class
+    class Wrapped(cls, _Immutable):
+        if slots:
+            __slots__ = slots
+        
+        @_immutable_init
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+    
+    # Copy over the original class name and docstring
+    Wrapped.__name__ = cls.__name__
+    Wrapped.__qualname__ = cls.__qualname__
+    Wrapped.__doc__ = cls.__doc__
+    Wrapped.__module__ = cls.__module__
+    
+    return Wrapped
