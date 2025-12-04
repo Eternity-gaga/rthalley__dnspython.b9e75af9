@@ -724,8 +724,6 @@ class _Resolution:
                 self.resolver.payload,
                 options=self.resolver.ednsoptions,
             )
-            if self.resolver.flags is not None:
-                request.flags = self.resolver.flags
 
             self.nameservers = self.resolver._enrich_nameservers(
                 self.resolver._nameservers,
