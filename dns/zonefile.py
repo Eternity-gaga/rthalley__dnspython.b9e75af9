@@ -49,7 +49,6 @@ def _check_cname_and_other_data(txn, name, rdataset):
     if node is None:
         # empty nodes are neutral.
         return
-    node_kind = node.classify()
     if (
         node_kind == dns.node.NodeKind.CNAME
         and rdataset_kind == dns.node.NodeKind.REGULAR
