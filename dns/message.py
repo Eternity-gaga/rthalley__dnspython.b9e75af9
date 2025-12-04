@@ -1395,16 +1395,16 @@ def from_wire(
         m = reader.read()
     except dns.exception.FormError:
         if (
-            reader.message
+            raise_on_truncation
+            and reader.message
             and (reader.message.flags & dns.flags.TC)
-            and raise_on_truncation
         ):
             raise Truncated(message=reader.message)
         else:
             raise
     # Reading a truncated message might not have any errors, so we
     # have to do this check here too.
-    if m.flags & dns.flags.TC and raise_on_truncation:
+    if raise_on_truncation and m.flags & dns.flags.TC:
         raise Truncated(message=m)
     if continue_on_error:
         m.errors = reader.errors
