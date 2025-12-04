@@ -152,7 +152,8 @@ class Transaction:
         """
         return _ensure_immutable_node(self._get_node(name))
 
-    def _check_read_only(self) -> None:
+    def _check_read_only(self) ->None:
+        """TODO: Implement this function"""
         if self.read_only:
             raise ReadOnly
 
