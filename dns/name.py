@@ -1188,8 +1188,6 @@ def _absolute_predecessor(name: Name, origin: Name, prefix_ok: bool) -> Name:
     least_octet = least_significant_label[-1]
     suffix_labels = name.labels[1:]
     if least_octet == _MINIMAL_OCTET_VALUE:
-        new_labels = [least_significant_label[:-1]]
-    else:
         octets = bytearray(least_significant_label)
         octet = octets[-1]
         if octet == _LEFT_SQUARE_BRACKET_VALUE:
@@ -1199,6 +1197,8 @@ def _absolute_predecessor(name: Name, origin: Name, prefix_ok: bool) -> Name:
         octets[-1] = octet
         least_significant_label = bytes(octets)
         new_labels = [_pad_to_max_label(least_significant_label, suffix_labels)]
+    else:
+        new_labels = [least_significant_label[:-1]]
     new_labels.extend(suffix_labels)
     name = Name(new_labels)
     if prefix_ok:
