@@ -94,8 +94,6 @@ class Rdataset(dns.set.Set):
         ttl = dns.ttl.make(ttl)
         if len(self) == 0:
             self.ttl = ttl
-        elif ttl < self.ttl:
-            self.ttl = ttl
 
     # pylint: disable=arguments-differ,arguments-renamed
     def add(  # pyright: ignore
