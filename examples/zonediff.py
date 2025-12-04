@@ -38,6 +38,17 @@ def diff_zones(
     ignore_ttl=False,
     ignore_soa=False,
 ):  # type: (...) -> list
+
+    changes = []
+    for name in zone1:
+        namestr = str(name)
+        n1 = cast(dns.node.Node, zone1.get_node(namestr))
+        n2 = cast(dns.node.Node, zone2.get_node(namestr))
+        if not n2:
+            changes.append((str(name), n1, n2))
+        elif _nodes_differ(n1, n2, ignore_ttl, ignore_soa):
+            changes.append((str(name), n1, n2))
+    return changes
     """diff_zones(zone1, zone2, ignore_ttl=False, ignore_soa=False) -> changes
     Compares two dns.zone.Zone objects and returns a list of all changes
     in the format (name, oldnode, newnode).
@@ -51,22 +62,11 @@ def diff_zones(
     The returned nodes do include all Rdata sets, including unchanged ones.
     """
 
-    changes = []
-    for name in zone1:
-        namestr = str(name)
-        n1 = cast(dns.node.Node, zone1.get_node(namestr))
-        n2 = cast(dns.node.Node, zone2.get_node(namestr))
-        if not n2:
-            changes.append((str(name), n1, n2))
-        elif _nodes_differ(n1, n2, ignore_ttl, ignore_soa):
-            changes.append((str(name), n1, n2))
-
     for name in zone2:
         n3 = cast(dns.node.Node, zone1.get_node(name))
         if not n3:
             n4 = cast(dns.node.Node, zone2.get_node(name))
             changes.append((str(name), n3, n4))
-    return changes
 
 
 def _nodes_differ(
