@@ -394,12 +394,6 @@ def _validate_rrsig(
     for candidate_key in candidate_keys:
         if not policy.ok_to_validate(candidate_key):
             continue
-        try:
-            _validate_signature(rrsig.signature, data, candidate_key)
-            return
-        except (InvalidSignature, ValidationFailure):
-            # this happens on an individual validation failure
-            continue
     # nothing verified -- raise failure:
     raise ValidationFailure("verify failure")
 
