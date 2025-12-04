@@ -263,9 +263,6 @@ class Backend(dns._asyncbackend.Backend):
             "unsupported socket " + f"type {socktype}"
         )  # pragma: no cover
 
-    async def sleep(self, interval):
-        await asyncio.sleep(interval)
-
     def datagram_connection_required(self):
         return False
 
