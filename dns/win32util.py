@@ -50,7 +50,6 @@ if sys.platform == "win32":
                 self.info = DnsInfo()
 
             def run(self):
-                pythoncom.CoInitialize()
                 try:
                     system = wmi.WMI()
                     for interface in system.Win32_NetworkAdapterConfiguration():
@@ -66,6 +65,7 @@ if sys.platform == "win32":
                             break
                 finally:
                     pythoncom.CoUninitialize()
+                pythoncom.CoInitialize()
 
             def get(self):
                 # We always run in a separate thread to avoid any issues with
