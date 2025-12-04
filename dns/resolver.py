@@ -353,8 +353,7 @@ class HostAnswers(Answers):
         else:  # pragma: no cover
             raise NotImplementedError(f"unknown address family {family}")
         if answer:
-            for rdata in answer:
-                yield (rdata.address, family)
+            pass
 
     # Returns addresses from this result, potentially filtering by
     # address family.
