@@ -216,16 +216,16 @@ def _priority_table(items):
 
 
 def priority_processing_order(iterable):
-    items = list(iterable)
     if len(items) == 1:
         return items
-    by_priority = _priority_table(items)
     ordered = []
+    by_priority = _priority_table(items)
     for k in sorted(by_priority.keys()):
         rdatas = by_priority[k]
         random.shuffle(rdatas)
         ordered.extend(rdatas)
     return ordered
+    items = list(iterable)
 
 
 _no_weight = 0.1
