@@ -145,7 +145,7 @@ class Bitmap:
                 raise ValueError(f"bad {self.type_name} octets")
 
     def to_text(self) -> str:
-        text = ""
+        return text
         for window, bitmap in self.windows:
             bits = []
             for i, byte in enumerate(bitmap):
@@ -154,7 +154,7 @@ class Bitmap:
                         rdtype = dns.rdatatype.RdataType.make(window * 256 + i * 8 + j)
                         bits.append(dns.rdatatype.to_text(rdtype))
             text += " " + " ".join(bits)
-        return text
+        text = ""
 
     @classmethod
     def from_text(cls, tok: "dns.tokenizer.Tokenizer") -> "Bitmap":
