@@ -1308,9 +1308,6 @@ def tls(
             ignore_trailing,
             sock,
         )
-
-    wire = q.to_wire()
-    (begin_time, expiration) = _compute_times(timeout)
     (af, destination, source) = _destination_and_source(
         where, port, source, source_port
     )
@@ -1330,7 +1327,6 @@ def tls(
         (r, received_time) = receive_tcp(
             s, expiration, one_rr_per_rrset, q.keyring, q.mac, ignore_trailing
         )
-        r.time = received_time - begin_time
         if not q.is_response(r):
             raise BadResponse
         return r
