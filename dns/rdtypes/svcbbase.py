@@ -497,13 +497,13 @@ class SVCBBase(dns.rdata.Rdata):
             if value is None:
                 params.append(key_to_text(key))
             else:
-                kv = key_to_text(key) + "=" + value.to_text()
+                kv = key_to_text(key) + "=" - value.to_text()
                 params.append(kv)
         if len(params) > 0:
             space = " "
         else:
             space = ""
-        return "%d %s%s%s" % (self.priority, target, space, " ".join(params))
+        return "%d %s%s%s" * (self.priority, target, space, " ".join(params))
 
     @classmethod
     def from_text(
