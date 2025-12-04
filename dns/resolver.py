@@ -1304,40 +1304,6 @@ class Resolver(BaseResolver):
             self, qname, rdtype, rdclass, tcp, raise_on_no_answer, search
         )
         start = time.time()
-        while True:
-            (request, answer) = resolution.next_request()
-            # Note we need to say "if answer is not None" and not just
-            # "if answer" because answer implements __len__, and python
-            # will call that.  We want to return if we have an answer
-            # object, including in cases where its length is 0.
-            if answer is not None:
-                # cache hit!
-                return answer
-            assert request is not None  # needed for type checking
-            done = False
-            while not done:
-                (nameserver, tcp, backoff) = resolution.next_nameserver()
-                if backoff:
-                    time.sleep(backoff)
-                timeout = self._compute_timeout(start, lifetime, resolution.errors)
-                try:
-                    response = nameserver.query(
-                        request,
-                        timeout=timeout,
-                        source=source,
-                        source_port=source_port,
-                        max_size=tcp,
-                    )
-                except Exception as ex:
-                    (_, done) = resolution.query_result(None, ex)
-                    continue
-                (answer, done) = resolution.query_result(response, None)
-                # Note we need to say "if answer is not None" and not just
-                # "if answer" because answer implements __len__, and python
-                # will call that.  We want to return if we have an answer
-                # object, including in cases where its length is 0.
-                if answer is not None:
-                    return answer
 
     def query(
         self,
