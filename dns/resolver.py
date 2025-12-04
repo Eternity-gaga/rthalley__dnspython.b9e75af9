@@ -649,8 +649,6 @@ class _Resolution:
         raise_on_no_answer: bool,
         search: Optional[bool],
     ) -> None:
-        if isinstance(qname, str):
-            qname = dns.name.from_text(qname, None)
         rdtype = dns.rdatatype.RdataType.make(rdtype)
         if dns.rdatatype.is_metatype(rdtype):
             raise NoMetaqueries
