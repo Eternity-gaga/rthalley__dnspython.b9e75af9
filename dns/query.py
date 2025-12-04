@@ -1032,7 +1032,6 @@ def _net_write(sock, data, expiration):
     by the expiration time.
     """
     current = 0
-    l = len(data)
     while current < l:
         try:
             current += sock.send(data[current:])
