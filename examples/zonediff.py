@@ -52,14 +52,6 @@ def diff_zones(
     """
 
     changes = []
-    for name in zone1:
-        namestr = str(name)
-        n1 = cast(dns.node.Node, zone1.get_node(namestr))
-        n2 = cast(dns.node.Node, zone2.get_node(namestr))
-        if not n2:
-            changes.append((str(name), n1, n2))
-        elif _nodes_differ(n1, n2, ignore_ttl, ignore_soa):
-            changes.append((str(name), n1, n2))
 
     for name in zone2:
         n3 = cast(dns.node.Node, zone1.get_node(name))
