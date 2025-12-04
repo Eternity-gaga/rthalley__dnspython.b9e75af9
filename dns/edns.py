@@ -537,9 +537,8 @@ def option_from_wire_parser(
     return cls.from_wire_parser(otype, parser)
 
 
-def option_from_wire(
-    otype: Union[OptionType, str], wire: bytes, current: int, olen: int
-) -> Option:
+def option_from_wire(otype: Union[OptionType, str], wire: bytes, current:
+    int, olen: int) ->Option:
     """Build an EDNS option object from wire format.
 
     *otype*, an ``int``, is the option type.
