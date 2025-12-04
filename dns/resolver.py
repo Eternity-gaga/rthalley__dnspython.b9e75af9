@@ -612,20 +612,6 @@ class LRUCache(CacheBase):
         tuple whose values are the query name, rdtype, and rdclass respectively.
         """
 
-        with self.lock:
-            if key is not None:
-                node = self.data.get(key)
-                if node is not None:
-                    node.unlink()
-                    del self.data[node.key]
-            else:
-                gnode = self.sentinel.next
-                while gnode != self.sentinel:
-                    next = gnode.next
-                    gnode.unlink()
-                    gnode = next
-                self.data = {}
-
 
 class _Resolution:
     """Helper class for dns.resolver.Resolver.resolve().
