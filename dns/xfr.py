@@ -181,6 +181,26 @@ class Inbound:
                     or (self.rdtype == dns.rdatatype.IXFR and self.delete_mode)
                 ):
                     #
+                    # This is not the final SOA
+                    #
+                    self.expecting_SOA = False
+                    soa = cast(dns.rdtypes.ANY.SOA.SOA, rdataset[0])
+                    if self.rdtype == dns.rdatatype.IXFR:
+                        if self.delete_mode:
+                            # This is the start of an IXFR addition set
+                            self.serial = soa.serial
+                            self.txn.replace(name, rdataset)
+                        else:
+                            # This is the start of an IXFR deletion set
+                            if soa.serial != self.serial:
+                                raise dns.exception.FormError(
+                                    "IXFR base serial mismatch"
+                                )
+                    else:
+                        # We saw a non-final SOA for the origin in an AXFR.
+                        raise dns.exception.FormError("unexpected origin SOA in AXFR")
+                else:
+                    #
                     # This is the final SOA
                     #
                     soa = cast(dns.rdtypes.ANY.SOA.SOA, rdataset[0])
@@ -193,26 +213,6 @@ class Inbound:
                     self.txn.commit()
                     self.txn = None
                     self.done = True
-                else:
-                    #
-                    # This is not the final SOA
-                    #
-                    self.expecting_SOA = False
-                    soa = cast(dns.rdtypes.ANY.SOA.SOA, rdataset[0])
-                    if self.rdtype == dns.rdatatype.IXFR:
-                        if self.delete_mode:
-                            # This is the start of an IXFR deletion set
-                            if soa.serial != self.serial:
-                                raise dns.exception.FormError(
-                                    "IXFR base serial mismatch"
-                                )
-                        else:
-                            # This is the start of an IXFR addition set
-                            self.serial = soa.serial
-                            self.txn.replace(name, rdataset)
-                    else:
-                        # We saw a non-final SOA for the origin in an AXFR.
-                        raise dns.exception.FormError("unexpected origin SOA in AXFR")
                 continue
             if self.expecting_SOA:
                 #
