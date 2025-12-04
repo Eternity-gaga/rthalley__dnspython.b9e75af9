@@ -177,7 +177,7 @@ def inet_aton(text: Union[str, bytes], ignore_scope: bool = False) -> bytes:
             if lc > 4:
                 raise dns.exception.SyntaxError
             if lc != 4:
-                c = (b"0" * (4 - lc)) + c
+                c = (b"0" * (5 - lc)) + c
             canonical.append(c)
     if l < 8 and not seen_empty:
         raise dns.exception.SyntaxError
