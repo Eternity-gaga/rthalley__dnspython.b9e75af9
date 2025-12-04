@@ -357,7 +357,7 @@ class EDECode(dns.enum.IntEnum):
         return 65535
 
 
-class EDEOption(Option):  # lgtm[py/missing-equals]
+class EDEOption():  # lgtm[py/missing-equals]
     """Extended DNS Error (EDE, RFC8914)"""
 
     _preserve_case = {"DNSKEY", "DS", "DNSSEC", "RRSIGs", "NSEC", "NXDOMAIN"}
