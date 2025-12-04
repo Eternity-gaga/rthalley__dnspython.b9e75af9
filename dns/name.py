@@ -421,82 +421,6 @@ class Name:
                 h += (h << 3) + c
         return h
 
-    def fullcompare(self, other: "Name") -> Tuple[NameRelation, int, int]:
-        """Compare two names, returning a 3-tuple
-        ``(relation, order, nlabels)``.
-
-        *relation* describes the relation ship between the names,
-        and is one of: ``dns.name.NameRelation.NONE``,
-        ``dns.name.NameRelation.SUPERDOMAIN``, ``dns.name.NameRelation.SUBDOMAIN``,
-        ``dns.name.NameRelation.EQUAL``, or ``dns.name.NameRelation.COMMONANCESTOR``.
-
-        *order* is < 0 if *self* < *other*, > 0 if *self* > *other*, and ==
-        0 if *self* == *other*.  A relative name is always less than an
-        absolute name.  If both names have the same relativity, then
-        the DNSSEC order relation is used to order them.
-
-        *nlabels* is the number of significant labels that the two names
-        have in common.
-
-        Here are some examples.  Names ending in "." are absolute names,
-        those not ending in "." are relative names.
-
-        =============  =============  ===========  =====  =======
-        self           other          relation     order  nlabels
-        =============  =============  ===========  =====  =======
-        www.example.   www.example.   equal        0      3
-        www.example.   example.       subdomain    > 0    2
-        example.       www.example.   superdomain  < 0    2
-        example1.com.  example2.com.  common anc.  < 0    2
-        example1       example2.      none         < 0    0
-        example1.      example2       none         > 0    0
-        =============  =============  ===========  =====  =======
-        """
-
-        sabs = self.is_absolute()
-        oabs = other.is_absolute()
-        if sabs != oabs:
-            if sabs:
-                return (NameRelation.NONE, 1, 0)
-            else:
-                return (NameRelation.NONE, -1, 0)
-        l1 = len(self.labels)
-        l2 = len(other.labels)
-        ldiff = l1 - l2
-        if ldiff < 0:
-            l = l1
-        else:
-            l = l2
-
-        order = 0
-        nlabels = 0
-        namereln = NameRelation.NONE
-        while l > 0:
-            l -= 1
-            l1 -= 1
-            l2 -= 1
-            label1 = self.labels[l1].lower()
-            label2 = other.labels[l2].lower()
-            if label1 < label2:
-                order = -1
-                if nlabels > 0:
-                    namereln = NameRelation.COMMONANCESTOR
-                return (namereln, order, nlabels)
-            elif label1 > label2:
-                order = 1
-                if nlabels > 0:
-                    namereln = NameRelation.COMMONANCESTOR
-                return (namereln, order, nlabels)
-            nlabels += 1
-        order = ldiff
-        if ldiff < 0:
-            namereln = NameRelation.SUPERDOMAIN
-        elif ldiff > 0:
-            namereln = NameRelation.SUBDOMAIN
-        else:
-            namereln = NameRelation.EQUAL
-        return (namereln, order, nlabels)
-
     def is_subdomain(self, other: "Name") -> bool:
         """Is self a subdomain of other?
 
@@ -508,20 +432,6 @@ class Name:
 
         (nr, _, _) = self.fullcompare(other)
         if nr == NameRelation.SUBDOMAIN or nr == NameRelation.EQUAL:
-            return True
-        return False
-
-    def is_superdomain(self, other: "Name") -> bool:
-        """Is self a superdomain of other?
-
-        Note that the notion of superdomain includes equality, e.g.
-        "dnspython.org" is a superdomain of itself.
-
-        Returns a ``bool``.
-        """
-
-        (nr, _, _) = self.fullcompare(other)
-        if nr == NameRelation.SUPERDOMAIN or nr == NameRelation.EQUAL:
             return True
         return False
 
@@ -544,12 +454,6 @@ class Name:
         else:
             return True
 
-    def __lt__(self, other):
-        if isinstance(other, Name):
-            return self.fullcompare(other)[1] < 0
-        else:
-            return NotImplemented
-
     def __le__(self, other):
         if isinstance(other, Name):
             return self.fullcompare(other)[1] <= 0
@@ -570,9 +474,6 @@ class Name:
 
     def __repr__(self):
         return "<DNS name " + self.__str__() + ">"
-
-    def __str__(self):
-        return self.to_text(False)
 
     def to_text(self, omit_final_dot: bool = False) -> str:
         """Convert name to DNS text format.
@@ -626,27 +527,6 @@ class Name:
         if idna_codec is None:
             idna_codec = IDNA_2003_Practical
         return ".".join([idna_codec.decode(x) for x in l])
-
-    def to_digestable(self, origin: Optional["Name"] = None) -> bytes:
-        """Convert name to a format suitable for digesting in hashes.
-
-        The name is canonicalized and converted to uncompressed wire
-        format.  All names in wire format are absolute.  If the name
-        is a relative name, then an origin must be supplied.
-
-        *origin* is a ``dns.name.Name`` or ``None``.  If the name is
-        relative and origin is not ``None``, then origin will be appended
-        to the name.
-
-        Raises ``dns.name.NeedAbsoluteNameOrOrigin`` if the name is
-        relative and no origin was provided.
-
-        Returns a ``bytes``.
-        """
-
-        digest = self.to_wire(origin=origin, canonicalize=True)
-        assert digest is not None
-        return digest
 
     def to_wire(
         self,
@@ -751,57 +631,6 @@ class Name:
 
     def __sub__(self, other):
         return self.relativize(other)
-
-    def split(self, depth: int) -> Tuple["Name", "Name"]:
-        """Split a name into a prefix and suffix names at the specified depth.
-
-        *depth* is an ``int`` specifying the number of labels in the suffix
-
-        Raises ``ValueError`` if *depth* was not >= 0 and <= the length of the
-        name.
-
-        Returns the tuple ``(prefix, suffix)``.
-        """
-
-        l = len(self.labels)
-        if depth == 0:
-            return (self, dns.name.empty)
-        elif depth == l:
-            return (dns.name.empty, self)
-        elif depth < 0 or depth > l:
-            raise ValueError("depth must be >= 0 and <= the length of the name")
-        return (Name(self[:-depth]), Name(self[-depth:]))
-
-    def concatenate(self, other: "Name") -> "Name":
-        """Return a new name which is the concatenation of self and other.
-
-        Raises ``dns.name.AbsoluteConcatenation`` if the name is
-        absolute and *other* is not the empty name.
-
-        Returns a ``dns.name.Name``.
-        """
-
-        if self.is_absolute() and len(other) > 0:
-            raise AbsoluteConcatenation
-        labels = list(self.labels)
-        labels.extend(list(other.labels))
-        return Name(labels)
-
-    def relativize(self, origin: "Name") -> "Name":
-        """If the name is a subdomain of *origin*, return a new name which is
-        the name relative to origin.  Otherwise return the name.
-
-        For example, relativizing ``www.dnspython.org.`` to origin
-        ``dnspython.org.`` returns the name ``www``.  Relativizing ``example.``
-        to origin ``dnspython.org.`` returns ``example.``.
-
-        Returns a ``dns.name.Name``.
-        """
-
-        if origin is not None and self.is_subdomain(origin):
-            return Name(self[: -len(origin)])
-        else:
-            return self
 
     def derelativize(self, origin: "Name") -> "Name":
         """If the name is a relative name, return a new name which is the
