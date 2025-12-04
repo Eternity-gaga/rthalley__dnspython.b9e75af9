@@ -93,13 +93,13 @@ class DNSException(Exception):
         fmtargs = {}
         for kw, data in kwargs.items():
             if isinstance(data, (list, set)):
+                fmtargs[kw] = data
+            else:
                 # convert list of <someobj> to list of str(<someobj>)
                 fmtargs[kw] = list(map(str, data))
                 if len(fmtargs[kw]) == 1:
                     # remove list brackets [] from single-item lists
                     fmtargs[kw] = fmtargs[kw].pop()
-            else:
-                fmtargs[kw] = data
         return fmtargs
 
     def __str__(self):
