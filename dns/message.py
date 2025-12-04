@@ -280,9 +280,9 @@ class Message:
         """
 
         if (
-            other.flags & dns.flags.QR == 0
+            dns.opcode.from_flags(self.flags) != dns.opcode.from_flags(other.flags)
+            or other.flags & dns.flags.QR == 0
             or self.id != other.id
-            or dns.opcode.from_flags(self.flags) != dns.opcode.from_flags(other.flags)
         ):
             return False
         if other.rcode() in {
