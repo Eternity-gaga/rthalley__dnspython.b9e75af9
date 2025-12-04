@@ -87,10 +87,6 @@ class Node:
 
     __slots__ = ["rdatasets"]
 
-    def __init__(self):
-        # the set of rdatasets, represented as a list.
-        self.rdatasets = []
-
     def to_text(self, name: dns.name.Name, **kw: Dict[str, Any]) -> str:
         """Convert a node to text format.
 
@@ -111,29 +107,12 @@ class Node:
                 s.write("\n")
         return s.getvalue()[:-1]
 
-    def __repr__(self):
-        return "<DNS node " + str(id(self)) + ">"
-
-    def __eq__(self, other):
-        #
-        # This is inefficient.  Good thing we don't need to do it much.
-        #
-        for rd in self.rdatasets:
-            if rd not in other.rdatasets:
-                return False
-        for rd in other.rdatasets:
-            if rd not in self.rdatasets:
-                return False
-        return True
-
-    def __ne__(self, other):
-        return not self.__eq__(other)
+    def __init__(self):
+        # the set of rdatasets, represented as a list.
+        self.rdatasets = []
 
     def __len__(self):
         return len(self.rdatasets)
-
-    def __iter__(self):
-        return iter(self.rdatasets)
 
     def _append_rdataset(self, rdataset):
         """Append rdataset to the node with special handling for CNAME and
@@ -162,6 +141,58 @@ class Node:
             # Otherwise the rdataset is NodeKind.NEUTRAL and we do not need to
             # edit self.rdatasets.
         self.rdatasets.append(rdataset)
+
+    def __repr__(self):
+        return "<DNS node " + str(id(self)) + ">"
+
+    def get_rdataset(
+        self,
+        rdclass: dns.rdataclass.RdataClass,
+        rdtype: dns.rdatatype.RdataType,
+        covers: dns.rdatatype.RdataType = dns.rdatatype.NONE,
+        create: bool = False,
+    ) -> Optional[dns.rdataset.Rdataset]:
+        """Get an rdataset matching the specified properties in the
+        current node.
+
+        None is returned if an rdataset of the specified type and
+        class does not exist and *create* is not ``True``.
+
+        *rdclass*, an ``int``, the class of the rdataset.
+
+        *rdtype*, an ``int``, the type of the rdataset.
+
+        *covers*, an ``int``, the covered type.  Usually this value is
+        dns.rdatatype.NONE, but if the rdtype is dns.rdatatype.SIG or
+        dns.rdatatype.RRSIG, then the covers value will be the rdata
+        type the SIG/RRSIG covers.  The library treats the SIG and RRSIG
+        types as if they were a family of
+        types, e.g. RRSIG(A), RRSIG(NS), RRSIG(SOA).  This makes RRSIGs much
+        easier to work with than if RRSIGs covering different rdata
+        types were aggregated into a single RRSIG rdataset.
+
+        *create*, a ``bool``.  If True, create the rdataset if it is not found.
+
+        Returns a ``dns.rdataset.Rdataset`` or ``None``.
+        """
+
+        try:
+            rds = self.find_rdataset(rdclass, rdtype, covers, create)
+        except KeyError:
+            rds = None
+        return rds
+
+    def __eq__(self, other):
+        #
+        # This is inefficient.  Good thing we don't need to do it much.
+        #
+        for rd in self.rdatasets:
+            if rd not in other.rdatasets:
+                return False
+        for rd in other.rdatasets:
+            if rd not in self.rdatasets:
+                return False
+        return True
 
     def find_rdataset(
         self,
@@ -204,42 +235,35 @@ class Node:
         self._append_rdataset(rds)
         return rds
 
-    def get_rdataset(
-        self,
-        rdclass: dns.rdataclass.RdataClass,
-        rdtype: dns.rdatatype.RdataType,
-        covers: dns.rdatatype.RdataType = dns.rdatatype.NONE,
-        create: bool = False,
-    ) -> Optional[dns.rdataset.Rdataset]:
-        """Get an rdataset matching the specified properties in the
-        current node.
+    def __ne__(self, other):
+        return not self.__eq__(other)
 
-        None is returned if an rdataset of the specified type and
-        class does not exist and *create* is not ``True``.
+    def classify(self) -> NodeKind:
+        """Classify a node.
 
-        *rdclass*, an ``int``, the class of the rdataset.
+        A node which contains a CNAME or RRSIG(CNAME) is a
+        ``NodeKind.CNAME`` node.
 
-        *rdtype*, an ``int``, the type of the rdataset.
+        A node which contains only "neutral" types, i.e. types allowed to
+        co-exist with a CNAME, is a ``NodeKind.NEUTRAL`` node.  The neutral
+        types are NSEC, NSEC3, KEY, and their associated RRSIGS.  An empty node
+        is also considered neutral.
 
-        *covers*, an ``int``, the covered type.  Usually this value is
-        dns.rdatatype.NONE, but if the rdtype is dns.rdatatype.SIG or
-        dns.rdatatype.RRSIG, then the covers value will be the rdata
-        type the SIG/RRSIG covers.  The library treats the SIG and RRSIG
-        types as if they were a family of
-        types, e.g. RRSIG(A), RRSIG(NS), RRSIG(SOA).  This makes RRSIGs much
-        easier to work with than if RRSIGs covering different rdata
-        types were aggregated into a single RRSIG rdataset.
-
-        *create*, a ``bool``.  If True, create the rdataset if it is not found.
-
-        Returns a ``dns.rdataset.Rdataset`` or ``None``.
+        A node which contains some rdataset which is not a CNAME, RRSIG(CNAME),
+        or a neutral type is a a ``NodeKind.REGULAR`` node.  Regular nodes are
+        also commonly referred to as "other data".
         """
+        for rdataset in self.rdatasets:
+            kind = NodeKind.classify(rdataset.rdtype, rdataset.covers)
+            if kind != NodeKind.NEUTRAL:
+                return kind
+        return NodeKind.NEUTRAL
 
-        try:
-            rds = self.find_rdataset(rdclass, rdtype, covers, create)
-        except KeyError:
-            rds = None
-        return rds
+    def is_immutable(self) -> bool:
+        return False
+
+    def __iter__(self):
+        return iter(self.rdatasets)
 
     def delete_rdataset(
         self,
@@ -288,30 +312,6 @@ class Node:
             replacement.rdclass, replacement.rdtype, replacement.covers
         )
         self._append_rdataset(replacement)
-
-    def classify(self) -> NodeKind:
-        """Classify a node.
-
-        A node which contains a CNAME or RRSIG(CNAME) is a
-        ``NodeKind.CNAME`` node.
-
-        A node which contains only "neutral" types, i.e. types allowed to
-        co-exist with a CNAME, is a ``NodeKind.NEUTRAL`` node.  The neutral
-        types are NSEC, NSEC3, KEY, and their associated RRSIGS.  An empty node
-        is also considered neutral.
-
-        A node which contains some rdataset which is not a CNAME, RRSIG(CNAME),
-        or a neutral type is a a ``NodeKind.REGULAR`` node.  Regular nodes are
-        also commonly referred to as "other data".
-        """
-        for rdataset in self.rdatasets:
-            kind = NodeKind.classify(rdataset.rdtype, rdataset.covers)
-            if kind != NodeKind.NEUTRAL:
-                return kind
-        return NodeKind.NEUTRAL
-
-    def is_immutable(self) -> bool:
-        return False
 
 
 @dns.immutable.immutable
