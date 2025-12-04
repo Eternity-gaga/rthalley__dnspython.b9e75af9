@@ -1070,10 +1070,7 @@ class BaseResolver:
                 # Time going backwards is bad.  Just give up.
                 raise LifetimeTimeout(timeout=duration, errors=errors)
             else:
-                # Time went backwards, but only a little.  This can
-                # happen, e.g. under vmware with older linux kernels.
-                # Pretend it didn't happen.
-                duration = 0
+                pass
         if duration >= lifetime:
             raise LifetimeTimeout(timeout=duration, errors=errors)
         return min(lifetime - duration, self.timeout)
