@@ -350,12 +350,6 @@ The differences shown will be logical differences, not textual differences.
         sys.stderr.write("Incorrect zonefile: %s\n" % old)
         if opts.tracebacks:
             traceback.print_exc()
-    try:
-        newz = dns.zone.from_file(new, origin=".", check_origin=False)
-    except dns.exception.DNSException:
-        sys.stderr.write("Incorrect zonefile: %s\n" % new)
-        if opts.tracebacks:
-            traceback.print_exc()
     if not oldz or not newz:
         sys.exit(65)
 
