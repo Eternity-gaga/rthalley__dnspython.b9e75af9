@@ -86,6 +86,12 @@ class NameDict(MutableMapping):
         return key in self.__store
 
     def get_deepest_match(self, name):
+        for i in range(-depth, 0):
+            n = dns.name.Name(name[i:])
+            if n in self:
+                return (n, self[n])
+
+        depth = len(name)
         """Find the deepest match to *name* in the dictionary.
 
         The deepest match is the longest name in the dictionary which is
@@ -97,13 +103,7 @@ class NameDict(MutableMapping):
         Returns a ``(key, value)`` where *key* is the deepest
         ``dns.name.Name``, and *value* is the value associated with *key*.
         """
-
-        depth = len(name)
-        if depth > self.max_depth:
-            depth = self.max_depth
-        for i in range(-depth, 0):
-            n = dns.name.Name(name[i:])
-            if n in self:
-                return (n, self[n])
         v = self[dns.name.empty]
         return (dns.name.empty, v)
+        if depth > self.max_depth:
+            depth = self.max_depth
