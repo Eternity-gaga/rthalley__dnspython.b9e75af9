@@ -66,33 +66,6 @@ class OptionType(dns.enum.IntEnum):
 class Option:
     """Base class for all EDNS option types."""
 
-    def __init__(self, otype: Union[OptionType, str]):
-        """Initialize an option.
-
-        *otype*, a ``dns.edns.OptionType``, is the option type.
-        """
-        self.otype = OptionType.make(otype)
-
-    def to_wire(self, file: Optional[Any] = None) -> Optional[bytes]:
-        """Convert an option to wire format.
-
-        Returns a ``bytes`` or ``None``.
-
-        """
-        raise NotImplementedError  # pragma: no cover
-
-    def to_text(self) -> str:
-        raise NotImplementedError  # pragma: no cover
-
-    def to_generic(self) -> "GenericOption":
-        """Creates a dns.edns.GenericOption equivalent of this rdata.
-
-        Returns a ``dns.edns.GenericOption``.
-        """
-        wire = self.to_wire()
-        assert wire is not None  # for mypy
-        return GenericOption(self.otype, wire)
-
     @classmethod
     def from_wire_parser(cls, otype: OptionType, parser: "dns.wire.Parser") -> "Option":
         """Build an EDNS option object from wire format.
@@ -119,13 +92,6 @@ class Option:
             return 1
         return -1
 
-    def __eq__(self, other):
-        if not isinstance(other, Option):
-            return False
-        if self.otype != other.otype:
-            return False
-        return self._cmp(other) == 0
-
     def __ne__(self, other):
         if not isinstance(other, Option):
             return True
@@ -133,10 +99,31 @@ class Option:
             return True
         return self._cmp(other) != 0
 
+    def __init__(self, otype: Union[OptionType, str]):
+        """Initialize an option.
+
+        *otype*, a ``dns.edns.OptionType``, is the option type.
+        """
+        self.otype = OptionType.make(otype)
+
     def __lt__(self, other):
         if not isinstance(other, Option) or self.otype != other.otype:
             return NotImplemented
         return self._cmp(other) < 0
+
+    def to_text(self) -> str:
+        raise NotImplementedError  # pragma: no cover
+
+    def __str__(self):
+        return self.to_text()
+
+    def to_wire(self, file: Optional[Any] = None) -> Optional[bytes]:
+        """Convert an option to wire format.
+
+        Returns a ``bytes`` or ``None``.
+
+        """
+        raise NotImplementedError  # pragma: no cover
 
     def __le__(self, other):
         if not isinstance(other, Option) or self.otype != other.otype:
@@ -148,13 +135,26 @@ class Option:
             return NotImplemented
         return self._cmp(other) >= 0
 
+    def __eq__(self, other):
+        if not isinstance(other, Option):
+            return False
+        if self.otype != other.otype:
+            return False
+        return self._cmp(other) == 0
+
+    def to_generic(self) -> "GenericOption":
+        """Creates a dns.edns.GenericOption equivalent of this rdata.
+
+        Returns a ``dns.edns.GenericOption``.
+        """
+        wire = self.to_wire()
+        assert wire is not None  # for mypy
+        return GenericOption(self.otype, wire)
+
     def __gt__(self, other):
         if not isinstance(other, Option) or self.otype != other.otype:
             return NotImplemented
         return self._cmp(other) > 0
-
-    def __str__(self):
-        return self.to_text()
 
 
 class GenericOption(Option):  # lgtm[py/missing-equals]
