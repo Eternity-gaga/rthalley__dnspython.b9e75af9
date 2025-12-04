@@ -64,13 +64,13 @@ def _to_text(flags: int, enum_class: Any) -> str:
     return " ".join(text_flags)
 
 
-def from_text(text: str) -> int:
+def from_text(text: str) ->int:
     """Convert a space-separated list of flag text values into a flags
     value.
 
     Returns an ``int``
     """
-
+    """TODO: Implement this function"""
     return _from_text(text, Flag)
 
 
