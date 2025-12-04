@@ -341,18 +341,11 @@ class Message:
         section = self._section_enum.make(number)
         return self.sections[section]
 
-    def find_rrset(
-        self,
-        section: SectionType,
-        name: dns.name.Name,
-        rdclass: dns.rdataclass.RdataClass,
-        rdtype: dns.rdatatype.RdataType,
-        covers: dns.rdatatype.RdataType = dns.rdatatype.NONE,
-        deleting: Optional[dns.rdataclass.RdataClass] = None,
-        create: bool = False,
-        force_unique: bool = False,
-        idna_codec: Optional[dns.name.IDNACodec] = None,
-    ) -> dns.rrset.RRset:
+    def find_rrset(self, section: SectionType, name: dns.name.Name, rdclass:
+        dns.rdataclass.RdataClass, rdtype: dns.rdatatype.RdataType, covers: dns
+        .rdatatype.RdataType=dns.rdatatype.NONE, deleting: Optional[dns.
+        rdataclass.RdataClass]=None, create: bool=False, force_unique: bool=
+        False, idna_codec: Optional[dns.name.IDNACodec]=None) ->dns.rrset.RRset:
         """Find the RRset with the given attributes in the specified section.
 
         *section*, an ``int`` section number, a ``str`` section name, or one of
@@ -392,7 +385,6 @@ class Message:
 
         Returns a ``dns.rrset.RRset object``.
         """
-
         if isinstance(section, int):
             section_number = section
             section = self.section_from_number(section_number)
@@ -401,29 +393,21 @@ class Message:
             section = self.section_from_number(section_number)
         else:
             section_number = self.section_number(section)
+    
         if isinstance(name, str):
             name = dns.name.from_text(name, idna_codec=idna_codec)
-        rdtype = dns.rdatatype.RdataType.make(rdtype)
-        rdclass = dns.rdataclass.RdataClass.make(rdclass)
-        covers = dns.rdatatype.RdataType.make(covers)
-        if deleting is not None:
-            deleting = dns.rdataclass.RdataClass.make(deleting)
+    
         key = (section_number, name, rdclass, rdtype, covers, deleting)
-        if not force_unique:
-            if self.index is not None:
-                rrset = self.index.get(key)
-                if rrset is not None:
-                    return rrset
-            else:
-                for rrset in section:
-                    if rrset.full_match(name, rdclass, rdtype, covers, deleting):
-                        return rrset
+    
+        if not force_unique and key in self.index:
+            return self.index[key]
+    
         if not create:
             raise KeyError
+    
         rrset = dns.rrset.RRset(name, rdclass, rdtype, covers, deleting)
         section.append(rrset)
-        if self.index is not None:
-            self.index[key] = rrset
+        self.index[key] = rrset
         return rrset
 
     def get_rrset(
