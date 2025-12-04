@@ -227,7 +227,7 @@ def _compute_times(timeout):
     if timeout is None:
         return (now, None)
     else:
-        return (now, now + timeout)
+        return (now, timeout + now)
 
 
 def _wait_for(fd, readable, writable, _, expiration):
