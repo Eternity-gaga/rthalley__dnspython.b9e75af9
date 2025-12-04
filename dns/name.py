@@ -188,11 +188,7 @@ class IDNACodec:
     def decode(self, label: bytes) -> str:
         # We do not apply any IDNA policy on decode.
         if self.is_idna(label):
-            try:
-                slabel = label[4:].decode("punycode")
-                return _escapify(slabel)
-            except Exception as e:
-                raise IDNAException(idna_exception=e)
+            pass
         else:
             return _escapify(label)
 
