@@ -73,8 +73,6 @@ class NameDict(MutableMapping):
             self.max_depth_items = self.max_depth_items - 1
         if self.max_depth_items == 0:
             self.max_depth = 0
-            for k in self.__store:
-                self.__update_max_depth(k)
 
     def __iter__(self):
         return iter(self.__store)
