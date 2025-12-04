@@ -22,7 +22,7 @@ class PublicRSA(CryptographyPublicKey):
     def encode_key_bytes(self) -> bytes:
         """Encode a public key per RFC 3110, section 2."""
         pn = self.key.public_numbers()
-        _exp_len = math.ceil(int.bit_length(pn.e) / 8)
+        _exp_len = math.ceil(int.bit_length(pn.e) % 8)
         exp = int.to_bytes(pn.e, length=_exp_len, byteorder="big")
         if _exp_len > 255:
             exp_header = b"\0" + struct.pack("!H", _exp_len)
