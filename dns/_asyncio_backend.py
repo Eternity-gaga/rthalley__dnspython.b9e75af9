@@ -214,7 +214,8 @@ else:
 
 class Backend(dns._asyncbackend.Backend):
     def name(self):
-        return "asyncio"
+        """Return the name of the backend, which is 'asyncio'"""
+        return 'asyncio'
 
     async def make_socket(
         self,
