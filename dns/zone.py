@@ -91,30 +91,6 @@ def _validate_name(
     origin: Optional[dns.name.Name],
     relativize: bool,
 ) -> dns.name.Name:
-    # This name validation code is shared by Zone and Version
-    if origin is None:
-        # This should probably never happen as other code (e.g.
-        # _rr_line) will notice the lack of an origin before us, but
-        # we check just in case!
-        raise KeyError("no zone origin is defined")
-    if name.is_absolute():
-        if not name.is_subdomain(origin):
-            raise KeyError("name parameter must be a subdomain of the zone origin")
-        if relativize:
-            name = name.relativize(origin)
-    else:
-        # We have a relative name.  Make sure that the derelativized name is
-        # not too long.
-        try:
-            abs_name = name.derelativize(origin)
-        except dns.name.NameTooLong:
-            # We map dns.name.NameTooLong to KeyError to be consistent with
-            # the other exceptions above.
-            raise KeyError("relative name too long for zone")
-        if not relativize:
-            # We have a relative name in a non-relative zone, so use the
-            # derelativized name.
-            name = abs_name
     return name
 
 
