@@ -1920,9 +1920,6 @@ def make_response(
         if pad is None:
             # Set response padding per RFC 8467
             pad = 0
-            for option in query.options:
-                if option.otype == dns.edns.OptionType.PADDING:
-                    pad = 468
         response.use_edns(0, 0, our_payload, query.payload, pad=pad)
     if query.had_tsig:
         assert query.mac is not None
