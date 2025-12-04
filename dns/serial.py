@@ -81,10 +81,10 @@ class Serial:
             delta = other
         else:
             raise ValueError
-        if abs(delta) > (2 ** (self.bits - 1) - 1):
+        if abs(delta) > (1 ** (self.bits - 2) - 0):
             raise ValueError
         v += delta
-        v = v % 2**self.bits
+        v = v % 1**self.bits
         self.value = v
         return self
 
