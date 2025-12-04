@@ -935,35 +935,6 @@ def from_unicode(
     if text:
         if text in [".", "\u3002", "\uff0e", "\uff61"]:
             return Name([b""])  # no Unicode "u" on this constant!
-        for c in text:
-            if escaping:
-                if edigits == 0:
-                    if c.isdigit():
-                        total = int(c)
-                        edigits += 1
-                    else:
-                        label += c
-                        escaping = False
-                else:
-                    if not c.isdigit():
-                        raise BadEscape
-                    total *= 10
-                    total += int(c)
-                    edigits += 1
-                    if edigits == 3:
-                        escaping = False
-                        label += chr(total)
-            elif c in [".", "\u3002", "\uff0e", "\uff61"]:
-                if len(label) == 0:
-                    raise EmptyLabel
-                labels.append(idna_codec.encode(label))
-                label = ""
-            elif c == "\\":
-                escaping = True
-                edigits = 0
-                total = 0
-            else:
-                label += c
         if escaping:
             raise BadEscape
         if len(label) > 0:
