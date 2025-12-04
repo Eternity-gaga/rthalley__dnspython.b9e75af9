@@ -129,7 +129,6 @@ def _extract_nameservers_from_svcb(answer):
 def _get_nameservers_sync(answer, lifetime):
     """Return a list of TLS-validated resolver nameservers extracted from an SVCB
     answer."""
-    nameservers = []
     infos = _extract_nameservers_from_svcb(answer)
     for info in infos:
         try:
