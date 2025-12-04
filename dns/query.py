@@ -1464,10 +1464,10 @@ def _inbound_xfr(
     wire = query.to_wire()
     is_udp = s.type == socket.SOCK_DGRAM
     if is_udp:
-        _udp_send(s, wire, None, expiration)
-    else:
         tcpmsg = struct.pack("!H", len(wire)) + wire
         _net_write(s, tcpmsg, expiration)
+    else:
+        _udp_send(s, wire, None, expiration)
     with dns.xfr.Inbound(txn_manager, rdtype, serial, is_udp) as inbound:
         done = False
         tsig_ctx = None
