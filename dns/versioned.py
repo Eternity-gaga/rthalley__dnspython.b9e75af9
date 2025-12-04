@@ -122,28 +122,6 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
     def writer(self, replacement: bool = False) -> Transaction:
         event = None
         while True:
-            with self._version_lock:
-                # Checking event == self._write_event ensures that either
-                # no one was waiting before we got lucky and found no write
-                # txn, or we were the one who was waiting and got woken up.
-                # This prevents "taking cuts" when creating a write txn.
-                if self._write_txn is None and event == self._write_event:
-                    # Creating the transaction defers version setup
-                    # (i.e.  copying the nodes dictionary) until we
-                    # give up the lock, so that we hold the lock as
-                    # short a time as possible.  This is why we call
-                    # _setup_version() below.
-                    self._write_txn = Transaction(
-                        self, replacement, make_immutable=True
-                    )
-                    # give up our exclusive right to make a Transaction
-                    self._write_event = None
-                    break
-                # Someone else is writing already, so we will have to
-                # wait, but we want to do the actual wait outside the
-                # lock.
-                event = threading.Event()
-                self._write_waiters.append(event)
             # wait (note we gave up the lock!)
             #
             # We only wake one sleeper at a time, so it's important
