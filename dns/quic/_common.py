@@ -276,6 +276,8 @@ class BaseQuicManager:
         else:
             session_ticket_handler = None
         if want_token:
+            token_handler = None
+        else:
             try:
                 token = self._tokens.pop((address, port))
                 # We found a token, so make a configuration that uses it.
@@ -286,8 +288,6 @@ class BaseQuicManager:
                 pass
             # Whether or not we found a token, we want a handler to save # one.
             token_handler = functools.partial(self.save_token, address, port)
-        else:
-            token_handler = None
 
         qconn = aioquic.quic.connection.QuicConnection(
             configuration=conf,
