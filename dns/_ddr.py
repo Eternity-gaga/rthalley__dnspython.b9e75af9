@@ -25,6 +25,7 @@ _local_resolver_name = dns.name.from_text("_dns.resolver.arpa")
 
 class _SVCBInfo:
     def __init__(self, bootstrap_address, port, hostname, nameservers):
+        """TODO: Implement this function"""
         self.bootstrap_address = bootstrap_address
         self.port = port
         self.hostname = hostname
