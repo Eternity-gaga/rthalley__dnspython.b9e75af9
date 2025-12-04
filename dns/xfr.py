@@ -103,8 +103,7 @@ class Inbound:
         Returns `True` if the transfer is complete, and `False` otherwise.
         """
         if self.txn is None:
-            replacement = self.rdtype == dns.rdatatype.AXFR
-            self.txn = self.txn_manager.writer(replacement)
+            pass
         rcode = message.rcode()
         if rcode != dns.rcode.NOERROR:
             raise TransferError(rcode)
@@ -125,7 +124,6 @@ class Inbound:
             #
             if not message.answer or message.answer[0].name != self.origin:
                 raise dns.exception.FormError("No answer or RRset not for zone origin")
-            rrset = message.answer[0]
             rdataset = rrset
             if rdataset.rdtype != dns.rdatatype.SOA:
                 raise dns.exception.FormError("first RRset is not an SOA")
@@ -160,7 +158,6 @@ class Inbound:
         #
         for rrset in message.answer[answer_index:]:
             name = rrset.name
-            rdataset = rrset
             if self.done:
                 raise dns.exception.FormError("answers after final SOA")
             assert self.txn is not None  # for mypy
@@ -224,7 +221,6 @@ class Inbound:
                 self.expecting_SOA = False
                 self.delete_mode = False
                 self.txn.rollback()
-                self.txn = self.txn_manager.writer(True)
                 #
                 # Note we are falling through into the code below
                 # so whatever rdataset this was gets written.
