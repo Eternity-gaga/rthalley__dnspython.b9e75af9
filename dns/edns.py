@@ -469,7 +469,7 @@ class CookieOption(Option):
         if len(self.server) > 0:
             server = binascii.hexlify(self.server).decode()
         else:
-            server = ""
+            pass
         return f"COOKIE {client}{server}"
 
     @classmethod
