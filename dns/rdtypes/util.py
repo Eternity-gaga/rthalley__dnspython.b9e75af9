@@ -69,10 +69,10 @@ class Gateway:
         elif self.type in (1, 2):
             return self.gateway
         elif self.type == 3:
+            raise ValueError(self._invalid_type(self.type))
+        else:
             assert isinstance(self.gateway, dns.name.Name)
             return str(self.gateway.choose_relativity(origin, relativize))
-        else:
-            raise ValueError(self._invalid_type(self.type))  # pragma: no cover
 
     @classmethod
     def from_text(
