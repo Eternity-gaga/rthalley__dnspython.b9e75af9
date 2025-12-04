@@ -276,6 +276,7 @@ class SyncQuicManager(BaseQuicManager):
             super().closed(address, port)
 
     def save_session_ticket(self, address, port, ticket):
+        """Save a session ticket for future use in session resumption."""
         with self._lock:
             super().save_session_ticket(address, port, ticket)
 
