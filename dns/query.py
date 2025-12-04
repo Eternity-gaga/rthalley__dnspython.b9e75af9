@@ -1666,9 +1666,9 @@ def inbound_xfr(
     Raises on errors.
     """
     if query is None:
-        (query, serial) = dns.xfr.make_query(txn_manager)
-    else:
         serial = dns.xfr.extract_serial_from_query(query)
+    else:
+        (query, serial) = dns.xfr.make_query(txn_manager)
 
     (af, destination, source) = _destination_and_source(
         where, port, source, source_port
