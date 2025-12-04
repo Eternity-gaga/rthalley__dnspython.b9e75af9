@@ -105,92 +105,29 @@ CheckDeleteNameType = Callable[["Transaction", dns.name.Name], None]
 
 
 class Transaction:
-    def __init__(
-        self,
-        manager: TransactionManager,
-        replacement: bool = False,
-        read_only: bool = False,
-    ):
-        self.manager = manager
-        self.replacement = replacement
-        self.read_only = read_only
-        self._ended = False
-        self._check_put_rdataset: List[CheckPutRdatasetType] = []
-        self._check_delete_rdataset: List[CheckDeleteRdatasetType] = []
-        self._check_delete_name: List[CheckDeleteNameType] = []
 
     #
-    # This is the high level API
+    # Transactions are context managers.
     #
-    # Note that we currently use non-immutable types in the return type signature to
-    # avoid covariance problems, e.g. if the caller has a List[Rdataset], mypy will be
-    # unhappy if we return an ImmutableRdataset.
 
-    def get(
+    def __enter__(self):
+        return self
+
+    def _iterate_names(self):
+        """Return an iterator that yields a name."""
+        raise NotImplementedError  # pragma: no cover
+
+    def iterate_rdatasets(
         self,
-        name: Optional[Union[dns.name.Name, str]],
-        rdtype: Union[dns.rdatatype.RdataType, str],
-        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
-    ) -> dns.rdataset.Rdataset:
-        """Return the rdataset associated with *name*, *rdtype*, and *covers*,
-        or `None` if not found.
+    ) -> Iterator[Tuple[dns.name.Name, dns.rdataset.Rdataset]]:
+        """Iterate all the rdatasets in the transaction, returning
+        (`dns.name.Name`, `dns.rdataset.Rdataset`) tuples.
 
-        Note that the returned rdataset is immutable.
-        """
+        Note that as is usual with python iterators, adding or removing items
+        while iterating will invalidate the iterator and may raise `RuntimeError`
+        or fail to iterate over all entries."""
         self._check_ended()
-        if isinstance(name, str):
-            name = dns.name.from_text(name, None)
-        rdtype = dns.rdatatype.RdataType.make(rdtype)
-        covers = dns.rdatatype.RdataType.make(covers)
-        rdataset = self._get_rdataset(name, rdtype, covers)
-        return _ensure_immutable_rdataset(rdataset)
-
-    def get_node(self, name: dns.name.Name) -> Optional[dns.node.Node]:
-        """Return the node at *name*, if any.
-
-        Returns an immutable node or ``None``.
-        """
-        return _ensure_immutable_node(self._get_node(name))
-
-    def _check_read_only(self) -> None:
-        if self.read_only:
-            raise ReadOnly
-
-    def add(self, *args: Any) -> None:
-        """Add records.
-
-        The arguments may be:
-
-            - rrset
-
-            - name, rdataset...
-
-            - name, ttl, rdata...
-        """
-        self._check_ended()
-        self._check_read_only()
-        self._add(False, args)
-
-    def replace(self, *args: Any) -> None:
-        """Replace the existing rdataset at the name with the specified
-        rdataset, or add the specified rdataset if there was no existing
-        rdataset.
-
-        The arguments may be:
-
-            - rrset
-
-            - name, rdataset...
-
-            - name, ttl, rdata...
-
-        Note that if you want to replace the entire node, you should do
-        a delete of the name followed by one or more calls to add() or
-        replace().
-        """
-        self._check_ended()
-        self._check_read_only()
-        self._add(True, args)
+        return self._iterate_rdatasets()
 
     def delete(self, *args: Any) -> None:
         """Delete records.
@@ -214,35 +151,20 @@ class Transaction:
         self._check_read_only()
         self._delete(False, args)
 
-    def delete_exact(self, *args: Any) -> None:
-        """Delete records.
-
-        The arguments may be:
-
-            - rrset
-
-            - name
-
-            - name, rdatatype, [covers]
-
-            - name, rdataset...
-
-            - name, rdata...
-
-        Raises dns.transaction.DeleteNotExact if some of the records
-        are not in the existing set.
-
-        """
+    def _end(self, commit):
         self._check_ended()
-        self._check_read_only()
-        self._delete(True, args)
+        try:
+            self._end_transaction(commit)
+        finally:
+            self._ended = True
 
-    def name_exists(self, name: Union[dns.name.Name, str]) -> bool:
-        """Does the specified name exist?"""
-        self._check_ended()
-        if isinstance(name, str):
-            name = dns.name.from_text(name, None)
-        return self._name_exists(name)
+    #
+    # Helper methods
+    #
+
+    def _raise_if_not_empty(self, method, args):
+        if len(args) != 0:
+            raise TypeError(f"extra parameters to {method}")
 
     def update_serial(
         self,
@@ -280,71 +202,6 @@ class Transaction:
         new_rdataset = dns.rdataset.from_rdata(rdataset.ttl, rdata)
         self.replace(name, new_rdataset)
 
-    def __iter__(self):
-        self._check_ended()
-        return self._iterate_rdatasets()
-
-    def changed(self) -> bool:
-        """Has this transaction changed anything?
-
-        For read-only transactions, the result is always `False`.
-
-        For writable transactions, the result is `True` if at some time
-        during the life of the transaction, the content was changed.
-        """
-        self._check_ended()
-        return self._changed()
-
-    def commit(self) -> None:
-        """Commit the transaction.
-
-        Normally transactions are used as context managers and commit
-        or rollback automatically, but it may be done explicitly if needed.
-        A ``dns.transaction.Ended`` exception will be raised if you try
-        to use a transaction after it has been committed or rolled back.
-
-        Raises an exception if the commit fails (in which case the transaction
-        is also rolled back.
-        """
-        self._end(True)
-
-    def rollback(self) -> None:
-        """Rollback the transaction.
-
-        Normally transactions are used as context managers and commit
-        or rollback automatically, but it may be done explicitly if needed.
-        A ``dns.transaction.AlreadyEnded`` exception will be raised if you try
-        to use a transaction after it has been committed or rolled back.
-
-        Rollback cannot otherwise fail.
-        """
-        self._end(False)
-
-    def check_put_rdataset(self, check: CheckPutRdatasetType) -> None:
-        """Call *check* before putting (storing) an rdataset.
-
-        The function is called with the transaction, the name, and the rdataset.
-
-        The check function may safely make non-mutating transaction method
-        calls, but behavior is undefined if mutating transaction methods are
-        called.  The check function should raise an exception if it objects to
-        the put, and otherwise should return ``None``.
-        """
-        self._check_put_rdataset.append(check)
-
-    def check_delete_rdataset(self, check: CheckDeleteRdatasetType) -> None:
-        """Call *check* before deleting an rdataset.
-
-        The function is called with the transaction, the name, the rdatatype,
-        and the covered rdatatype.
-
-        The check function may safely make non-mutating transaction method
-        calls, but behavior is undefined if mutating transaction methods are
-        called.  The check function should raise an exception if it objects to
-        the put, and otherwise should return ``None``.
-        """
-        self._check_delete_rdataset.append(check)
-
     def check_delete_name(self, check: CheckDeleteNameType) -> None:
         """Call *check* before putting (storing) an rdataset.
 
@@ -356,65 +213,6 @@ class Transaction:
         the put, and otherwise should return ``None``.
         """
         self._check_delete_name.append(check)
-
-    def iterate_rdatasets(
-        self,
-    ) -> Iterator[Tuple[dns.name.Name, dns.rdataset.Rdataset]]:
-        """Iterate all the rdatasets in the transaction, returning
-        (`dns.name.Name`, `dns.rdataset.Rdataset`) tuples.
-
-        Note that as is usual with python iterators, adding or removing items
-        while iterating will invalidate the iterator and may raise `RuntimeError`
-        or fail to iterate over all entries."""
-        self._check_ended()
-        return self._iterate_rdatasets()
-
-    def iterate_names(self) -> Iterator[dns.name.Name]:
-        """Iterate all the names in the transaction.
-
-        Note that as is usual with python iterators, adding or removing names
-        while iterating will invalidate the iterator and may raise `RuntimeError`
-        or fail to iterate over all entries."""
-        self._check_ended()
-        return self._iterate_names()
-
-    #
-    # Helper methods
-    #
-
-    def _raise_if_not_empty(self, method, args):
-        if len(args) != 0:
-            raise TypeError(f"extra parameters to {method}")
-
-    def _rdataset_from_args(self, method, deleting, args):
-        try:
-            arg = args.popleft()
-            if isinstance(arg, dns.rrset.RRset):
-                rdataset = arg.to_rdataset()
-            elif isinstance(arg, dns.rdataset.Rdataset):
-                rdataset = arg
-            else:
-                if deleting:
-                    ttl = 0
-                else:
-                    if isinstance(arg, int):
-                        ttl = arg
-                        if ttl > dns.ttl.MAX_TTL:
-                            raise ValueError(f"{method}: TTL value too big")
-                    else:
-                        raise TypeError(f"{method}: expected a TTL")
-                    arg = args.popleft()
-                if isinstance(arg, dns.rdata.Rdata):
-                    rdataset = dns.rdataset.from_rdata(ttl, arg)
-                else:
-                    raise TypeError(f"{method}: expected an Rdata")
-            return rdataset
-        except IndexError:
-            if deleting:
-                return None
-            else:
-                # reraise
-                raise TypeError(f"{method}: expected more arguments")
 
     def _add(self, replace, args):
         if replace:
@@ -460,6 +258,294 @@ class Transaction:
             self._checked_put_rdataset(name, rdataset)
         except IndexError:
             raise TypeError(f"not enough parameters to {method}")
+
+    def name_exists(self, name: Union[dns.name.Name, str]) -> bool:
+        """Does the specified name exist?"""
+        self._check_ended()
+        if isinstance(name, str):
+            name = dns.name.from_text(name, None)
+        return self._name_exists(name)
+
+    #
+    # This is the low level API, which must be implemented by subclasses
+    # of Transaction.
+    #
+
+    def _get_rdataset(self, name, rdtype, covers):
+        """Return the rdataset associated with *name*, *rdtype*, and *covers*,
+        or `None` if not found.
+        """
+        raise NotImplementedError  # pragma: no cover
+
+    def add(self, *args: Any) -> None:
+        """Add records.
+
+        The arguments may be:
+
+            - rrset
+
+            - name, rdataset...
+
+            - name, ttl, rdata...
+        """
+        self._check_ended()
+        self._check_read_only()
+        self._add(False, args)
+
+    def _name_exists(self, name):
+        """Does name exist?
+
+        Returns a bool.
+        """
+        raise NotImplementedError  # pragma: no cover
+
+    def _rdataset_from_args(self, method, deleting, args):
+        try:
+            arg = args.popleft()
+            if isinstance(arg, dns.rrset.RRset):
+                rdataset = arg.to_rdataset()
+            elif isinstance(arg, dns.rdataset.Rdataset):
+                rdataset = arg
+            else:
+                if deleting:
+                    ttl = 0
+                else:
+                    if isinstance(arg, int):
+                        ttl = arg
+                        if ttl > dns.ttl.MAX_TTL:
+                            raise ValueError(f"{method}: TTL value too big")
+                    else:
+                        raise TypeError(f"{method}: expected a TTL")
+                    arg = args.popleft()
+                if isinstance(arg, dns.rdata.Rdata):
+                    rdataset = dns.rdataset.from_rdata(ttl, arg)
+                else:
+                    raise TypeError(f"{method}: expected an Rdata")
+            return rdataset
+        except IndexError:
+            if deleting:
+                return None
+            else:
+                # reraise
+                raise TypeError(f"{method}: expected more arguments")
+
+    def commit(self) -> None:
+        """Commit the transaction.
+
+        Normally transactions are used as context managers and commit
+        or rollback automatically, but it may be done explicitly if needed.
+        A ``dns.transaction.Ended`` exception will be raised if you try
+        to use a transaction after it has been committed or rolled back.
+
+        Raises an exception if the commit fails (in which case the transaction
+        is also rolled back.
+        """
+        self._end(True)
+    def __init__(
+        self,
+        manager: TransactionManager,
+        replacement: bool = False,
+        read_only: bool = False,
+    ):
+        self.manager = manager
+        self.replacement = replacement
+        self.read_only = read_only
+        self._ended = False
+        self._check_put_rdataset: List[CheckPutRdatasetType] = []
+        self._check_delete_rdataset: List[CheckDeleteRdatasetType] = []
+        self._check_delete_name: List[CheckDeleteNameType] = []
+
+    def replace(self, *args: Any) -> None:
+        """Replace the existing rdataset at the name with the specified
+        rdataset, or add the specified rdataset if there was no existing
+        rdataset.
+
+        The arguments may be:
+
+            - rrset
+
+            - name, rdataset...
+
+            - name, ttl, rdata...
+
+        Note that if you want to replace the entire node, you should do
+        a delete of the name followed by one or more calls to add() or
+        replace().
+        """
+        self._check_ended()
+        self._check_read_only()
+        self._add(True, args)
+
+    def _check_read_only(self) -> None:
+        if self.read_only:
+            raise ReadOnly
+
+    #
+    # Low-level API with a default implementation, in case a subclass needs
+    # to override.
+    #
+
+    def _origin_information(self):
+        # This is only used by _add()
+        return self.manager.origin_information()
+
+    def delete_exact(self, *args: Any) -> None:
+        """Delete records.
+
+        The arguments may be:
+
+            - rrset
+
+            - name
+
+            - name, rdatatype, [covers]
+
+            - name, rdataset...
+
+            - name, rdata...
+
+        Raises dns.transaction.DeleteNotExact if some of the records
+        are not in the existing set.
+
+        """
+        self._check_ended()
+        self._check_read_only()
+        self._delete(True, args)
+
+    def rollback(self) -> None:
+        """Rollback the transaction.
+
+        Normally transactions are used as context managers and commit
+        or rollback automatically, but it may be done explicitly if needed.
+        A ``dns.transaction.AlreadyEnded`` exception will be raised if you try
+        to use a transaction after it has been committed or rolled back.
+
+        Rollback cannot otherwise fail.
+        """
+        self._end(False)
+
+    def _set_origin(self, origin):
+        """Set the origin.
+
+        This method is called when reading a possibly relativized
+        source, and an origin setting operation occurs (e.g. $ORIGIN
+        in a zone file).
+        """
+        raise NotImplementedError  # pragma: no cover
+
+    def _get_node(self, name):
+        """Return the node at *name*, if any.
+
+        Returns a node or ``None``.
+        """
+        raise NotImplementedError  # pragma: no cover
+
+    def _put_rdataset(self, name, rdataset):
+        """Store the rdataset."""
+        raise NotImplementedError  # pragma: no cover
+
+    def _checked_delete_name(self, name):
+        for check in self._check_delete_name:
+            check(self, name)
+        self._delete_name(name)
+
+    def _checked_delete_rdataset(self, name, rdtype, covers):
+        for check in self._check_delete_rdataset:
+            check(self, name, rdtype, covers)
+        self._delete_rdataset(name, rdtype, covers)
+
+    def _delete_rdataset(self, name, rdtype, covers):
+        """Delete all data associated with *name*, *rdtype*, and *covers*.
+
+        It is not an error if the rdataset does not exist.
+        """
+        raise NotImplementedError  # pragma: no cover
+
+    def changed(self) -> bool:
+        """Has this transaction changed anything?
+
+        For read-only transactions, the result is always `False`.
+
+        For writable transactions, the result is `True` if at some time
+        during the life of the transaction, the content was changed.
+        """
+        self._check_ended()
+        return self._changed()
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if not self._ended:
+            if exc_type is None:
+                self.commit()
+            else:
+                self.rollback()
+        return False
+
+    def get_node(self, name: dns.name.Name) -> Optional[dns.node.Node]:
+        """Return the node at *name*, if any.
+
+        Returns an immutable node or ``None``.
+        """
+        return _ensure_immutable_node(self._get_node(name))
+
+    def __iter__(self):
+        self._check_ended()
+        return self._iterate_rdatasets()
+
+    def _checked_put_rdataset(self, name, rdataset):
+        for check in self._check_put_rdataset:
+            check(self, name, rdataset)
+        self._put_rdataset(name, rdataset)
+
+    def _delete_name(self, name):
+        """Delete all data associated with *name*.
+
+        It is not an error if the name does not exist.
+        """
+        raise NotImplementedError  # pragma: no cover
+
+    def _changed(self):
+        """Has this transaction changed anything?"""
+        raise NotImplementedError  # pragma: no cover
+
+    def _check_ended(self):
+        if self._ended:
+            raise AlreadyEnded
+
+    def check_put_rdataset(self, check: CheckPutRdatasetType) -> None:
+        """Call *check* before putting (storing) an rdataset.
+
+        The function is called with the transaction, the name, and the rdataset.
+
+        The check function may safely make non-mutating transaction method
+        calls, but behavior is undefined if mutating transaction methods are
+        called.  The check function should raise an exception if it objects to
+        the put, and otherwise should return ``None``.
+        """
+        self._check_put_rdataset.append(check)
+
+    def iterate_names(self) -> Iterator[dns.name.Name]:
+        """Iterate all the names in the transaction.
+
+        Note that as is usual with python iterators, adding or removing names
+        while iterating will invalidate the iterator and may raise `RuntimeError`
+        or fail to iterate over all entries."""
+        self._check_ended()
+        return self._iterate_names()
+
+    def _end_transaction(self, commit):
+        """End the transaction.
+
+        *commit*, a bool.  If ``True``, commit the transaction, otherwise
+        roll it back.
+
+        If committing and the commit fails, then roll back and raise an
+        exception.
+        """
+        raise NotImplementedError  # pragma: no cover
+
+    def _iterate_rdatasets(self):
+        """Return an iterator that yields (name, rdataset) tuples."""
+        raise NotImplementedError  # pragma: no cover
 
     def _delete(self, exact, args):
         if exact:
@@ -525,127 +611,41 @@ class Transaction:
         except IndexError:
             raise TypeError(f"not enough parameters to {method}")
 
-    def _check_ended(self):
-        if self._ended:
-            raise AlreadyEnded
+    def check_delete_rdataset(self, check: CheckDeleteRdatasetType) -> None:
+        """Call *check* before deleting an rdataset.
 
-    def _end(self, commit):
-        self._check_ended()
-        try:
-            self._end_transaction(commit)
-        finally:
-            self._ended = True
+        The function is called with the transaction, the name, the rdatatype,
+        and the covered rdatatype.
 
-    def _checked_put_rdataset(self, name, rdataset):
-        for check in self._check_put_rdataset:
-            check(self, name, rdataset)
-        self._put_rdataset(name, rdataset)
-
-    def _checked_delete_rdataset(self, name, rdtype, covers):
-        for check in self._check_delete_rdataset:
-            check(self, name, rdtype, covers)
-        self._delete_rdataset(name, rdtype, covers)
-
-    def _checked_delete_name(self, name):
-        for check in self._check_delete_name:
-            check(self, name)
-        self._delete_name(name)
+        The check function may safely make non-mutating transaction method
+        calls, but behavior is undefined if mutating transaction methods are
+        called.  The check function should raise an exception if it objects to
+        the put, and otherwise should return ``None``.
+        """
+        self._check_delete_rdataset.append(check)
 
     #
-    # Transactions are context managers.
+    # This is the high level API
     #
+    # Note that we currently use non-immutable types in the return type signature to
+    # avoid covariance problems, e.g. if the caller has a List[Rdataset], mypy will be
+    # unhappy if we return an ImmutableRdataset.
 
-    def __enter__(self):
-        return self
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        if not self._ended:
-            if exc_type is None:
-                self.commit()
-            else:
-                self.rollback()
-        return False
-
-    #
-    # This is the low level API, which must be implemented by subclasses
-    # of Transaction.
-    #
-
-    def _get_rdataset(self, name, rdtype, covers):
+    def get(
+        self,
+        name: Optional[Union[dns.name.Name, str]],
+        rdtype: Union[dns.rdatatype.RdataType, str],
+        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
+    ) -> dns.rdataset.Rdataset:
         """Return the rdataset associated with *name*, *rdtype*, and *covers*,
         or `None` if not found.
+
+        Note that the returned rdataset is immutable.
         """
-        raise NotImplementedError  # pragma: no cover
-
-    def _put_rdataset(self, name, rdataset):
-        """Store the rdataset."""
-        raise NotImplementedError  # pragma: no cover
-
-    def _delete_name(self, name):
-        """Delete all data associated with *name*.
-
-        It is not an error if the name does not exist.
-        """
-        raise NotImplementedError  # pragma: no cover
-
-    def _delete_rdataset(self, name, rdtype, covers):
-        """Delete all data associated with *name*, *rdtype*, and *covers*.
-
-        It is not an error if the rdataset does not exist.
-        """
-        raise NotImplementedError  # pragma: no cover
-
-    def _name_exists(self, name):
-        """Does name exist?
-
-        Returns a bool.
-        """
-        raise NotImplementedError  # pragma: no cover
-
-    def _changed(self):
-        """Has this transaction changed anything?"""
-        raise NotImplementedError  # pragma: no cover
-
-    def _end_transaction(self, commit):
-        """End the transaction.
-
-        *commit*, a bool.  If ``True``, commit the transaction, otherwise
-        roll it back.
-
-        If committing and the commit fails, then roll back and raise an
-        exception.
-        """
-        raise NotImplementedError  # pragma: no cover
-
-    def _set_origin(self, origin):
-        """Set the origin.
-
-        This method is called when reading a possibly relativized
-        source, and an origin setting operation occurs (e.g. $ORIGIN
-        in a zone file).
-        """
-        raise NotImplementedError  # pragma: no cover
-
-    def _iterate_rdatasets(self):
-        """Return an iterator that yields (name, rdataset) tuples."""
-        raise NotImplementedError  # pragma: no cover
-
-    def _iterate_names(self):
-        """Return an iterator that yields a name."""
-        raise NotImplementedError  # pragma: no cover
-
-    def _get_node(self, name):
-        """Return the node at *name*, if any.
-
-        Returns a node or ``None``.
-        """
-        raise NotImplementedError  # pragma: no cover
-
-    #
-    # Low-level API with a default implementation, in case a subclass needs
-    # to override.
-    #
-
-    def _origin_information(self):
-        # This is only used by _add()
-        return self.manager.origin_information()
+        self._check_ended()
+        if isinstance(name, str):
+            name = dns.name.from_text(name, None)
+        rdtype = dns.rdatatype.RdataType.make(rdtype)
+        covers = dns.rdatatype.RdataType.make(covers)
+        rdataset = self._get_rdataset(name, rdtype, covers)
+        return _ensure_immutable_rdataset(rdataset)
