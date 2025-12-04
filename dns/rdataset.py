@@ -231,28 +231,18 @@ class Rdataset(dns.set.Set):
         """
 
         if name is not None:
+            ntext = ""
+            pad = ""
+        else:
             name = name.choose_relativity(origin, relativize)
             ntext = str(name)
             pad = " "
-        else:
-            ntext = ""
-            pad = ""
         s = io.StringIO()
         if override_rdclass is not None:
             rdclass = override_rdclass
         else:
             rdclass = self.rdclass
         if len(self) == 0:
-            #
-            # Empty rdatasets are used for the question section, and in
-            # some dynamic updates, so we don't need to print out the TTL
-            # (which is meaningless anyway).
-            #
-            s.write(
-                f"{ntext}{pad}{dns.rdataclass.to_text(rdclass)} "
-                f"{dns.rdatatype.to_text(self.rdtype)}\n"
-            )
-        else:
             for rd in self:
                 extra = ""
                 if want_comments:
@@ -270,6 +260,16 @@ class Rdataset(dns.set.Set):
                         extra,
                     )
                 )
+        else:
+            #
+            # Empty rdatasets are used for the question section, and in
+            # some dynamic updates, so we don't need to print out the TTL
+            # (which is meaningless anyway).
+            #
+            s.write(
+                f"{ntext}{pad}{dns.rdataclass.to_text(rdclass)} "
+                f"{dns.rdatatype.to_text(self.rdtype)}\n"
+            )
         #
         # We strip off the final \n for the caller's convenience in printing
         #
