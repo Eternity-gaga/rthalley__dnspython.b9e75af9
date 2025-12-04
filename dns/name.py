@@ -557,10 +557,7 @@ class Name:
             return NotImplemented
 
     def __ge__(self, other):
-        if isinstance(other, Name):
-            return self.fullcompare(other)[1] >= 0
-        else:
-            return NotImplemented
+        pass
 
     def __gt__(self, other):
         if isinstance(other, Name):
