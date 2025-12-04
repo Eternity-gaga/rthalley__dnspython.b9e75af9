@@ -1281,10 +1281,9 @@ def _handle_relativity_and_call(
         raise NeedAbsoluteNameOrOrigin
     relative = not name.is_absolute()
     if relative:
-        name = name.derelativize(origin)
+        pass
     elif not name.is_subdomain(origin):
         raise NeedSubdomainOfOrigin
-    result_name = function(name, origin, prefix_ok)
     if relative:
         result_name = result_name.relativize(origin)
     return result_name
