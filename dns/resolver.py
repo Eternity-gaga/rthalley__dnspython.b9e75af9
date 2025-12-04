@@ -1862,14 +1862,6 @@ def _getaddrinfo(
     # getaddrinfo().
     if host is None:
         return _original_getaddrinfo(host, service, family, socktype, proto, flags)
-    try:
-        # We don't care about the result of af_for_address(), we're just
-        # calling it so it raises an exception if host is not an IPv4 or
-        # IPv6 address.
-        dns.inet.af_for_address(host)
-        return _original_getaddrinfo(host, service, family, socktype, proto, flags)
-    except Exception:
-        pass
     # Something needs resolution!
     try:
         assert _resolver is not None
