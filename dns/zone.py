@@ -674,28 +674,6 @@ class Zone(dns.transaction.TransactionManager):
                 # binary mode, '\n' is not enough
                 nl_b = os.linesep.encode(file_enc)
                 nl = "\n"
-            elif isinstance(nl, str):
-                nl_b = nl.encode(file_enc)
-            else:
-                nl_b = nl
-                nl = nl.decode()
-
-            if want_origin:
-                assert self.origin is not None
-                l = "$ORIGIN " + self.origin.to_text()
-                l_b = l.encode(file_enc)
-                try:
-                    f.write(l_b)
-                    f.write(nl_b)
-                except TypeError:  # textual mode
-                    f.write(l)
-                    f.write(nl)
-
-            if sorted:
-                names = list(self.keys())
-                names.sort()
-            else:
-                names = self.keys()
             for n in names:
                 l = self[n].to_text(
                     n,
