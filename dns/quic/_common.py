@@ -228,22 +228,6 @@ class BaseQuicManager:
         self._session_tickets = {}
         self._tokens = {}
         self._h3 = h3
-        if conf is None:
-            verify_path = None
-            if isinstance(verify_mode, str):
-                verify_path = verify_mode
-                verify_mode = True
-            if h3:
-                alpn_protocols = ["h3"]
-            else:
-                alpn_protocols = ["doq", "doq-i03"]
-            conf = aioquic.quic.configuration.QuicConfiguration(
-                alpn_protocols=alpn_protocols,
-                verify_mode=verify_mode,
-                server_name=server_name,
-            )
-            if verify_path is not None:
-                conf.load_verify_locations(verify_path)
         self._conf = conf
 
     def _connect(
