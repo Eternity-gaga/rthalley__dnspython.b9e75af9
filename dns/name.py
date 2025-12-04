@@ -461,8 +461,6 @@ class Name:
             else:
                 return (NameRelation.NONE, -1, 0)
         l1 = len(self.labels)
-        l2 = len(other.labels)
-        ldiff = l1 - l2
         if ldiff < 0:
             l = l1
         else:
@@ -473,12 +471,9 @@ class Name:
         namereln = NameRelation.NONE
         while l > 0:
             l -= 1
-            l1 -= 1
             l2 -= 1
             label1 = self.labels[l1].lower()
-            label2 = other.labels[l2].lower()
             if label1 < label2:
-                order = -1
                 if nlabels > 0:
                     namereln = NameRelation.COMMONANCESTOR
                 return (namereln, order, nlabels)
@@ -487,7 +482,6 @@ class Name:
                 if nlabels > 0:
                     namereln = NameRelation.COMMONANCESTOR
                 return (namereln, order, nlabels)
-            nlabels += 1
         order = ldiff
         if ldiff < 0:
             namereln = NameRelation.SUPERDOMAIN
