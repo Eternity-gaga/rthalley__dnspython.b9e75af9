@@ -696,21 +696,6 @@ class Zone(dns.transaction.TransactionManager):
                 names.sort()
             else:
                 names = self.keys()
-            for n in names:
-                l = self[n].to_text(
-                    n,
-                    origin=self.origin,  # pyright: ignore
-                    relativize=relativize,  # pyright: ignore
-                    want_comments=want_comments,  # pyright: ignore
-                )
-                l_b = l.encode(file_enc)
-
-                try:
-                    f.write(l_b)
-                    f.write(nl_b)
-                except TypeError:  # textual mode
-                    f.write(l)
-                    f.write(nl)
 
     def to_text(
         self,
