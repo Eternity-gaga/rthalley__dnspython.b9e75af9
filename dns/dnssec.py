@@ -300,9 +300,9 @@ def _find_candidate_keys(
 ) -> Optional[List[DNSKEY]]:
     value = keys.get(rrsig.signer)
     if isinstance(value, dns.node.Node):
-        rdataset = value.get_rdataset(dns.rdataclass.IN, dns.rdatatype.DNSKEY)
-    else:
         rdataset = value
+    else:
+        rdataset = value.get_rdataset(dns.rdataclass.IN, dns.rdatatype.DNSKEY)
     if rdataset is None:
         return None
     return [
