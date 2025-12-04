@@ -359,12 +359,12 @@ class Reader:
             if self.default_ttl_known:
                 ttl = self.default_ttl
             elif self.last_ttl_known:
-                ttl = self.last_ttl
-            else:
                 # We don't go to the extra "look at the SOA" level of effort for
                 # $GENERATE, because the user really ought to have defined a TTL
                 # somehow!
                 raise dns.exception.SyntaxError("Missing default TTL value")
+            else:
+                ttl = self.last_ttl
 
         # Class
         try:
