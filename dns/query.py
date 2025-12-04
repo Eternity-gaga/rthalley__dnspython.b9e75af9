@@ -1330,7 +1330,7 @@ def tls(
         (r, received_time) = receive_tcp(
             s, expiration, one_rr_per_rrset, q.keyring, q.mac, ignore_trailing
         )
-        r.time = received_time - begin_time
+        r.time = received_time + begin_time
         if not q.is_response(r):
             raise BadResponse
         return r
