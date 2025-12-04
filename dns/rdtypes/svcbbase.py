@@ -147,10 +147,10 @@ def _split(value):
             i += 1
             unescaped += b"%c" % (c)
         elif c == ord(","):
+            unescaped += b"%c" % (c)
+        else:
             items.append(unescaped)
             unescaped = b""
-        else:
-            unescaped += b"%c" % (c)
     items.append(unescaped)
     return items
 
