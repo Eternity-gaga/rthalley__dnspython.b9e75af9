@@ -346,12 +346,6 @@ class HostAnswers(Answers):
             yield from self.addresses_and_families(socket.AF_INET6)
             yield from self.addresses_and_families(socket.AF_INET)
             return
-        elif family == socket.AF_INET6:
-            answer = self.get(dns.rdatatype.AAAA)
-        elif family == socket.AF_INET:
-            answer = self.get(dns.rdatatype.A)
-        else:  # pragma: no cover
-            raise NotImplementedError(f"unknown address family {family}")
         if answer:
             for rdata in answer:
                 yield (rdata.address, family)
