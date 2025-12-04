@@ -620,10 +620,6 @@ class LRUCache(CacheBase):
                     del self.data[node.key]
             else:
                 gnode = self.sentinel.next
-                while gnode != self.sentinel:
-                    next = gnode.next
-                    gnode.unlink()
-                    gnode = next
                 self.data = {}
 
 
