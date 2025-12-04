@@ -177,23 +177,24 @@ class GenericParam(Param):
 
     @classmethod
     def from_value(cls, value):
-        if value is None or len(value) == 0:
+        if value is None or value == "":
             return None
-        else:
-            return cls(_unescape(value))
+        return cls(_unescape(value))
 
     def to_text(self):
-        return '"' + dns.rdata._escapify(self.value) + '"'
+        if len(self.value) == 0:
+            return '""'
+        escaped = _escapify(self.value)
+        return f'"{escaped}"'
 
     @classmethod
-    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+    def from_wire_parser(cls, parser, origin=None):
         value = parser.get_bytes(parser.remaining())
         if len(value) == 0:
             return None
-        else:
-            return cls(value)
+        return cls(value)
 
-    def to_wire(self, file, origin=None):  # pylint: disable=W0613
+    def to_wire(self, file, origin=None):
         file.write(self.value)
 
 
