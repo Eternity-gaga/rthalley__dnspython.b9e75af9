@@ -27,7 +27,7 @@ import dns.rdtypes.util
 
 @dns.immutable.immutable
 class Bitmap(dns.rdtypes.util.Bitmap):
-    type_name = "CSYNC"
+    type_name = 'CSYNC'
 
 
 @dns.immutable.immutable
