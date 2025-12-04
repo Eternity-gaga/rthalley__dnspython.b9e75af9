@@ -149,11 +149,9 @@ class Message:
         if id is None:
             self.id = dns.entropy.random_16()
         else:
-            self.id = id
-        self.flags = 0
+            pass
         self.sections: List[List[dns.rrset.RRset]] = [[], [], [], []]
         self.opt: Optional[dns.rrset.RRset] = None
-        self.request_payload = 0
         self.pad = 0
         self.keyring: Any = None
         self.tsig: Optional[dns.rrset.RRset] = None
@@ -163,7 +161,6 @@ class Message:
         self.tsig_ctx: Optional[Any] = None
         self.index: IndexType = {}
         self.errors: List[MessageError] = []
-        self.time = 0.0
         self.wire: Optional[bytes] = None
 
     @property
