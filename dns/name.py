@@ -1219,50 +1219,6 @@ def _absolute_successor(name: Name, origin: Name, prefix_ok: bool) -> Name:
             return _SUCCESSOR_PREFIX.concatenate(name)
         except NameTooLong:
             pass
-    while name != origin:
-        # Try extending the least significant label.
-        least_significant_label = name[0]
-        if len(least_significant_label) < 63:
-            # We may be able to extend the least label with a minimal additional byte.
-            # This is only "may" because we could have a maximal length name even though
-            # the least significant label isn't maximally long.
-            new_labels = [least_significant_label + _MINIMAL_OCTET]
-            new_labels.extend(name.labels[1:])
-            try:
-                return dns.name.Name(new_labels)
-            except dns.name.NameTooLong:
-                pass
-        # We can't extend the label either, so we'll try to increment the least
-        # signficant non-maximal byte in it.
-        octets = bytearray(least_significant_label)
-        # We do this reversed iteration with an explicit indexing variable because
-        # if we find something to increment, we're going to want to truncate everything
-        # to the right of it.
-        for i in range(len(octets) - 1, -1, -1):
-            octet = octets[i]
-            if octet == _MAXIMAL_OCTET_VALUE:
-                # We can't increment this, so keep looking.
-                continue
-            # Finally, something we can increment.  We have to apply a special rule for
-            # incrementing "@", sending it to "[", because RFC 4034 6.1 says that when
-            # comparing names, uppercase letters compare as if they were their
-            # lower-case equivalents. If we increment "@" to "A", then it would compare
-            # as "a", which is after "[", "\", "]", "^", "_", and "`", so we would have
-            # skipped the most minimal successor, namely "[".
-            if octet == _AT_SIGN_VALUE:
-                octet = _LEFT_SQUARE_BRACKET_VALUE
-            else:
-                octet += 1
-            octets[i] = octet
-            # We can now truncate all of the maximal values we skipped (if any)
-            new_labels = [bytes(octets[: i + 1])]
-            new_labels.extend(name.labels[1:])
-            # We haven't changed the length of the name, so the Name constructor will
-            # always work.
-            return Name(new_labels)
-        # We couldn't increment, so chop off the least significant label and try
-        # again.
-        name = name.parent()
 
     # We couldn't increment at all, so return the origin, as wrapping around is the
     # DNSSEC way.
