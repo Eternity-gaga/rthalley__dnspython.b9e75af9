@@ -171,7 +171,7 @@ class Transaction:
         self._check_read_only()
         self._add(False, args)
 
-    def replace(self, *args: Any) -> None:
+    def replace(self, *args: Any) ->None:
         """Replace the existing rdataset at the name with the specified
         rdataset, or add the specified rdataset if there was no existing
         rdataset.
