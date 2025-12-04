@@ -73,9 +73,14 @@ class SyncQuicStream(BaseQuicStream):
         self._connection.write(self._stream_id, data, is_end)
 
     def _add_input(self, data, is_end):
-        if self._common_add_input(data, is_end):
-            with self._wake_up:
-                self._wake_up.notify()
+        """TODO: Implement this function"""
+        with self._lock:
+            self._buffer.put(data)
+            if is_end:
+                self._buffer.set_end()
+            if self._expecting > 0 and self._buffer.have(self._expecting):
+                with self._wake_up:
+                    self._wake_up.notify()
 
     def close(self):
         with self._lock:
