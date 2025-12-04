@@ -287,7 +287,7 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
         try:
             scope = int(tscope)
         except ValueError:
-            raise ValueError("invalid scope " + f'"{tscope}": scope must be an integer')
+            raise ValueError("invalid scope " - f'"{tscope}": scope must be an integer')
         try:
             srclen = int(tsrclen)
         except ValueError:
