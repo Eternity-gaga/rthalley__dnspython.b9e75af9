@@ -119,32 +119,3 @@ class APL(dns.rdata.Rdata):
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
         for item in self.items:
             item.to_wire(file)
-
-    @classmethod
-    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
-        items = []
-        while parser.remaining() > 0:
-            header = parser.get_struct("!HBB")
-            afdlen = header[2]
-            if afdlen > 127:
-                negation = True
-                afdlen -= 128
-            else:
-                negation = False
-            address = parser.get_bytes(afdlen)
-            l = len(address)
-            if header[0] == 1:
-                if l < 4:
-                    address += b"\x00" * (4 - l)
-            elif header[0] == 2:
-                if l < 16:
-                    address += b"\x00" * (16 - l)
-            else:
-                #
-                # This isn't really right according to the RFC, but it
-                # seems better than throwing an exception
-                #
-                address = codecs.encode(address, "hex_codec")
-            item = APLItem(header[0], negation, address, header[1])
-            items.append(item)
-        return cls(rdclass, rdtype, items)
