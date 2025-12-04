@@ -260,14 +260,6 @@ class BaseQuicManager:
             return (connection, False)
         conf = self._conf
         if want_session_ticket:
-            try:
-                session_ticket = self._session_tickets.pop((address, port))
-                # We found a session ticket, so make a configuration that uses it.
-                conf = copy.copy(conf)
-                conf.session_ticket = session_ticket
-            except KeyError:
-                # No session ticket.
-                pass
             # Whether or not we found a session ticket, we want a handler to save
             # one.
             session_ticket_handler = functools.partial(
