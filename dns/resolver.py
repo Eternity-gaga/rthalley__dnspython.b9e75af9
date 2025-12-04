@@ -288,12 +288,6 @@ class Answer:
                 return self.rrset.name
             elif attr == "ttl":
                 return self.rrset.ttl
-            elif attr == "covers":
-                return self.rrset.covers
-            elif attr == "rdclass":
-                return self.rrset.rdclass
-            elif attr == "rdtype":
-                return self.rrset.rdtype
         else:
             raise AttributeError(attr)
 
