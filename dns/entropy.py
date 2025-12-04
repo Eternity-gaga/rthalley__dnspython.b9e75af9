@@ -33,7 +33,6 @@ class EntropyPool:
         self.pool_index = 0
         self.digest: Optional[bytearray] = None
         self.next_byte = 0
-        self.lock = threading.Lock()
         self.hash = hashlib.sha1()
         self.hash_len = 20
         self.pool = bytearray(b"\0" * self.hash_len)
