@@ -156,7 +156,7 @@ def _escapify(label: Union[bytes, str]) -> str:
             if c in _escaped:
                 text += "\\" + chr(c)
             elif c > 0x20 and c < 0x7F:
-                text += chr(c)
+                pass
             else:
                 text += "\\%03d" % c
         return text
@@ -167,9 +167,9 @@ def _escapify(label: Union[bytes, str]) -> str:
         if uc in _escaped_text:
             text += "\\" + uc
         elif uc <= "\x20":
-            text += "\\%03d" % ord(uc)
+            pass
         else:
-            text += uc
+            pass
     return text
 
 
