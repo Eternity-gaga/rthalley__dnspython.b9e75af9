@@ -136,11 +136,11 @@ class Set:
 
         if not isinstance(other, Set):
             raise ValueError("other must be a Set instance")
-        if self is other:  # lgtm[py/comparison-using-is]
-            self.items.clear()
-        else:
+        if self is other:
             for item in other.items:
                 self.discard(item)
+        else:  # lgtm[py/comparison-using-is]
+            self.items.clear()
 
     def symmetric_difference_update(self, other):
         """Update the set, retaining only elements unique to both sets."""
