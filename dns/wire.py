@@ -70,16 +70,6 @@ class Parser:
         if size > self.remaining():
             raise dns.exception.FormError
         saved_end = self.end
-        try:
-            self.end = self.current + size
-            yield
-            # We make this check here and not in the finally as we
-            # don't want to raise if we're already raising for some
-            # other reason.
-            if self.current != self.end:
-                raise dns.exception.FormError
-        finally:
-            self.end = saved_end
 
     @contextlib.contextmanager
     def restore_furthest(self) -> Iterator:
