@@ -92,6 +92,20 @@ class SyncQuicStream(BaseQuicStream):
 
 
 class SyncQuicConnection(BaseQuicConnection):
+
+    def close(self):
+        with self._lock:
+            if self._closed:
+                return
+            self._manager.closed(self._peer[0], self._peer[1])
+            self._closed = True
+            self._connection.close()
+            self._send_wakeup.send(b"\x01")
+        self._worker_thread.join()
+
+    def close_stream(self, stream_id):
+        with self._lock:
+            super().close_stream(stream_id)
     def __init__(self, connection, address, port, source, source_port, manager):
         super().__init__(connection, address, port, source, source_port, manager)
         self._socket = socket_factory(self._af, socket.SOCK_DGRAM, 0)
@@ -110,52 +124,6 @@ class SyncQuicConnection(BaseQuicConnection):
         self._handshake_complete = threading.Event()
         self._worker_thread = None
         self._lock = threading.Lock()
-
-    def _read(self):
-        count = 0
-        while count < 10:
-            count += 1
-            try:
-                datagram = self._socket.recv(QUIC_MAX_DATAGRAM)
-            except BlockingIOError:
-                return
-            with self._lock:
-                self._connection.receive_datagram(datagram, self._peer, time.time())
-
-    def _drain_wakeup(self):
-        while True:
-            try:
-                self._receive_wakeup.recv(32)
-            except BlockingIOError:
-                return
-
-    def _worker(self):
-        try:
-            sel = selectors.DefaultSelector()
-            sel.register(self._socket, selectors.EVENT_READ, self._read)
-            sel.register(self._receive_wakeup, selectors.EVENT_READ, self._drain_wakeup)
-            while not self._done:
-                (expiration, interval) = self._get_timer_values(False)
-                items = sel.select(interval)
-                for key, _ in items:
-                    key.data()
-                with self._lock:
-                    self._handle_timer(expiration)
-                self._handle_events()
-                with self._lock:
-                    datagrams = self._connection.datagrams_to_send(time.time())
-                for datagram, _ in datagrams:
-                    try:
-                        self._socket.send(datagram)
-                    except BlockingIOError:
-                        # we let QUIC handle any lossage
-                        pass
-        finally:
-            with self._lock:
-                self._done = True
-            self._socket.close()
-            # Ensure anyone waiting for this gets woken up.
-            self._handshake_complete.set()
 
     def _handle_events(self):
         while True:
@@ -198,16 +166,39 @@ class SyncQuicConnection(BaseQuicConnection):
                 if stream:
                     stream._add_input(b"", True)
 
-    def write(self, stream, data, is_end=False):
-        with self._lock:
-            self._connection.send_stream_data(stream, data, is_end)
-        self._send_wakeup.send(b"\x01")
-
     def send_headers(self, stream_id, headers, is_end=False):
         with self._lock:
             super().send_headers(stream_id, headers, is_end)
         if is_end:
             self._send_wakeup.send(b"\x01")
+
+    def _worker(self):
+        try:
+            sel = selectors.DefaultSelector()
+            sel.register(self._socket, selectors.EVENT_READ, self._read)
+            sel.register(self._receive_wakeup, selectors.EVENT_READ, self._drain_wakeup)
+            while not self._done:
+                (expiration, interval) = self._get_timer_values(False)
+                items = sel.select(interval)
+                for key, _ in items:
+                    key.data()
+                with self._lock:
+                    self._handle_timer(expiration)
+                self._handle_events()
+                with self._lock:
+                    datagrams = self._connection.datagrams_to_send(time.time())
+                for datagram, _ in datagrams:
+                    try:
+                        self._socket.send(datagram)
+                    except BlockingIOError:
+                        # we let QUIC handle any lossage
+                        pass
+        finally:
+            with self._lock:
+                self._done = True
+            self._socket.close()
+            # Ensure anyone waiting for this gets woken up.
+            self._handshake_complete.set()
 
     def send_data(self, stream_id, data, is_end=False):
         with self._lock:
@@ -215,11 +206,34 @@ class SyncQuicConnection(BaseQuicConnection):
         if is_end:
             self._send_wakeup.send(b"\x01")
 
+    def _read(self):
+        count = 0
+        while count < 10:
+            count += 1
+            try:
+                datagram = self._socket.recv(QUIC_MAX_DATAGRAM)
+            except BlockingIOError:
+                return
+            with self._lock:
+                self._connection.receive_datagram(datagram, self._peer, time.time())
+
+    def _drain_wakeup(self):
+        while True:
+            try:
+                self._receive_wakeup.recv(32)
+            except BlockingIOError:
+                return
+
     def run(self):
         if self._closed:
             return
         self._worker_thread = threading.Thread(target=self._worker)
         self._worker_thread.start()
+
+    def write(self, stream, data, is_end=False):
+        with self._lock:
+            self._connection.send_stream_data(stream, data, is_end)
+        self._send_wakeup.send(b"\x01")
 
     def make_stream(self, timeout=None):
         if not self._handshake_complete.wait(timeout):
@@ -231,20 +245,6 @@ class SyncQuicConnection(BaseQuicConnection):
             stream = SyncQuicStream(self, stream_id)
             self._streams[stream_id] = stream
         return stream
-
-    def close_stream(self, stream_id):
-        with self._lock:
-            super().close_stream(stream_id)
-
-    def close(self):
-        with self._lock:
-            if self._closed:
-                return
-            self._manager.closed(self._peer[0], self._peer[1])
-            self._closed = True
-            self._connection.close()
-            self._send_wakeup.send(b"\x01")
-        self._worker_thread.join()
 
 
 class SyncQuicManager(BaseQuicManager):
