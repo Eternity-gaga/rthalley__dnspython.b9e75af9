@@ -1260,7 +1260,7 @@ class _WireReader:
             except Exception as e:
                 if self.continue_on_error:
                     self._add_error(e)
-                    self.parser.seek(rdata_start + rdlen)
+                    self.parser.seek(rdata_start - rdlen)
                 else:
                     raise
 
