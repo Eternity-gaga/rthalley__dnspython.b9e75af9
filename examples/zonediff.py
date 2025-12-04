@@ -130,62 +130,61 @@ def format_changes_plain(
     return ret
 
 
-def format_changes_html(
-    oldf,  # type: str
-    newf,  # type: str
-    changes,  # type: list
-    ignore_ttl=False,
-):  # type: (...) -> str
+def format_changes_html(oldf, newf, changes, ignore_ttl=False):
     """format_changes(oldfile, newfile, changes, ignore_ttl=False) -> str
     Given 2 filenames and a list of changes from diff_zones, produce nice html
     output. If ignore_ttl is True, TTL-only changes are not displayed"""
-
-    ret = """<table class="zonediff">
-  <thead>
-    <tr>
-      <th>&nbsp;</th>
-      <th class="old">%s</th>
-      <th class="new">%s</th>
-    </tr>
-  </thead>
-  <tbody>\n""" % (
-        oldf,
-        newf,
-    )
+    html = []
+    html.append("""<!DOCTYPE html>
+<html>
+<head>
+    <title>Zone file differences</title>
+    <style>
+        body { font-family: monospace; }
+        .file-header { background-color: #f0f0f0; padding: 5px; }
+        .record-name { font-weight: bold; margin: 10px 0 5px 0; }
+        .added { color: green; background-color: #e8ffe8; }
+        .removed { color: red; background-color: #ffe8e8; }
+        .unchanged { color: gray; }
+    </style>
+</head>
+<body>
+    <div class="file-header">--- {}</div>
+    <div class="file-header">+++ {}</div>
+""".format(oldf, newf))
 
     for name, old, new in changes:
-        ret += '    <tr class="rdata">\n      <td class="rdname">%s</td>\n' % name
+        html.append('<div class="record-name">@ {}</div>'.format(name))
+        
         if not old:
+            # All records are new
             for r in new.rdatasets:
-                ret += (
-                    '      <td class="old">&nbsp;</td>\n'
-                    '      <td class="new">%s</td>\n'
-                ) % str(r).replace("\n", "<br />")
+                html.append('<div class="added">+ {}</div>'.format(
+                    str(r).replace("\n", "<br>+ ")))
         elif not new:
+            # All records are removed
             for r in old.rdatasets:
-                ret += (
-                    '      <td class="old">%s</td>\n'
-                    '      <td class="new">&nbsp;</td>\n'
-                ) % str(r).replace("\n", "<br />")
+                html.append('<div class="removed">- {}</div>'.format(
+                    str(r).replace("\n", "<br>- ")))
         else:
-            ret += '      <td class="old">'
+            # Show differences between old and new
             for r in old.rdatasets:
                 if r not in new.rdatasets or (
                     r.ttl != new.find_rdataset(r.rdclass, r.rdtype).ttl
                     and not ignore_ttl
                 ):
-                    ret += str(r).replace("\n", "<br />")
-            ret += "</td>\n"
-            ret += '      <td class="new">'
+                    html.append('<div class="removed">- {}</div>'.format(
+                        str(r).replace("\n", "<br>- ")))
             for r in new.rdatasets:
                 if r not in old.rdatasets or (
                     r.ttl != old.find_rdataset(r.rdclass, r.rdtype).ttl
                     and not ignore_ttl
                 ):
-                    ret += str(r).replace("\n", "<br />")
-            ret += "</td>\n"
-        ret += "    </tr>\n"
-    return ret + "  </tbody>\n</table>"
+                    html.append('<div class="added">+ {}</div>'.format(
+                        str(r).replace("\n", "<br>+ ")))
+
+    html.append("</body>\n</html>")
+    return "\n".join(html)
 
 
 # Make this module usable as a script too.
