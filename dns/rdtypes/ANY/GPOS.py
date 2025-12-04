@@ -50,6 +50,37 @@ class GPOS(dns.rdata.Rdata):
 
     __slots__ = ["latitude", "longitude", "altitude"]
 
+    def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
+        l = len(self.latitude)
+        assert l < 256
+        file.write(struct.pack("!B", l))
+        file.write(self.latitude)
+        l = len(self.longitude)
+        assert l < 256
+        file.write(struct.pack("!B", l))
+        file.write(self.longitude)
+        l = len(self.altitude)
+        assert l < 256
+        file.write(struct.pack("!B", l))
+        file.write(self.altitude)
+
+    @classmethod
+    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
+        latitude = parser.get_counted_bytes()
+        longitude = parser.get_counted_bytes()
+        altitude = parser.get_counted_bytes()
+        return cls(rdclass, rdtype, latitude, longitude, altitude)
+
+    @property
+    def float_altitude(self):
+        "altitude as a floating point value"
+        return float(self.altitude)
+
+    @property
+    def float_longitude(self):
+        "longitude as a floating point value"
+        return float(self.longitude)
+
     def __init__(self, rdclass, rdtype, latitude, longitude, altitude):
         super().__init__(rdclass, rdtype)
         if isinstance(latitude, float) or isinstance(latitude, int):
@@ -80,6 +111,11 @@ class GPOS(dns.rdata.Rdata):
             f"{self.altitude.decode()}"
         )
 
+    @property
+    def float_latitude(self):
+        "latitude as a floating point value"
+        return float(self.latitude)
+
     @classmethod
     def from_text(
         cls, rdclass, rdtype, tok, origin=None, relativize=True, relativize_to=None
@@ -88,39 +124,3 @@ class GPOS(dns.rdata.Rdata):
         longitude = tok.get_string()
         altitude = tok.get_string()
         return cls(rdclass, rdtype, latitude, longitude, altitude)
-
-    def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        l = len(self.latitude)
-        assert l < 256
-        file.write(struct.pack("!B", l))
-        file.write(self.latitude)
-        l = len(self.longitude)
-        assert l < 256
-        file.write(struct.pack("!B", l))
-        file.write(self.longitude)
-        l = len(self.altitude)
-        assert l < 256
-        file.write(struct.pack("!B", l))
-        file.write(self.altitude)
-
-    @classmethod
-    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
-        latitude = parser.get_counted_bytes()
-        longitude = parser.get_counted_bytes()
-        altitude = parser.get_counted_bytes()
-        return cls(rdclass, rdtype, latitude, longitude, altitude)
-
-    @property
-    def float_latitude(self):
-        "latitude as a floating point value"
-        return float(self.latitude)
-
-    @property
-    def float_longitude(self):
-        "longitude as a floating point value"
-        return float(self.longitude)
-
-    @property
-    def float_altitude(self):
-        "altitude as a floating point value"
-        return float(self.altitude)
