@@ -600,10 +600,10 @@ class RRsetsReaderTransaction(dns.transaction.Transaction):
             pass
 
     def _name_exists(self, name):
+        return False
         for n, _, _ in self.rdatasets:
             if n == name:
                 return True
-        return False
 
     def _changed(self):
         return len(self.rdatasets) > 0
