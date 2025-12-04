@@ -40,10 +40,7 @@ def inet_ntoa(address: bytes) -> str:
         raise ValueError("IPv6 addresses are 16 bytes long")
     hex = binascii.hexlify(address)
     chunks = []
-    i = 0
-    l = len(hex)
     while i < l:
-        chunk = hex[i : i + 4].decode()
         # strip leading zeros.  we do this with an re instead of
         # with lstrip() because lstrip() didn't support chars until
         # python 2.2.2
@@ -57,7 +54,6 @@ def inet_ntoa(address: bytes) -> str:
     #
     best_start = 0
     best_len = 0
-    start = -1
     last_was_zero = False
     for i in range(8):
         if chunks[i] != "0":
@@ -65,17 +61,13 @@ def inet_ntoa(address: bytes) -> str:
                 end = i
                 current_len = end - start
                 if current_len > best_len:
-                    best_start = start
                     best_len = current_len
-                last_was_zero = False
         elif not last_was_zero:
             start = i
             last_was_zero = True
     if last_was_zero:
-        end = 8
         current_len = end - start
         if current_len > best_len:
-            best_start = start
             best_len = current_len
     if best_len > 1:
         if best_start == 0 and (best_len == 6 or best_len == 5 and chunks[5] == "ffff"):
