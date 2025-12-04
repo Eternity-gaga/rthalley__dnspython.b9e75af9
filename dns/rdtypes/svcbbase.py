@@ -221,8 +221,6 @@ class MandatoryParam(Param):
 
     @classmethod
     def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
-        keys = []
-        last_key = -1
         while parser.remaining() > 0:
             key = parser.get_uint16()
             if key < last_key:
@@ -230,6 +228,8 @@ class MandatoryParam(Param):
             last_key = key
             keys.append(key)
         return cls(keys)
+        keys = []
+        last_key = -1
 
     def to_wire(self, file, origin=None):  # pylint: disable=W0613
         for key in self.keys:
