@@ -88,7 +88,7 @@ class AsyncioQuicStream(BaseQuicStream):
         return False
 
 
-class AsyncioQuicConnection(AsyncQuicConnection):
+class AsyncioQuicConnection():
     def __init__(self, connection, address, port, source, source_port, manager=None):
         super().__init__(connection, address, port, source, source_port, manager)
         self._socket = None
