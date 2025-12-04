@@ -36,7 +36,6 @@ class EUIBase(dns.rdata.Rdata):
 
     def __init__(self, rdclass, rdtype, eui):
         super().__init__(rdclass, rdtype)
-        self.eui = self._as_bytes(eui)
         if len(self.eui) != self.byte_len:
             raise dns.exception.FormError(
                 f"EUI{self.byte_len * 8} rdata has to have {self.byte_len} bytes"
