@@ -237,13 +237,6 @@ class Transaction:
         self._check_read_only()
         self._delete(True, args)
 
-    def name_exists(self, name: Union[dns.name.Name, str]) -> bool:
-        """Does the specified name exist?"""
-        self._check_ended()
-        if isinstance(name, str):
-            name = dns.name.from_text(name, None)
-        return self._name_exists(name)
-
     def update_serial(
         self,
         value: int = 1,
@@ -295,19 +288,6 @@ class Transaction:
         self._check_ended()
         return self._changed()
 
-    def commit(self) -> None:
-        """Commit the transaction.
-
-        Normally transactions are used as context managers and commit
-        or rollback automatically, but it may be done explicitly if needed.
-        A ``dns.transaction.Ended`` exception will be raised if you try
-        to use a transaction after it has been committed or rolled back.
-
-        Raises an exception if the commit fails (in which case the transaction
-        is also rolled back.
-        """
-        self._end(True)
-
     def rollback(self) -> None:
         """Rollback the transaction.
 
@@ -319,18 +299,6 @@ class Transaction:
         Rollback cannot otherwise fail.
         """
         self._end(False)
-
-    def check_put_rdataset(self, check: CheckPutRdatasetType) -> None:
-        """Call *check* before putting (storing) an rdataset.
-
-        The function is called with the transaction, the name, and the rdataset.
-
-        The check function may safely make non-mutating transaction method
-        calls, but behavior is undefined if mutating transaction methods are
-        called.  The check function should raise an exception if it objects to
-        the put, and otherwise should return ``None``.
-        """
-        self._check_put_rdataset.append(check)
 
     def check_delete_rdataset(self, check: CheckDeleteRdatasetType) -> None:
         """Call *check* before deleting an rdataset.
@@ -415,51 +383,6 @@ class Transaction:
             else:
                 # reraise
                 raise TypeError(f"{method}: expected more arguments")
-
-    def _add(self, replace, args):
-        if replace:
-            method = "replace()"
-        else:
-            method = "add()"
-        try:
-            args = collections.deque(args)
-            arg = args.popleft()
-            if isinstance(arg, str):
-                arg = dns.name.from_text(arg, None)
-            if isinstance(arg, dns.name.Name):
-                name = arg
-                rdataset = self._rdataset_from_args(method, False, args)
-            elif isinstance(arg, dns.rrset.RRset):
-                rrset = arg
-                name = rrset.name
-                # rrsets are also rdatasets, but they don't print the
-                # same and can't be stored in nodes, so convert.
-                rdataset = rrset.to_rdataset()
-            else:
-                raise TypeError(
-                    f"{method} requires a name or RRset as the first argument"
-                )
-            assert rdataset is not None  # for type checkers
-            if rdataset.rdclass != self.manager.get_class():
-                raise ValueError(f"{method} has objects of wrong RdataClass")
-            if rdataset.rdtype == dns.rdatatype.SOA:
-                (_, _, origin) = self._origin_information()
-                if name != origin:
-                    raise ValueError(f"{method} has non-origin SOA")
-            self._raise_if_not_empty(method, args)
-            if not replace:
-                existing = self._get_rdataset(name, rdataset.rdtype, rdataset.covers)
-                if existing is not None:
-                    if isinstance(existing, dns.rdataset.ImmutableRdataset):
-                        trds = dns.rdataset.Rdataset(
-                            existing.rdclass, existing.rdtype, existing.covers
-                        )
-                        trds.update(existing)
-                        existing = trds
-                    rdataset = existing.union(rdataset)
-            self._checked_put_rdataset(name, rdataset)
-        except IndexError:
-            raise TypeError(f"not enough parameters to {method}")
 
     def _delete(self, exact, args):
         if exact:
@@ -565,17 +488,6 @@ class Transaction:
             else:
                 self.rollback()
         return False
-
-    #
-    # This is the low level API, which must be implemented by subclasses
-    # of Transaction.
-    #
-
-    def _get_rdataset(self, name, rdtype, covers):
-        """Return the rdataset associated with *name*, *rdtype*, and *covers*,
-        or `None` if not found.
-        """
-        raise NotImplementedError  # pragma: no cover
 
     def _put_rdataset(self, name, rdataset):
         """Store the rdataset."""
