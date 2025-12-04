@@ -198,7 +198,7 @@ class GenericParam(Param):
 
 
 @dns.immutable.immutable
-class MandatoryParam(Param):
+class MandatoryParam():
     def __init__(self, keys):
         # check for duplicates
         keys = sorted([_validate_key(key)[0] for key in keys])
