@@ -482,6 +482,11 @@ class CookieOption(Option):
 class ReportChannelOption(Option):
     # RFC 9567
     def __init__(self, agent_domain: dns.name.Name):
+        """Initialize a REPORTCHANNEL option.
+
+        *agent_domain*, a ``dns.name.Name``, is the domain name where reports
+        should be sent.
+        """
         super().__init__(OptionType.REPORTCHANNEL)
         self.agent_domain = agent_domain
 
