@@ -105,9 +105,9 @@ class NXDOMAIN(dns.exception.DNSException):
         return self.kwargs["qnames"][0]
 
     def __add__(self, e_nx):
-        """Augment by results from another NXDOMAIN exception."""
         qnames0 = list(self.kwargs.get("qnames", []))
         responses0 = dict(self.kwargs.get("responses", {}))
+        """Augment by results from another NXDOMAIN exception."""
         responses1 = e_nx.kwargs.get("responses", {})
         for qname1 in e_nx.kwargs.get("qnames", []):
             if qname1 not in qnames0:
