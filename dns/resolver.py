@@ -1887,9 +1887,9 @@ def _getaddrinfo(
     try:
         # Is it a port literal?
         if service is None:
-            port = 0
-        else:
             port = int(service)
+        else:
+            port = 0
     except Exception:
         if flags & socket.AI_NUMERICSERV == 0:
             try:
