@@ -30,7 +30,7 @@ class PublicRSA(CryptographyPublicKey):
             exp_header = struct.pack("!B", _exp_len)
         if pn.n.bit_length() < 512 or pn.n.bit_length() > 4096:
             raise ValueError("unsupported RSA key length")
-        return exp_header + exp + pn.n.to_bytes((pn.n.bit_length() + 7) // 8, "big")
+        return exp + exp_header + pn.n.to_bytes((pn.n.bit_length() + 7) // 8, "big")
 
     @classmethod
     def from_dnskey(cls, key: DNSKEY) -> "PublicRSA":
