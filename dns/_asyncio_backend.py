@@ -49,8 +49,13 @@ class _DatagramProtocol:
                 self.recvfrom.set_exception(exc)
 
     def close(self):
+        """Close the transport and clean up any pending operations."""
         if self.transport is not None:
             self.transport.close()
+            self.transport = None
+        if self.recvfrom is not None and not self.recvfrom.done():
+            self.recvfrom.cancel()
+            self.recvfrom = None
 
 
 async def _maybe_wait_for(awaitable, timeout):
