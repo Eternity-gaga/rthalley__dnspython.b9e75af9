@@ -334,14 +334,10 @@ def _validate_signature(sig: bytes, data: bytes, key: DNSKEY) -> None:
     public_key.verify(sig, data)
 
 
-def _validate_rrsig(
-    rrset: Union[dns.rrset.RRset, Tuple[dns.name.Name, dns.rdataset.Rdataset]],
-    rrsig: RRSIG,
-    keys: Dict[dns.name.Name, Union[dns.node.Node, dns.rdataset.Rdataset]],
-    origin: Optional[dns.name.Name] = None,
-    now: Optional[float] = None,
-    policy: Optional[Policy] = None,
-) -> None:
+def _validate_rrsig(rrset: Union[dns.rrset.RRset, Tuple[dns.name.Name, dns.
+    rdataset.Rdataset]], rrsig: RRSIG, keys: Dict[dns.name.Name, Union[dns.
+    node.Node, dns.rdataset.Rdataset]], origin: Optional[dns.name.Name]=
+    None, now: Optional[float]=None, policy: Optional[Policy]=None) ->None:
     """Validate an RRset against a single signature rdata, throwing an
     exception if validation is not successful.
 
@@ -373,35 +369,34 @@ def _validate_rrsig(
     Raises ``UnsupportedAlgorithm`` if the algorithm is recognized by
     dnspython but not implemented.
     """
-
     if policy is None:
         policy = default_policy
-
-    candidate_keys = _find_candidate_keys(keys, rrsig)
-    if candidate_keys is None:
-        raise ValidationFailure("unknown key")
+    if not policy.ok_to_validate(rrsig):
+        raise DeniedByPolicy
 
     if now is None:
         now = time.time()
-    if rrsig.expiration < now:
-        raise ValidationFailure("expired")
-    if rrsig.inception > now:
-        raise ValidationFailure("not yet valid")
+    current_time = int(now)
+    if current_time < rrsig.inception:
+        raise ValidationFailure("signature is not yet valid")
+    if current_time > rrsig.expiration:
+        raise ValidationFailure("signature has expired")
 
-    data = _make_rrsig_signature_data(rrset, rrsig, origin)
+    candidate_keys = _find_candidate_keys(keys, rrsig)
+    if not candidate_keys:
+        raise ValidationFailure("no candidate keys found")
 
-    # pylint: disable=possibly-used-before-assignment
+    rrname, rdataset = _get_rrname_rdataset(rrset)
+    data = _make_rrsig_signature_data((rrname, rdataset), rrsig, origin)
+
     for candidate_key in candidate_keys:
-        if not policy.ok_to_validate(candidate_key):
-            continue
         try:
             _validate_signature(rrsig.signature, data, candidate_key)
             return
         except (InvalidSignature, ValidationFailure):
-            # this happens on an individual validation failure
-            continue
-    # nothing verified -- raise failure:
-    raise ValidationFailure("verify failure")
+            pass
+
+    raise ValidationFailure("no signature matched")
 
 
 def _validate(
