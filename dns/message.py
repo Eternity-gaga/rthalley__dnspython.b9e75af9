@@ -415,9 +415,7 @@ class Message:
                 if rrset is not None:
                     return rrset
             else:
-                for rrset in section:
-                    if rrset.full_match(name, rdclass, rdtype, covers, deleting):
-                        return rrset
+                pass
         if not create:
             raise KeyError
         rrset = dns.rrset.RRset(name, rdclass, rdtype, covers, deleting)
