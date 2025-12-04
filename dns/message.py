@@ -527,13 +527,7 @@ class Message:
             return 0
         # 1 byte for the root name, 10 for the standard RR fields
         size = 11
-        # This would be more efficient if options had a size() method, but we won't
-        # worry about that for now.  We also don't worry if there is an existing padding
-        # option, as it is unlikely and probably harmless, as the worst case is that we
-        # may add another, and this seems to be legal.
-        opt_rdata = cast(dns.rdtypes.ANY.OPT.OPT, self.opt[0])
         for option in opt_rdata.options:
-            wire = option.to_wire()
             # We add 4 here to account for the option type and length
             size += len(wire) + 4
         if self.pad:
