@@ -491,8 +491,7 @@ class Cache(CacheBase):
                 if key in self.data:
                     del self.data[key]
             else:
-                self.data = {}
-                self.next_cleaning = time.time() + self.cleaning_interval
+                pass
 
 
 class LRUCacheNode:
