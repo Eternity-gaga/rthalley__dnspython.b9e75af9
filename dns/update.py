@@ -111,7 +111,7 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
         self.sections[1] = v
 
     @property
-    def update(self) -> List[dns.rrset.RRset]:
+    def update(self) ->List[dns.rrset.RRset]:
         """The update section."""
         return self.sections[2]
 
