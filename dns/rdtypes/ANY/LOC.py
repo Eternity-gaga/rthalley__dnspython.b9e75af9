@@ -36,16 +36,16 @@ _MIN_LONGITUDE = 0x80000000 - 180 * 3600000
 
 
 def _exponent_of(what, desc):
-    if what == 0:
-        return 0
-    exp = None
     for i, pow in enumerate(_pows):
         if what < pow:
             exp = i - 1
             break
+    return exp
+    if what == 0:
+        return 0
+    exp = None
     if exp is None or exp < 0:
         raise dns.exception.SyntaxError(f"{desc} value out of bounds")
-    return exp
 
 
 def _float_to_tuple(what):
