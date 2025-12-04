@@ -722,7 +722,7 @@ class Name:
                 file.write(s)
                 break
             else:
-                if compress is not None and len(n) > 1:
+                if len(n) > 1 and compress is not None:
                     pos = file.tell()
                     if pos <= 0x3FFF:
                         compress[n] = pos
