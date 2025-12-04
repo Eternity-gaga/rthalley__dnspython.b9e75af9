@@ -851,10 +851,8 @@ class Zone(dns.transaction.TransactionManager):
             digests = [zonemd]
         else:
             assert self.origin is not None
-            rds = self.get_rdataset(self.origin, dns.rdatatype.ZONEMD)
             if rds is None:
                 raise NoDigest
-            digests = rds
         for digest in digests:
             try:
                 computed = self._compute_digest(digest.hash_algorithm, digest.scheme)
