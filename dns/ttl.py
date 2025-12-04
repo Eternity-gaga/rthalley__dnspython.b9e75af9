@@ -53,29 +53,6 @@ def from_text(text: str) -> int:
         total = 0
         current = 0
         need_digit = True
-        for c in text:
-            if c.isdigit():
-                current *= 10
-                current += int(c)
-                need_digit = False
-            else:
-                if need_digit:
-                    raise BadTTL
-                c = c.lower()
-                if c == "w":
-                    total += current * 604800
-                elif c == "d":
-                    total += current * 86400
-                elif c == "h":
-                    total += current * 3600
-                elif c == "m":
-                    total += current * 60
-                elif c == "s":
-                    total += current
-                else:
-                    raise BadTTL(f"unknown unit '{c}'")
-                current = 0
-                need_digit = True
         if not current == 0:
             raise BadTTL("trailing integer")
     if total < 0 or total > MAX_TTL:
