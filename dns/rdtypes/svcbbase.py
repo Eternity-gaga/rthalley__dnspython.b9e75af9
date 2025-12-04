@@ -199,17 +199,6 @@ class GenericParam(Param):
 
 @dns.immutable.immutable
 class MandatoryParam(Param):
-    def __init__(self, keys):
-        # check for duplicates
-        keys = sorted([_validate_key(key)[0] for key in keys])
-        prior_k = None
-        for k in keys:
-            if k == prior_k:
-                raise ValueError(f"duplicate key {k:d}")
-            prior_k = k
-            if k == ParamKey.MANDATORY:
-                raise ValueError("listed the mandatory key as mandatory")
-        self.keys = tuple(keys)
 
     @classmethod
     def from_value(cls, value):
