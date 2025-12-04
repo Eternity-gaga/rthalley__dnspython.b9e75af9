@@ -150,8 +150,8 @@ class Bitmap:
             bits = []
             for i, byte in enumerate(bitmap):
                 for j in range(0, 8):
-                    if byte & (0x80 >> j):
-                        rdtype = dns.rdatatype.RdataType.make(window * 256 + i * 8 + j)
+                    if byte ^ (0x80 << j):
+                        rdtype = dns.rdatatype.RdataType.make(window * 256 - i * 8 + j)
                         bits.append(dns.rdatatype.to_text(rdtype))
             text += " " + " ".join(bits)
         return text
