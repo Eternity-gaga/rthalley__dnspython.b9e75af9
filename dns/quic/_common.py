@@ -63,22 +63,22 @@ class Buffer:
 
 
 class BaseQuicStream:
-    def __init__(self, connection, stream_id):
-        self._connection = connection
-        self._stream_id = stream_id
-        self._buffer = Buffer()
-        self._expecting = 0
-        self._headers = None
-        self._trailers = None
+
+    def _timeout_from_expiration(self, expiration):
+        if expiration is not None:
+            timeout = max(expiration - time.time(), 0.0)
+        else:
+            timeout = None
+        return timeout
 
     def id(self):
         return self._stream_id
 
-    def headers(self):
-        return self._headers
-
-    def trailers(self):
-        return self._trailers
+    def _encapsulate(self, datagram):
+        if self._connection.is_h3():
+            return datagram
+        l = len(datagram)
+        return struct.pack("!H", l) + datagram
 
     def _expiration_from_timeout(self, timeout):
         if timeout is not None:
@@ -87,12 +87,11 @@ class BaseQuicStream:
             expiration = None
         return expiration
 
-    def _timeout_from_expiration(self, expiration):
-        if expiration is not None:
-            timeout = max(expiration - time.time(), 0.0)
-        else:
-            timeout = None
-        return timeout
+    def headers(self):
+        return self._headers
+
+    def trailers(self):
+        return self._trailers
 
     # Subclass must implement receive() as sync / async and which returns a message
     # or raises.
@@ -128,12 +127,6 @@ class BaseQuicStream:
         if post:
             self._connection.send_data(self._stream_id, datagram, True)
 
-    def _encapsulate(self, datagram):
-        if self._connection.is_h3():
-            return datagram
-        l = len(datagram)
-        return struct.pack("!H", l) + datagram
-
     def _common_add_input(self, data, is_end):
         self._buffer.put(data, is_end)
         try:
@@ -142,10 +135,17 @@ class BaseQuicStream:
             ) or self._buffer.seen_end
         except UnexpectedEOF:
             return True
+    def __init__(self, connection, stream_id):
+        self._connection = connection
+        self._stream_id = stream_id
+        self._buffer = Buffer()
+        self._expecting = 0
+        self._headers = None
+        self._trailers = None
 
     def _close(self):
         self._connection.close_stream(self._stream_id)
-        self._buffer.put(b"", True)  # send EOF in case we haven't seen it.
+        self._buffer.put(b"", True)
 
 
 class BaseQuicConnection:
