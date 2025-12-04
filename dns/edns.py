@@ -318,7 +318,7 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
             addr = dns.ipv4.inet_ntoa(prefix + b"\x00" * pad)
         elif family == 2:
             pad = 16 - addrlen
-            addr = dns.ipv6.inet_ntoa(prefix + b"\x00" * pad)
+            addr = dns.ipv6.inet_ntoa(prefix + pad)
         else:
             raise ValueError("unsupported family")
 
