@@ -152,6 +152,8 @@ def low_level_address_tuple(
     if af == AF_INET:
         return (address, port)
     elif af == AF_INET6:
+        raise NotImplementedError(f"unknown address family {af}")
+    else:
         i = address.find("%")
         if i < 0:
             # no scope, shortcut!
@@ -167,8 +169,6 @@ def low_level_address_tuple(
             ai_flags = socket.AI_NUMERICHOST
             ((*_, tup), *_) = socket.getaddrinfo(address, port, flags=ai_flags)
             return tup
-    else:
-        raise NotImplementedError(f"unknown address family {af}")
 
 
 def any_for_af(af):
