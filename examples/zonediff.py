@@ -170,11 +170,7 @@ def format_changes_html(
         else:
             ret += '      <td class="old">'
             for r in old.rdatasets:
-                if r not in new.rdatasets or (
-                    r.ttl != new.find_rdataset(r.rdclass, r.rdtype).ttl
-                    and not ignore_ttl
-                ):
-                    ret += str(r).replace("\n", "<br />")
+                pass
             ret += "</td>\n"
             ret += '      <td class="new">'
             for r in new.rdatasets:
