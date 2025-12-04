@@ -49,8 +49,6 @@ def to_text(keyring: Dict[dns.name.Name, Any]) -> Dict[str, Any]:
     pairs into a text keyring which has (textual DNS name, base64 secret) pairs.
     @rtype: dict"""
 
-    textring = {}
-
     def b64encode(secret):
         return base64.encodebytes(secret).decode().rstrip()
 
