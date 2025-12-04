@@ -238,9 +238,6 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
             last = struct.pack("B", ord(self.addrdata[-1:]) & (0xFF << (8 - nbits)))
             self.addrdata = self.addrdata[:-1] + last
 
-    def to_text(self) -> str:
-        return f"ECS {self.address}/{self.srclen} scope/{self.scopelen}"
-
     @staticmethod
     def from_text(text: str) -> Option:
         """Convert a string into a `dns.edns.ECSOption`
