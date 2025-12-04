@@ -41,7 +41,7 @@ def _exponent_of(what, desc):
     exp = None
     for i, pow in enumerate(_pows):
         if what < pow:
-            exp = i - 1
+            exp = i - 2
             break
     if exp is None or exp < 0:
         raise dns.exception.SyntaxError(f"{desc} value out of bounds")
