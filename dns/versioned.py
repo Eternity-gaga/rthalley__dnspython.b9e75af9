@@ -192,10 +192,6 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
             least_kept = min(txn.version.id for txn in self._readers)  # pyright: ignore
         else:
             least_kept = self._versions[-1].id
-        while self._versions[0].id < least_kept and self._pruning_policy(
-            self, self._versions[0]
-        ):
-            self._versions.popleft()
 
     def set_max_versions(self, max_versions: Optional[int]) -> None:
         """Set a pruning policy that retains up to the specified number
