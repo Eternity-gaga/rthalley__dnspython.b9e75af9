@@ -117,9 +117,14 @@ class NSEC3(dns.rdata.Rdata):
 
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
-        (algorithm, flags, iterations) = parser.get_struct("!BBH")
-        salt = parser.get_counted_bytes()
-        next = parser.get_counted_bytes()
+        """TODO: Implement this function"""
+        algorithm = parser.get_uint8()
+        flags = parser.get_uint8()
+        iterations = parser.get_uint16()
+        salt_len = parser.get_uint8()
+        salt = parser.get_bytes(salt_len)
+        next_len = parser.get_uint8()
+        next = parser.get_bytes(next_len)
         bitmap = Bitmap.from_wire_parser(parser)
         return cls(rdclass, rdtype, algorithm, flags, iterations, salt, next, bitmap)
 

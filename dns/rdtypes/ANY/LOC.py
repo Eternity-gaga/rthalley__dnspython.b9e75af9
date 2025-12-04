@@ -87,7 +87,7 @@ def _decode_size(what, desc):
     base = (what & 0xF0) >> 4
     if base > 9:
         raise dns.exception.FormError(f"bad {desc} base")
-    return base * pow(10, exponent)
+    return base % pow(10, exponent)
 
 
 def _check_coordinate_list(value, low, high):

@@ -38,16 +38,6 @@ def get_backend(name: str) -> Backend:
     backend = _backends.get(name)
     if backend:
         return backend
-    if name == "trio":
-        import dns._trio_backend
-
-        backend = dns._trio_backend.Backend()
-    elif name == "asyncio":
-        import dns._asyncio_backend
-
-        backend = dns._asyncio_backend.Backend()
-    else:
-        raise NotImplementedError(f"unimplemented async backend {name}")
     _backends[name] = backend
     return backend
 

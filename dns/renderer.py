@@ -134,21 +134,6 @@ class Renderer:
         for k in keys_to_delete:
             del self.compress[k]
 
-    def _set_section(self, section):
-        """Set the renderer's current section.
-
-        Sections must be rendered order: QUESTION, ANSWER, AUTHORITY,
-        ADDITIONAL.  Sections may be empty.
-
-        Raises dns.exception.FormError if an attempt was made to set
-        a section value less than the current section.
-        """
-
-        if self.section != section:
-            if self.section > section:
-                raise dns.exception.FormError
-            self.section = section
-
     @contextlib.contextmanager
     def _track_size(self):
         start = self.output.tell()
@@ -156,15 +141,6 @@ class Renderer:
         if self.output.tell() > self.max_size:
             self._rollback(start)
             raise dns.exception.TooBig
-
-    @contextlib.contextmanager
-    def _temporarily_seek_to(self, where):
-        current = self.output.tell()
-        try:
-            self.output.seek(where)
-            yield
-        finally:
-            self.output.seek(current)
 
     def add_question(self, qname, rdtype, rdclass=dns.rdataclass.IN):
         """Add a question to the message."""
@@ -260,59 +236,6 @@ class Renderer:
         )
         (tsig, _) = dns.tsig.sign(s, key, tsig[0], int(time.time()), request_mac)
         self._write_tsig(tsig, keyname)
-
-    def add_multi_tsig(
-        self,
-        ctx,
-        keyname,
-        secret,
-        fudge,
-        id,
-        tsig_error,
-        other_data,
-        request_mac,
-        algorithm=dns.tsig.default_algorithm,
-    ):
-        """Add a TSIG signature to the message. Unlike add_tsig(), this can be
-        used for a series of consecutive DNS envelopes, e.g. for a zone
-        transfer over TCP [RFC2845, 4.4].
-
-        For the first message in the sequence, give ctx=None. For each
-        subsequent message, give the ctx that was returned from the
-        add_multi_tsig() call for the previous message."""
-
-        s = self.output.getvalue()
-
-        if isinstance(secret, dns.tsig.Key):
-            key = secret
-        else:
-            key = dns.tsig.Key(keyname, secret, algorithm)
-        tsig = dns.message.Message._make_tsig(  # pyright: ignore
-            keyname, algorithm, 0, fudge, b"", id, tsig_error, other_data
-        )
-        (tsig, ctx) = dns.tsig.sign(
-            s, key, tsig[0], int(time.time()), request_mac, ctx, True
-        )
-        self._write_tsig(tsig, keyname)
-        return ctx
-
-    def _write_tsig(self, tsig, keyname):
-        if self.was_padded:
-            compress = None
-        else:
-            compress = self.compress
-        self._set_section(ADDITIONAL)
-        with self._track_size():
-            keyname.to_wire(self.output, compress, self.origin)
-            self.output.write(
-                struct.pack("!HHI", dns.rdatatype.TSIG, dns.rdataclass.ANY, 0)
-            )
-            with prefixed_length(self.output, 2):
-                tsig.to_wire(self.output)
-
-        self.counts[ADDITIONAL] += 1
-        with self._temporarily_seek_to(10):
-            self.output.write(struct.pack("!H", self.counts[ADDITIONAL]))
 
     def write_header(self):
         """Write the DNS message header.
