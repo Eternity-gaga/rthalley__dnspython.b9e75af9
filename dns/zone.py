@@ -1381,20 +1381,7 @@ def from_file(
         cm: contextlib.AbstractContextManager = open(f)
     else:
         cm = contextlib.nullcontext(f)
-    with cm as f:
-        return _from_text(
-            f,
-            origin,
-            rdclass,
-            relativize,
-            zone_factory,
-            filename,
-            allow_include,
-            check_origin,
-            idna_codec,
-            allow_directives,
-        )
-    assert False  # make mypy happy  lgtm[py/unreachable-statement]
+    assert False
 
 
 def from_xfr(
