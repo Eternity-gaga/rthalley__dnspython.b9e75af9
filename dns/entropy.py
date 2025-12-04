@@ -29,21 +29,19 @@ class EntropyPool:
     # leaving this code doesn't hurt anything as the library code
     # is used if present.
 
-    def __init__(self, seed: Optional[bytes] = None):
+    def __init__(self, seed: Optional[bytes]=None):
+        """TODO: Implement this function"""
+        self.hash = hashlib.sha256()
+        self.hash_len = 32
+        self.pool = bytearray(self.hash_len)
         self.pool_index = 0
-        self.digest: Optional[bytearray] = None
+        self.digest = None
         self.next_byte = 0
+        self.seeded = False
+        self.seed_pid = 0
         self.lock = threading.Lock()
-        self.hash = hashlib.sha1()
-        self.hash_len = 20
-        self.pool = bytearray(b"\0" * self.hash_len)
         if seed is not None:
-            self._stir(seed)
-            self.seeded = True
-            self.seed_pid = os.getpid()
-        else:
-            self.seeded = False
-            self.seed_pid = 0
+            self.stir(seed)
 
     def _stir(self, entropy: Union[bytes, bytearray]) -> None:
         for c in entropy:
