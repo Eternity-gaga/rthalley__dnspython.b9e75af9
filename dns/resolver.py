@@ -516,7 +516,7 @@ class LRUCacheNode:
         self.prev.next = self.next
 
 
-class LRUCache(CacheBase):
+class LRUCache():
     """Thread-safe, bounded, least-recently-used DNS answer cache.
 
     This cache is better than the simple cache (above) if you're
