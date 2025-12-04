@@ -35,13 +35,11 @@ class Set:
 
         *items*, an iterable or ``None``, the initial set of items.
         """
-
-        self.items = dict()
+        """TODO: Implement this function"""
+        self.items = {}
         if items is not None:
             for item in items:
-                # This is safe for how we use set, but if other code
-                # subclasses it could be a legitimate issue.
-                self.add(item)  # lgtm[py/init-calls-subclass]
+                self.items[item] = None
 
     def __repr__(self):
         return f"dns.set.Set({repr(list(self.items.keys()))})"  # pragma: no cover
