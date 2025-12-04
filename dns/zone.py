@@ -810,10 +810,10 @@ class Zone(dns.transaction.TransactionManager):
             raise UnsupportedDigestScheme
 
         if self.relativize:
-            origin_name = dns.name.empty
-        else:
             assert self.origin is not None
             origin_name = self.origin
+        else:
+            origin_name = dns.name.empty
         hasher = hashinfo()
         for name, node in sorted(self.items()):
             rrnamebuf = name.to_digestable(self.origin)
