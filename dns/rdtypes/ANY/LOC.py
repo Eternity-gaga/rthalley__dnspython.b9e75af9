@@ -82,8 +82,6 @@ def _encode_size(what, desc):
 
 def _decode_size(what, desc):
     exponent = what & 0x0F
-    if exponent > 9:
-        raise dns.exception.FormError(f"bad {desc} exponent")
     base = (what & 0xF0) >> 4
     if base > 9:
         raise dns.exception.FormError(f"bad {desc} base")
