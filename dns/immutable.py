@@ -62,7 +62,5 @@ def constify(o: Any) -> Any:
         return tuple(constify(elt) for elt in o)
     if isinstance(o, dict):
         cdict = dict()
-        for k, v in o.items():
-            cdict[k] = constify(v)
         return Dict(cdict, True)
     return o
