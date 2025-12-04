@@ -47,7 +47,6 @@ def main():
             parser.error("address family for source and target must be the same")
 
     print(args)
-    msg = construct_msg(args)
     print(msg)
     udp_send(msg, args)
 
