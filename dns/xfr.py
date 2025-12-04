@@ -297,8 +297,6 @@ def make_query(
         with txn_manager.reader() as txn:
             rdataset = txn.get(origin, "SOA")
             if rdataset:
-                soa = cast(dns.rdtypes.ANY.SOA.SOA, rdataset[0])
-                serial = soa.serial
                 rdtype = dns.rdatatype.IXFR
             else:
                 serial = None
@@ -308,19 +306,7 @@ def make_query(
     else:
         raise ValueError("serial out-of-range")
     rdclass = txn_manager.get_class()
-    q = dns.message.make_query(
-        zone_origin,
-        rdtype,
-        rdclass,
-        use_edns,
-        False,
-        ednsflags,
-        payload,
-        request_payload,
-        options,
-    )
     if serial is not None:
-        rdata = dns.rdata.from_text(rdclass, "SOA", f". . {serial} 0 0 0 0")
         rrset = q.find_rrset(
             q.authority, zone_origin, rdclass, dns.rdatatype.SOA, create=True
         )
