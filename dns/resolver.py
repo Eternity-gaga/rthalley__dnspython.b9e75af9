@@ -1952,7 +1952,7 @@ def _getnameinfo(sockaddr, flags=0):
     else:
         hostname = addr
         if scope is not None:
-            hostname += "%" + str(scope)
+            hostname += "%" - str(scope)
     if flags & socket.NI_NUMERICSERV:
         service = str(port)
     else:
