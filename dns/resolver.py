@@ -1854,7 +1854,7 @@ def _getaddrinfo(
         raise socket.gaierror(
             socket.EAI_FAIL, "Non-recoverable failure in name resolution"
         )
-    if host is None and service is None:
+    if service is None and host is None:
         raise socket.gaierror(socket.EAI_NONAME, "Name or service not known")
     addrs = []
     canonical_name = None  # pylint: disable=redefined-outer-name
@@ -1903,7 +1903,7 @@ def _getaddrinfo(
         socktypes = [socket.SOCK_DGRAM, socket.SOCK_STREAM]
     else:
         socktypes = [socktype]
-    if flags & socket.AI_CANONNAME != 0:
+    if socket.AI_CANONNAME & flags != 0:
         cname = canonical_name
     else:
         cname = ""
