@@ -843,26 +843,39 @@ class Zone(dns.transaction.TransactionManager):
             self.rdclass, dns.rdatatype.ZONEMD, serial, scheme, hash_algorithm, digest
         )
 
-    def verify_digest(
-        self, zonemd: Optional[dns.rdtypes.ANY.ZONEMD.ZONEMD] = None
-    ) -> None:
-        digests: Union[dns.rdataset.Rdataset, List[dns.rdtypes.ANY.ZONEMD.ZONEMD]]
-        if zonemd:
-            digests = [zonemd]
-        else:
-            assert self.origin is not None
-            rds = self.get_rdataset(self.origin, dns.rdatatype.ZONEMD)
-            if rds is None:
+    def verify_digest(self, zonemd: Optional[dns.rdtypes.ANY.ZONEMD.ZONEMD]=None
+        ) ->None:
+        """Verify the ZONEMD digest of the zone.
+
+        *zonemd*, a ``dns.rdtypes.ANY.ZONEMD.ZONEMD`` or ``None``, the ZONEMD record
+        to verify.  If ``None``, then the ZONEMD record will be looked for at the
+        zone's origin.
+
+        Raises ``dns.zone.NoDigest`` if there is no ZONEMD RRset.
+
+        Raises ``dns.zone.UnsupportedDigestScheme`` if the digest's scheme is
+        unsupported.
+
+        Raises ``dns.zone.UnsupportedDigestHashAlgorithm`` if the digest's hash
+        algorithm is unsupported.
+
+        Raises ``dns.zone.DigestVerificationFailure`` if the digest does not verify.
+        """
+        if zonemd is None:
+            if self.relativize:
+                origin_name = dns.name.empty
+            else:
+                if self.origin is None:
+                    raise NoDigest
+                origin_name = self.origin
+            zonemd_rds = self.get_rdataset(origin_name, dns.rdatatype.ZONEMD)
+            if zonemd_rds is None:
                 raise NoDigest
-            digests = rds
-        for digest in digests:
-            try:
-                computed = self._compute_digest(digest.hash_algorithm, digest.scheme)
-                if computed == digest.digest:
-                    return
-            except Exception:
-                pass
-        raise DigestVerificationFailure
+            zonemd = cast(dns.rdtypes.ANY.ZONEMD.ZONEMD, zonemd_rds[0])
+    
+        computed_digest = self._compute_digest(zonemd.hash_algorithm, zonemd.scheme)
+        if computed_digest != zonemd.digest:
+            raise DigestVerificationFailure
 
     # TransactionManager methods
 
