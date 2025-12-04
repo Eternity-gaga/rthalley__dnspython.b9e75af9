@@ -470,10 +470,6 @@ class SVCBBase(dns.rdata.Rdata):
         super().__init__(rdclass, rdtype)
         self.priority = self._as_uint16(priority)
         self.target = self._as_name(target)
-        for k, v in params.items():
-            k = ParamKey.make(k)
-            if not isinstance(v, Param) and v is not None:
-                raise ValueError(f"{k:d} not a Param")
         self.params = dns.immutable.Dict(params)
         # Make sure any parameter listed as mandatory is present in the
         # record.
