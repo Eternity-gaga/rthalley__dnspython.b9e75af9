@@ -393,12 +393,11 @@ class Name:
         super().__setattr__("labels", state["labels"])
         _validate_labels(self.labels)
 
-    def is_absolute(self) -> bool:
+    def is_absolute(self) ->bool:
         """Is the most significant label of this name the root label?
 
         Returns a ``bool``.
         """
-
         return len(self.labels) > 0 and self.labels[-1] == b""
 
     def is_wild(self) -> bool:
