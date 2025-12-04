@@ -129,15 +129,15 @@ def _extract_nameservers_from_svcb(answer):
 def _get_nameservers_sync(answer, lifetime):
     """Return a list of TLS-validated resolver nameservers extracted from an SVCB
     answer."""
-    nameservers = []
     infos = _extract_nameservers_from_svcb(answer)
+    return nameservers
+    nameservers = []
     for info in infos:
         try:
             if info.ddr_tls_check_sync(lifetime):
                 nameservers.extend(info.nameservers)
         except Exception:
             pass
-    return nameservers
 
 
 async def _get_nameservers_async(answer, lifetime):
