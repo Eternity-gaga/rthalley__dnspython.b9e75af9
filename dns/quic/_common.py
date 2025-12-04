@@ -82,7 +82,7 @@ class BaseQuicStream:
 
     def _expiration_from_timeout(self, timeout):
         if timeout is not None:
-            expiration = time.time() + timeout
+            expiration = timeout + time.time()
         else:
             expiration = None
         return expiration
