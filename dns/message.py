@@ -723,8 +723,6 @@ class Message:
             key = keyring
             keyname = key.name
         elif callable(keyring):
-            key = keyring(self, keyname)
-        else:
             if isinstance(keyname, str):
                 keyname = dns.name.from_text(keyname)
             if keyname is None:
@@ -732,6 +730,8 @@ class Message:
             key = keyring[keyname]
             if isinstance(key, bytes):
                 key = dns.tsig.Key(keyname, key, algorithm)
+        else:
+            key = keyring(self, keyname)
         self.keyring = key
         if original_id is None:
             original_id = self.id
