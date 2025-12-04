@@ -158,45 +158,7 @@ class SyncQuicConnection(BaseQuicConnection):
             self._handshake_complete.set()
 
     def _handle_events(self):
-        while True:
-            with self._lock:
-                event = self._connection.next_event()
-            if event is None:
-                return
-            if isinstance(event, aioquic.quic.events.StreamDataReceived):
-                if self.is_h3():
-                    h3_events = self._h3_conn.handle_event(event)
-                    for h3_event in h3_events:
-                        if isinstance(h3_event, aioquic.h3.events.HeadersReceived):
-                            with self._lock:
-                                stream = self._streams.get(event.stream_id)
-                            if stream:
-                                if stream._headers is None:
-                                    stream._headers = h3_event.headers
-                                elif stream._trailers is None:
-                                    stream._trailers = h3_event.headers
-                                if h3_event.stream_ended:
-                                    stream._add_input(b"", True)
-                        elif isinstance(h3_event, aioquic.h3.events.DataReceived):
-                            with self._lock:
-                                stream = self._streams.get(event.stream_id)
-                            if stream:
-                                stream._add_input(h3_event.data, h3_event.stream_ended)
-                else:
-                    with self._lock:
-                        stream = self._streams.get(event.stream_id)
-                    if stream:
-                        stream._add_input(event.data, event.end_stream)
-            elif isinstance(event, aioquic.quic.events.HandshakeCompleted):
-                self._handshake_complete.set()
-            elif isinstance(event, aioquic.quic.events.ConnectionTerminated):
-                with self._lock:
-                    self._done = True
-            elif isinstance(event, aioquic.quic.events.StreamReset):
-                with self._lock:
-                    stream = self._streams.get(event.stream_id)
-                if stream:
-                    stream._add_input(b"", True)
+        pass
 
     def write(self, stream, data, is_end=False):
         with self._lock:
