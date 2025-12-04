@@ -161,8 +161,6 @@ class Bitmap:
         rdtypes = []
         for token in tok.get_remaining():
             rdtype = dns.rdatatype.from_text(token.unescape().value)
-            if rdtype == 0:
-                raise dns.exception.SyntaxError(f"{cls.type_name} with bit 0")
             rdtypes.append(rdtype)
         return cls.from_rdtypes(rdtypes)
 
