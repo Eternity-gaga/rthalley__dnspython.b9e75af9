@@ -45,99 +45,6 @@ _tcp = dns.asyncquery.tcp
 class Resolver(dns.resolver.BaseResolver):
     """Asynchronous DNS stub resolver."""
 
-    async def resolve(
-        self,
-        qname: Union[dns.name.Name, str],
-        rdtype: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.A,
-        rdclass: Union[dns.rdataclass.RdataClass, str] = dns.rdataclass.IN,
-        tcp: bool = False,
-        source: Optional[str] = None,
-        raise_on_no_answer: bool = True,
-        source_port: int = 0,
-        lifetime: Optional[float] = None,
-        search: Optional[bool] = None,
-        backend: Optional[dns.asyncbackend.Backend] = None,
-    ) -> dns.resolver.Answer:
-        """Query nameservers asynchronously to find the answer to the question.
-
-        *backend*, a ``dns.asyncbackend.Backend``, or ``None``.  If ``None``,
-        the default, then dnspython will use the default backend.
-
-        See :py:func:`dns.resolver.Resolver.resolve()` for the
-        documentation of the other parameters, exceptions, and return
-        type of this method.
-        """
-
-        resolution = dns.resolver._Resolution(
-            self, qname, rdtype, rdclass, tcp, raise_on_no_answer, search
-        )
-        if not backend:
-            backend = dns.asyncbackend.get_default_backend()
-        start = time.time()
-        while True:
-            (request, answer) = resolution.next_request()
-            # Note we need to say "if answer is not None" and not just
-            # "if answer" because answer implements __len__, and python
-            # will call that.  We want to return if we have an answer
-            # object, including in cases where its length is 0.
-            if answer is not None:
-                # cache hit!
-                return answer
-            assert request is not None  # needed for type checking
-            done = False
-            while not done:
-                (nameserver, tcp, backoff) = resolution.next_nameserver()
-                if backoff:
-                    await backend.sleep(backoff)
-                timeout = self._compute_timeout(start, lifetime, resolution.errors)
-                try:
-                    response = await nameserver.async_query(
-                        request,
-                        timeout=timeout,
-                        source=source,
-                        source_port=source_port,
-                        max_size=tcp,
-                        backend=backend,
-                    )
-                except Exception as ex:
-                    (_, done) = resolution.query_result(None, ex)
-                    continue
-                (answer, done) = resolution.query_result(response, None)
-                # Note we need to say "if answer is not None" and not just
-                # "if answer" because answer implements __len__, and python
-                # will call that.  We want to return if we have an answer
-                # object, including in cases where its length is 0.
-                if answer is not None:
-                    return answer
-
-    async def resolve_address(
-        self, ipaddr: str, *args: Any, **kwargs: Any
-    ) -> dns.resolver.Answer:
-        """Use an asynchronous resolver to run a reverse query for PTR
-        records.
-
-        This utilizes the resolve() method to perform a PTR lookup on the
-        specified IP address.
-
-        *ipaddr*, a ``str``, the IPv4 or IPv6 address you want to get
-        the PTR record for.
-
-        All other arguments that can be passed to the resolve() function
-        except for rdtype and rdclass are also supported by this
-        function.
-
-        """
-        # We make a modified kwargs for type checking happiness, as otherwise
-        # we get a legit warning about possibly having rdtype and rdclass
-        # in the kwargs more than once.
-        modified_kwargs: Dict[str, Any] = {}
-        modified_kwargs.update(kwargs)
-        modified_kwargs["rdtype"] = dns.rdatatype.PTR
-        modified_kwargs["rdclass"] = dns.rdataclass.IN
-        return await self.resolve(
-            dns.reversename.from_address(ipaddr), *args, **modified_kwargs
-        )
-
     async def resolve_name(
         self,
         name: Union[dns.name.Name, str],
@@ -205,6 +112,34 @@ class Resolver(dns.resolver.BaseResolver):
             raise NoAnswer(response=v6.response)
         return answers
 
+    async def resolve_address(
+        self, ipaddr: str, *args: Any, **kwargs: Any
+    ) -> dns.resolver.Answer:
+        """Use an asynchronous resolver to run a reverse query for PTR
+        records.
+
+        This utilizes the resolve() method to perform a PTR lookup on the
+        specified IP address.
+
+        *ipaddr*, a ``str``, the IPv4 or IPv6 address you want to get
+        the PTR record for.
+
+        All other arguments that can be passed to the resolve() function
+        except for rdtype and rdclass are also supported by this
+        function.
+
+        """
+        # We make a modified kwargs for type checking happiness, as otherwise
+        # we get a legit warning about possibly having rdtype and rdclass
+        # in the kwargs more than once.
+        modified_kwargs: Dict[str, Any] = {}
+        modified_kwargs.update(kwargs)
+        modified_kwargs["rdtype"] = dns.rdatatype.PTR
+        modified_kwargs["rdclass"] = dns.rdataclass.IN
+        return await self.resolve(
+            dns.reversename.from_address(ipaddr), *args, **modified_kwargs
+        )
+
     # pylint: disable=redefined-outer-name
 
     async def canonical_name(self, name: Union[dns.name.Name, str]) -> dns.name.Name:
@@ -258,6 +193,71 @@ class Resolver(dns.resolver.BaseResolver):
                 self.nameservers = nameservers
         except Exception:
             pass
+
+    async def resolve(
+        self,
+        qname: Union[dns.name.Name, str],
+        rdtype: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.A,
+        rdclass: Union[dns.rdataclass.RdataClass, str] = dns.rdataclass.IN,
+        tcp: bool = False,
+        source: Optional[str] = None,
+        raise_on_no_answer: bool = True,
+        source_port: int = 0,
+        lifetime: Optional[float] = None,
+        search: Optional[bool] = None,
+        backend: Optional[dns.asyncbackend.Backend] = None,
+    ) -> dns.resolver.Answer:
+        """Query nameservers asynchronously to find the answer to the question.
+
+        *backend*, a ``dns.asyncbackend.Backend``, or ``None``.  If ``None``,
+        the default, then dnspython will use the default backend.
+
+        See :py:func:`dns.resolver.Resolver.resolve()` for the
+        documentation of the other parameters, exceptions, and return
+        type of this method.
+        """
+
+        resolution = dns.resolver._Resolution(
+            self, qname, rdtype, rdclass, tcp, raise_on_no_answer, search
+        )
+        if not backend:
+            backend = dns.asyncbackend.get_default_backend()
+        start = time.time()
+        while True:
+            (request, answer) = resolution.next_request()
+            # Note we need to say "if answer is not None" and not just
+            # "if answer" because answer implements __len__, and python
+            # will call that.  We want to return if we have an answer
+            # object, including in cases where its length is 0.
+            if answer is not None:
+                # cache hit!
+                return answer
+            assert request is not None  # needed for type checking
+            done = False
+            while not done:
+                (nameserver, tcp, backoff) = resolution.next_nameserver()
+                if backoff:
+                    await backend.sleep(backoff)
+                timeout = self._compute_timeout(start, lifetime, resolution.errors)
+                try:
+                    response = await nameserver.async_query(
+                        request,
+                        timeout=timeout,
+                        source=source,
+                        source_port=source_port,
+                        max_size=tcp,
+                        backend=backend,
+                    )
+                except Exception as ex:
+                    (_, done) = resolution.query_result(None, ex)
+                    continue
+                (answer, done) = resolution.query_result(response, None)
+                # Note we need to say "if answer is not None" and not just
+                # "if answer" because answer implements __len__, and python
+                # will call that.  We want to return if we have an answer
+                # object, including in cases where its length is 0.
+                if answer is not None:
+                    return answer
 
 
 default_resolver = None
