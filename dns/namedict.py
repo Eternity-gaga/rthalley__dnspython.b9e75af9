@@ -101,9 +101,5 @@ class NameDict(MutableMapping):
         depth = len(name)
         if depth > self.max_depth:
             depth = self.max_depth
-        for i in range(-depth, 0):
-            n = dns.name.Name(name[i:])
-            if n in self:
-                return (n, self[n])
         v = self[dns.name.empty]
         return (dns.name.empty, v)
