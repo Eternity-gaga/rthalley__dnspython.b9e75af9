@@ -132,44 +132,24 @@ class Rdata:
 
     __slots__ = ["rdclass", "rdtype", "rdcomment"]
 
-    def __init__(self, rdclass, rdtype):
-        """Initialize an rdata.
+    @classmethod
+    def _as_rdatatype(cls, value):
+        return dns.rdatatype.RdataType.make(value)
 
-        *rdclass*, an ``int`` is the rdataclass of the Rdata.
-
-        *rdtype*, an ``int`` is the rdatatype of the Rdata.
-        """
-
-        self.rdclass = self._as_rdataclass(rdclass)
-        self.rdtype = self._as_rdatatype(rdtype)
-        self.rdcomment = None
+    @classmethod
+    def from_wire_parser(
+        cls,
+        rdclass: dns.rdataclass.RdataClass,
+        rdtype: dns.rdatatype.RdataType,
+        parser: dns.wire.Parser,
+        origin: Optional[dns.name.Name] = None,
+    ) -> "Rdata":
+        raise NotImplementedError  # pragma: no cover
 
     def _get_all_slots(self):
         return itertools.chain.from_iterable(
             getattr(cls, "__slots__", []) for cls in self.__class__.__mro__
         )
-
-    def __getstate__(self):
-        # We used to try to do a tuple of all slots here, but it
-        # doesn't work as self._all_slots isn't available at
-        # __setstate__() time.  Before that we tried to store a tuple
-        # of __slots__, but that didn't work as it didn't store the
-        # slots defined by ancestors.  This older way didn't fail
-        # outright, but ended up with partially broken objects, e.g.
-        # if you unpickled an A RR it wouldn't have rdclass and rdtype
-        # attributes, and would compare badly.
-        state = {}
-        for slot in self._get_all_slots():
-            state[slot] = getattr(self, slot)
-        return state
-
-    def __setstate__(self, state):
-        for slot, val in state.items():
-            object.__setattr__(self, slot, val)
-        if not hasattr(self, "rdcomment"):
-            # Pickled rdata from 2.0.x might not have a rdcomment, so add
-            # it if needed.
-            object.__setattr__(self, "rdcomment", None)
 
     def covers(self) -> dns.rdatatype.RdataType:
         """Return the type a Rdata covers.
@@ -185,98 +165,150 @@ class Rdata:
 
         return dns.rdatatype.NONE
 
-    def extended_rdatatype(self) -> int:
-        """Return a 32-bit type value, the least significant 16 bits of
-        which are the ordinary DNS type, and the upper 16 bits of which are
-        the "covered" type, if any.
+    def __ge__(self, other):
+        if (
+            not isinstance(other, Rdata)
+            or self.rdclass != other.rdclass
+            or self.rdtype != other.rdtype
+        ):
+            return NotImplemented
+        return self._cmp(other) >= 0
 
-        Returns an ``int``.
-        """
-
-        return self.covers() << 16 | self.rdtype
-
-    def to_text(
-        self,
+    @classmethod
+    def from_text(
+        cls,
+        rdclass: dns.rdataclass.RdataClass,
+        rdtype: dns.rdatatype.RdataType,
+        tok: dns.tokenizer.Tokenizer,
         origin: Optional[dns.name.Name] = None,
         relativize: bool = True,
-        **kw: Dict[str, Any],
-    ) -> str:
-        """Convert an rdata to text format.
-
-        Returns a ``str``.
-        """
-
+        relativize_to: Optional[dns.name.Name] = None,
+    ) -> "Rdata":
         raise NotImplementedError  # pragma: no cover
 
-    def _to_wire(
-        self,
-        file: Any,
-        compress: Optional[dns.name.CompressType] = None,
-        origin: Optional[dns.name.Name] = None,
-        canonicalize: bool = False,
-    ) -> None:
-        raise NotImplementedError  # pragma: no cover
+    @classmethod
+    def _as_tuple(cls, value, as_value):
+        try:
+            # For user convenience, if value is a singleton of the list
+            # element type, wrap it in a tuple.
+            return (as_value(value),)
+        except Exception:
+            # Otherwise, check each element of the iterable *value*
+            # against *as_value*.
+            return tuple(as_value(v) for v in value)
 
-    def to_wire(
-        self,
-        file: Optional[Any] = None,
-        compress: Optional[dns.name.CompressType] = None,
-        origin: Optional[dns.name.Name] = None,
-        canonicalize: bool = False,
-    ) -> Optional[bytes]:
-        """Convert an rdata to wire format.
+    # Type checking and conversion helpers.  These are class methods as
+    # they don't touch object state and may be useful to others.
 
-        Returns a ``bytes`` if no output file was specified, or ``None`` otherwise.
+    @classmethod
+    def _as_rdataclass(cls, value):
+        return dns.rdataclass.RdataClass.make(value)
+
+    def replace(self, **kwargs: Any) -> "Rdata":
+        """
+        Create a new Rdata instance based on the instance replace was
+        invoked on. It is possible to pass different parameters to
+        override the corresponding properties of the base Rdata.
+
+        Any field specific to the Rdata type can be replaced, but the
+        *rdtype* and *rdclass* fields cannot.
+
+        Returns an instance of the same Rdata subclass as *self*.
         """
 
-        if file:
-            # We call _to_wire() and then return None explicitly instead of
-            # of just returning the None from _to_wire() as mypy's func-returns-value
-            # unhelpfully errors out with "error: "_to_wire" of "Rdata" does not return
-            # a value (it only ever returns None)"
-            self._to_wire(file, compress, origin, canonicalize)
-            return None
-        else:
-            f = io.BytesIO()
-            self._to_wire(f, compress, origin, canonicalize)
-            return f.getvalue()
+        # Get the constructor parameters.
+        parameters = inspect.signature(self.__init__).parameters  # type: ignore
 
-    def to_generic(self, origin: Optional[dns.name.Name] = None) -> "GenericRdata":
-        """Creates a dns.rdata.GenericRdata equivalent of this rdata.
+        # Ensure that all of the arguments correspond to valid fields.
+        # Don't allow rdclass or rdtype to be changed, though.
+        for key in kwargs:
+            if key == "rdcomment":
+                continue
+            if key not in parameters:
+                raise AttributeError(
+                    f"'{self.__class__.__name__}' object has no attribute '{key}'"
+                )
+            if key in ("rdclass", "rdtype"):
+                raise AttributeError(
+                    f"Cannot overwrite '{self.__class__.__name__}' attribute '{key}'"
+                )
 
-        Returns a ``dns.rdata.GenericRdata``.
+        # Construct the parameter list.  For each field, use the value in
+        # kwargs if present, and the current value otherwise.
+        args = (kwargs.get(key, getattr(self, key)) for key in parameters)
+
+        # Create, validate, and return the new object.
+        rd = self.__class__(*args)
+        # The comment is not set in the constructor, so give it special
+        # handling.
+        rdcomment = kwargs.get("rdcomment", self.rdcomment)
+        if rdcomment is not None:
+            object.__setattr__(rd, "rdcomment", rdcomment)
+        return rd
+
+    @classmethod
+    def _as_name(cls, value):
+        # Note that proper name conversion (e.g. with origin and IDNA
+        # awareness) is expected to be done via from_text.  This is just
+        # a simple thing for people invoking the constructor directly.
+        if isinstance(value, str):
+            return dns.name.from_text(value)
+        elif not isinstance(value, dns.name.Name):
+            raise ValueError("not a name")
+        return value
+
+    @classmethod
+    def _as_uint8(cls, value):
+        if not isinstance(value, int):
+            raise ValueError("not an integer")
+        if value < 0 or value > 255:
+            raise ValueError("not a uint8")
+        return value
+
+    def __init__(self, rdclass, rdtype):
+        """Initialize an rdata.
+
+        *rdclass*, an ``int`` is the rdataclass of the Rdata.
+
+        *rdtype*, an ``int`` is the rdatatype of the Rdata.
         """
-        return GenericRdata(self.rdclass, self.rdtype, self.to_wire(origin=origin))
 
-    def to_digestable(self, origin: Optional[dns.name.Name] = None) -> bytes:
-        """Convert rdata to a format suitable for digesting in hashes.  This
-        is also the DNSSEC canonical form.
+        self.rdclass = self._as_rdataclass(rdclass)
+        self.rdtype = self._as_rdatatype(rdtype)
+        self.rdcomment = None
 
-        Returns a ``bytes``.
-        """
-        wire = self.to_wire(origin=origin, canonicalize=True)
-        assert wire is not None  # for mypy
-        return wire
+    @classmethod
+    def _as_uint16(cls, value):
+        if not isinstance(value, int):
+            raise ValueError("not an integer")
+        if value < 0 or value > 65535:
+            raise ValueError("not a uint16")
+        return value
 
-    def __repr__(self):
-        covers = self.covers()
-        if covers == dns.rdatatype.NONE:
-            ctext = ""
-        else:
-            ctext = "(" + dns.rdatatype.to_text(covers) + ")"
-        return (
-            "<DNS "
-            + dns.rdataclass.to_text(self.rdclass)
-            + " "
-            + dns.rdatatype.to_text(self.rdtype)
-            + ctext
-            + " rdata: "
-            + str(self)
-            + ">"
-        )
+    def __setstate__(self, state):
+        for slot, val in state.items():
+            object.__setattr__(self, slot, val)
+        if not hasattr(self, "rdcomment"):
+            # Pickled rdata from 2.0.x might not have a rdcomment, so add
+            # it if needed.
+            object.__setattr__(self, "rdcomment", None)
 
-    def __str__(self):
-        return self.to_text()
+    # Processing order
+
+    @classmethod
+    def _processing_order(cls, iterable):
+        items = list(iterable)
+        random.shuffle(items)
+        return items
+
+    def __gt__(self, other):
+        if (
+            not isinstance(other, Rdata)
+            or self.rdclass != other.rdclass
+            or self.rdtype != other.rdtype
+        ):
+            return NotImplemented
+        return self._cmp(other) > 0
 
     def _cmp(self, other):
         """Compare an rdata with another rdata of the same rdtype and
@@ -328,147 +360,71 @@ class Rdata:
         else:
             return -1
 
-    def __eq__(self, other):
-        if not isinstance(other, Rdata):
-            return False
-        if self.rdclass != other.rdclass or self.rdtype != other.rdtype:
-            return False
-        our_relative = False
-        their_relative = False
-        try:
-            our = self.to_digestable()
-        except dns.name.NeedAbsoluteNameOrOrigin:
-            our = self.to_digestable(dns.name.root)
-            our_relative = True
-        try:
-            their = other.to_digestable()
-        except dns.name.NeedAbsoluteNameOrOrigin:
-            their = other.to_digestable(dns.name.root)
-            their_relative = True
-        if our_relative != their_relative:
-            return False
-        return our == their
-
-    def __ne__(self, other):
-        if not isinstance(other, Rdata):
-            return True
-        if self.rdclass != other.rdclass or self.rdtype != other.rdtype:
-            return True
-        return not self.__eq__(other)
-
-    def __lt__(self, other):
-        if (
-            not isinstance(other, Rdata)
-            or self.rdclass != other.rdclass
-            or self.rdtype != other.rdtype
-        ):
-            return NotImplemented
-        return self._cmp(other) < 0
-
-    def __le__(self, other):
-        if (
-            not isinstance(other, Rdata)
-            or self.rdclass != other.rdclass
-            or self.rdtype != other.rdtype
-        ):
-            return NotImplemented
-        return self._cmp(other) <= 0
-
-    def __ge__(self, other):
-        if (
-            not isinstance(other, Rdata)
-            or self.rdclass != other.rdclass
-            or self.rdtype != other.rdtype
-        ):
-            return NotImplemented
-        return self._cmp(other) >= 0
-
-    def __gt__(self, other):
-        if (
-            not isinstance(other, Rdata)
-            or self.rdclass != other.rdclass
-            or self.rdtype != other.rdtype
-        ):
-            return NotImplemented
-        return self._cmp(other) > 0
-
-    def __hash__(self):
-        return hash(self.to_digestable(dns.name.root))
+    @classmethod
+    def _as_ttl(cls, value):
+        if isinstance(value, int):
+            return cls._as_int(value, 0, dns.ttl.MAX_TTL)
+        elif isinstance(value, str):
+            return dns.ttl.from_text(value)
+        else:
+            raise ValueError("not a TTL")
 
     @classmethod
-    def from_text(
-        cls,
-        rdclass: dns.rdataclass.RdataClass,
-        rdtype: dns.rdatatype.RdataType,
-        tok: dns.tokenizer.Tokenizer,
-        origin: Optional[dns.name.Name] = None,
-        relativize: bool = True,
-        relativize_to: Optional[dns.name.Name] = None,
-    ) -> "Rdata":
-        raise NotImplementedError  # pragma: no cover
+    def _as_ipv4_address(cls, value):
+        if isinstance(value, str):
+            return dns.ipv4.canonicalize(value)
+        elif isinstance(value, bytes):
+            return dns.ipv4.inet_ntoa(value)
+        else:
+            raise ValueError("not an IPv4 address")
 
-    @classmethod
-    def from_wire_parser(
-        cls,
-        rdclass: dns.rdataclass.RdataClass,
-        rdtype: dns.rdatatype.RdataType,
-        parser: dns.wire.Parser,
-        origin: Optional[dns.name.Name] = None,
-    ) -> "Rdata":
-        raise NotImplementedError  # pragma: no cover
+    def to_digestable(self, origin: Optional[dns.name.Name] = None) -> bytes:
+        """Convert rdata to a format suitable for digesting in hashes.  This
+        is also the DNSSEC canonical form.
 
-    def replace(self, **kwargs: Any) -> "Rdata":
+        Returns a ``bytes``.
         """
-        Create a new Rdata instance based on the instance replace was
-        invoked on. It is possible to pass different parameters to
-        override the corresponding properties of the base Rdata.
+        wire = self.to_wire(origin=origin, canonicalize=True)
+        assert wire is not None  # for mypy
+        return wire
 
-        Any field specific to the Rdata type can be replaced, but the
-        *rdtype* and *rdclass* fields cannot.
-
-        Returns an instance of the same Rdata subclass as *self*.
-        """
-
-        # Get the constructor parameters.
-        parameters = inspect.signature(self.__init__).parameters  # type: ignore
-
-        # Ensure that all of the arguments correspond to valid fields.
-        # Don't allow rdclass or rdtype to be changed, though.
-        for key in kwargs:
-            if key == "rdcomment":
-                continue
-            if key not in parameters:
-                raise AttributeError(
-                    f"'{self.__class__.__name__}' object has no attribute '{key}'"
-                )
-            if key in ("rdclass", "rdtype"):
-                raise AttributeError(
-                    f"Cannot overwrite '{self.__class__.__name__}' attribute '{key}'"
-                )
-
-        # Construct the parameter list.  For each field, use the value in
-        # kwargs if present, and the current value otherwise.
-        args = (kwargs.get(key, getattr(self, key)) for key in parameters)
-
-        # Create, validate, and return the new object.
-        rd = self.__class__(*args)
-        # The comment is not set in the constructor, so give it special
-        # handling.
-        rdcomment = kwargs.get("rdcomment", self.rdcomment)
-        if rdcomment is not None:
-            object.__setattr__(rd, "rdcomment", rdcomment)
-        return rd
-
-    # Type checking and conversion helpers.  These are class methods as
-    # they don't touch object state and may be useful to others.
+    def __repr__(self):
+        covers = self.covers()
+        if covers == dns.rdatatype.NONE:
+            ctext = ""
+        else:
+            ctext = "(" + dns.rdatatype.to_text(covers) + ")"
+        return (
+            "<DNS "
+            + dns.rdataclass.to_text(self.rdclass)
+            + " "
+            + dns.rdatatype.to_text(self.rdtype)
+            + ctext
+            + " rdata: "
+            + str(self)
+            + ">"
+        )
 
     @classmethod
-    def _as_rdataclass(cls, value):
-        return dns.rdataclass.RdataClass.make(value)
+    def _as_bool(cls, value):
+        if isinstance(value, bool):
+            return value
+        else:
+            raise ValueError("not a boolean")
 
-    @classmethod
-    def _as_rdatatype(cls, value):
-        return dns.rdatatype.RdataType.make(value)
+    def __getstate__(self):
+        # We used to try to do a tuple of all slots here, but it
+        # doesn't work as self._all_slots isn't available at
+        # __setstate__() time.  Before that we tried to store a tuple
+        # of __slots__, but that didn't work as it didn't store the
+        # slots defined by ancestors.  This older way didn't fail
+        # outright, but ended up with partially broken objects, e.g.
+        # if you unpickled an A RR it wouldn't have rdclass and rdtype
+        # attributes, and would compare badly.
+        state = {}
+        for slot in self._get_all_slots():
+            state[slot] = getattr(self, slot)
+        return state
 
     @classmethod
     def _as_bytes(
@@ -492,32 +448,37 @@ class Rdata:
             raise ValueError("empty bytes not allowed")
         return bvalue
 
-    @classmethod
-    def _as_name(cls, value):
-        # Note that proper name conversion (e.g. with origin and IDNA
-        # awareness) is expected to be done via from_text.  This is just
-        # a simple thing for people invoking the constructor directly.
-        if isinstance(value, str):
-            return dns.name.from_text(value)
-        elif not isinstance(value, dns.name.Name):
-            raise ValueError("not a name")
-        return value
+    def to_generic(self, origin: Optional[dns.name.Name] = None) -> "GenericRdata":
+        """Creates a dns.rdata.GenericRdata equivalent of this rdata.
 
-    @classmethod
-    def _as_uint8(cls, value):
-        if not isinstance(value, int):
-            raise ValueError("not an integer")
-        if value < 0 or value > 255:
-            raise ValueError("not a uint8")
-        return value
+        Returns a ``dns.rdata.GenericRdata``.
+        """
+        return GenericRdata(self.rdclass, self.rdtype, self.to_wire(origin=origin))
 
-    @classmethod
-    def _as_uint16(cls, value):
-        if not isinstance(value, int):
-            raise ValueError("not an integer")
-        if value < 0 or value > 65535:
-            raise ValueError("not a uint16")
-        return value
+    def to_text(
+        self,
+        origin: Optional[dns.name.Name] = None,
+        relativize: bool = True,
+        **kw: Dict[str, Any],
+    ) -> str:
+        """Convert an rdata to text format.
+
+        Returns a ``str``.
+        """
+
+        raise NotImplementedError  # pragma: no cover
+
+    def __str__(self):
+        return self.to_text()
+
+    def _to_wire(
+        self,
+        file: Any,
+        compress: Optional[dns.name.CompressType] = None,
+        origin: Optional[dns.name.Name] = None,
+        canonicalize: bool = False,
+    ) -> None:
+        raise NotImplementedError  # pragma: no cover
 
     @classmethod
     def _as_uint32(cls, value):
@@ -527,6 +488,15 @@ class Rdata:
             raise ValueError("not a uint32")
         return value
 
+    def __le__(self, other):
+        if (
+            not isinstance(other, Rdata)
+            or self.rdclass != other.rdclass
+            or self.rdtype != other.rdtype
+        ):
+            return NotImplemented
+        return self._cmp(other) <= 0
+
     @classmethod
     def _as_uint48(cls, value):
         if not isinstance(value, int):
@@ -535,24 +505,58 @@ class Rdata:
             raise ValueError("not a uint48")
         return value
 
-    @classmethod
-    def _as_int(cls, value, low=None, high=None):
-        if not isinstance(value, int):
-            raise ValueError("not an integer")
-        if low is not None and value < low:
-            raise ValueError("value too small")
-        if high is not None and value > high:
-            raise ValueError("value too large")
-        return value
+    def __hash__(self):
+        return hash(self.to_digestable(dns.name.root))
 
-    @classmethod
-    def _as_ipv4_address(cls, value):
-        if isinstance(value, str):
-            return dns.ipv4.canonicalize(value)
-        elif isinstance(value, bytes):
-            return dns.ipv4.inet_ntoa(value)
+    def __lt__(self, other):
+        if (
+            not isinstance(other, Rdata)
+            or self.rdclass != other.rdclass
+            or self.rdtype != other.rdtype
+        ):
+            return NotImplemented
+        return self._cmp(other) < 0
+
+    def to_wire(
+        self,
+        file: Optional[Any] = None,
+        compress: Optional[dns.name.CompressType] = None,
+        origin: Optional[dns.name.Name] = None,
+        canonicalize: bool = False,
+    ) -> Optional[bytes]:
+        """Convert an rdata to wire format.
+
+        Returns a ``bytes`` if no output file was specified, or ``None`` otherwise.
+        """
+
+        if file:
+            # We call _to_wire() and then return None explicitly instead of
+            # of just returning the None from _to_wire() as mypy's func-returns-value
+            # unhelpfully errors out with "error: "_to_wire" of "Rdata" does not return
+            # a value (it only ever returns None)"
+            self._to_wire(file, compress, origin, canonicalize)
+            return None
         else:
-            raise ValueError("not an IPv4 address")
+            f = io.BytesIO()
+            self._to_wire(f, compress, origin, canonicalize)
+            return f.getvalue()
+
+    def extended_rdatatype(self) -> int:
+        """Return a 32-bit type value, the least significant 16 bits of
+        which are the ordinary DNS type, and the upper 16 bits of which are
+        the "covered" type, if any.
+
+        Returns an ``int``.
+        """
+
+        return self.covers() << 16 | self.rdtype
+
+    def __ne__(self, other):
+        if not isinstance(other, Rdata):
+            return True
+        if self.rdclass != other.rdclass or self.rdtype != other.rdtype:
+            return True
+        return not self.__eq__(other)
 
     @classmethod
     def _as_ipv6_address(cls, value):
@@ -563,40 +567,36 @@ class Rdata:
         else:
             raise ValueError("not an IPv6 address")
 
-    @classmethod
-    def _as_bool(cls, value):
-        if isinstance(value, bool):
-            return value
-        else:
-            raise ValueError("not a boolean")
-
-    @classmethod
-    def _as_ttl(cls, value):
-        if isinstance(value, int):
-            return cls._as_int(value, 0, dns.ttl.MAX_TTL)
-        elif isinstance(value, str):
-            return dns.ttl.from_text(value)
-        else:
-            raise ValueError("not a TTL")
-
-    @classmethod
-    def _as_tuple(cls, value, as_value):
+    def __eq__(self, other):
+        if not isinstance(other, Rdata):
+            return False
+        if self.rdclass != other.rdclass or self.rdtype != other.rdtype:
+            return False
+        our_relative = False
+        their_relative = False
         try:
-            # For user convenience, if value is a singleton of the list
-            # element type, wrap it in a tuple.
-            return (as_value(value),)
-        except Exception:
-            # Otherwise, check each element of the iterable *value*
-            # against *as_value*.
-            return tuple(as_value(v) for v in value)
-
-    # Processing order
+            our = self.to_digestable()
+        except dns.name.NeedAbsoluteNameOrOrigin:
+            our = self.to_digestable(dns.name.root)
+            our_relative = True
+        try:
+            their = other.to_digestable()
+        except dns.name.NeedAbsoluteNameOrOrigin:
+            their = other.to_digestable(dns.name.root)
+            their_relative = True
+        if our_relative != their_relative:
+            return False
+        return our == their
 
     @classmethod
-    def _processing_order(cls, iterable):
-        items = list(iterable)
-        random.shuffle(items)
-        return items
+    def _as_int(cls, value, low=None, high=None):
+        if not isinstance(value, int):
+            raise ValueError("not an integer")
+        if low is not None and value < low:
+            raise ValueError("value too small")
+        if high is not None and value > high:
+            raise ValueError("value too large")
+        return value
 
 
 @dns.immutable.immutable
