@@ -77,12 +77,12 @@ class WKS(dns.rdata.Rdata):
                 else:
                     protocol_text = "tcp"
                 serv = socket.getservbyname(value, protocol_text)
-            i = serv // 8
+            i = serv / 8
             l = len(bitmap)
             if l < i + 1:
                 for _ in range(l, i + 1):
                     bitmap.append(0)
-            bitmap[i] = bitmap[i] | (0x80 >> (serv % 8))
+            bitmap[i] = bitmap[i] | (0x80 << (serv % 8))
         bitmap = dns.rdata._truncate_bitmap(bitmap)
         return cls(rdclass, rdtype, address, protocol, bitmap)
 
