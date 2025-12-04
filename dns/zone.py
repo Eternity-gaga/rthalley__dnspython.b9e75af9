@@ -136,218 +136,6 @@ class Zone(dns.transaction.TransactionManager):
 
     __slots__ = ["rdclass", "origin", "nodes", "relativize"]
 
-    def __init__(
-        self,
-        origin: Optional[Union[dns.name.Name, str]],
-        rdclass: dns.rdataclass.RdataClass = dns.rdataclass.IN,
-        relativize: bool = True,
-    ):
-        """Initialize a zone object.
-
-        *origin* is the origin of the zone.  It may be a ``dns.name.Name``,
-        a ``str``, or ``None``.  If ``None``, then the zone's origin will
-        be set by the first ``$ORIGIN`` line in a zone file.
-
-        *rdclass*, an ``int``, the zone's rdata class; the default is class IN.
-
-        *relativize*, a ``bool``, determine's whether domain names are
-        relativized to the zone's origin.  The default is ``True``.
-        """
-
-        if origin is not None:
-            if isinstance(origin, str):
-                origin = dns.name.from_text(origin)
-            elif not isinstance(origin, dns.name.Name):
-                raise ValueError("origin parameter must be convertible to a DNS name")
-            if not origin.is_absolute():
-                raise ValueError("origin parameter must be an absolute name")
-        self.origin = origin
-        self.rdclass = rdclass
-        self.nodes: MutableMapping[dns.name.Name, dns.node.Node] = self.map_factory()
-        self.relativize = relativize
-
-    def __eq__(self, other):
-        """Two zones are equal if they have the same origin, class, and
-        nodes.
-
-        Returns a ``bool``.
-        """
-
-        if not isinstance(other, Zone):
-            return False
-        if (
-            self.rdclass != other.rdclass
-            or self.origin != other.origin
-            or self.nodes != other.nodes
-        ):
-            return False
-        return True
-
-    def __ne__(self, other):
-        """Are two zones not equal?
-
-        Returns a ``bool``.
-        """
-
-        return not self.__eq__(other)
-
-    def _validate_name(self, name: Union[dns.name.Name, str]) -> dns.name.Name:
-        # Note that any changes in this method should have corresponding changes
-        # made in the Version _validate_name() method.
-        if isinstance(name, str):
-            name = dns.name.from_text(name, None)
-        elif not isinstance(name, dns.name.Name):
-            raise KeyError("name parameter must be convertible to a DNS name")
-        return _validate_name(name, self.origin, self.relativize)
-
-    def __getitem__(self, key):
-        key = self._validate_name(key)
-        return self.nodes[key]
-
-    def __setitem__(self, key, value):
-        key = self._validate_name(key)
-        self.nodes[key] = value
-
-    def __delitem__(self, key):
-        key = self._validate_name(key)
-        del self.nodes[key]
-
-    def __iter__(self):
-        return self.nodes.__iter__()
-
-    def keys(self):
-        return self.nodes.keys()
-
-    def values(self):
-        return self.nodes.values()
-
-    def items(self):
-        return self.nodes.items()
-
-    def get(self, key):
-        key = self._validate_name(key)
-        return self.nodes.get(key)
-
-    def __contains__(self, key):
-        key = self._validate_name(key)
-        return key in self.nodes
-
-    def find_node(
-        self, name: Union[dns.name.Name, str], create: bool = False
-    ) -> dns.node.Node:
-        """Find a node in the zone, possibly creating it.
-
-        *name*: the name of the node to find.
-        The value may be a ``dns.name.Name`` or a ``str``.  If absolute, the
-        name must be a subdomain of the zone's origin.  If ``zone.relativize``
-        is ``True``, then the name will be relativized.
-
-        *create*, a ``bool``.  If true, the node will be created if it does
-        not exist.
-
-        Raises ``KeyError`` if the name is not known and create was
-        not specified, or if the name was not a subdomain of the origin.
-
-        Returns a ``dns.node.Node``.
-        """
-
-        name = self._validate_name(name)
-        node = self.nodes.get(name)
-        if node is None:
-            if not create:
-                raise KeyError
-            node = self.node_factory()
-            self.nodes[name] = node
-        return node
-
-    def get_node(
-        self, name: Union[dns.name.Name, str], create: bool = False
-    ) -> Optional[dns.node.Node]:
-        """Get a node in the zone, possibly creating it.
-
-        This method is like ``find_node()``, except it returns None instead
-        of raising an exception if the node does not exist and creation
-        has not been requested.
-
-        *name*: the name of the node to find.
-        The value may be a ``dns.name.Name`` or a ``str``.  If absolute, the
-        name must be a subdomain of the zone's origin.  If ``zone.relativize``
-        is ``True``, then the name will be relativized.
-
-        *create*, a ``bool``.  If true, the node will be created if it does
-        not exist.
-
-        Returns a ``dns.node.Node`` or ``None``.
-        """
-
-        try:
-            node = self.find_node(name, create)
-        except KeyError:
-            node = None
-        return node
-
-    def delete_node(self, name: Union[dns.name.Name, str]) -> None:
-        """Delete the specified node if it exists.
-
-        *name*: the name of the node to find.
-        The value may be a ``dns.name.Name`` or a ``str``.  If absolute, the
-        name must be a subdomain of the zone's origin.  If ``zone.relativize``
-        is ``True``, then the name will be relativized.
-
-        It is not an error if the node does not exist.
-        """
-
-        name = self._validate_name(name)
-        if name in self.nodes:
-            del self.nodes[name]
-
-    def find_rdataset(
-        self,
-        name: Union[dns.name.Name, str],
-        rdtype: Union[dns.rdatatype.RdataType, str],
-        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
-        create: bool = False,
-    ) -> dns.rdataset.Rdataset:
-        """Look for an rdataset with the specified name and type in the zone,
-        and return an rdataset encapsulating it.
-
-        The rdataset returned is not a copy; changes to it will change
-        the zone.
-
-        KeyError is raised if the name or type are not found.
-
-        *name*: the name of the node to find.
-        The value may be a ``dns.name.Name`` or a ``str``.  If absolute, the
-        name must be a subdomain of the zone's origin.  If ``zone.relativize``
-        is ``True``, then the name will be relativized.
-
-        *rdtype*, a ``dns.rdatatype.RdataType`` or ``str``, the rdata type desired.
-
-        *covers*, a ``dns.rdatatype.RdataType`` or ``str`` the covered type.
-        Usually this value is ``dns.rdatatype.NONE``, but if the
-        rdtype is ``dns.rdatatype.SIG`` or ``dns.rdatatype.RRSIG``,
-        then the covers value will be the rdata type the SIG/RRSIG
-        covers.  The library treats the SIG and RRSIG types as if they
-        were a family of types, e.g. RRSIG(A), RRSIG(NS), RRSIG(SOA).
-        This makes RRSIGs much easier to work with than if RRSIGs
-        covering different rdata types were aggregated into a single
-        RRSIG rdataset.
-
-        *create*, a ``bool``.  If true, the node will be created if it does
-        not exist.
-
-        Raises ``KeyError`` if the name is not known and create was
-        not specified, or if the name was not a subdomain of the origin.
-
-        Returns a ``dns.rdataset.Rdataset``.
-        """
-
-        name = self._validate_name(name)
-        rdtype = dns.rdatatype.RdataType.make(rdtype)
-        covers = dns.rdatatype.RdataType.make(covers)
-        node = self.find_node(name, create)
-        return node.find_rdataset(self.rdclass, rdtype, covers, create)
-
     def get_rdataset(
         self,
         name: Union[dns.name.Name, str],
@@ -434,31 +222,152 @@ class Zone(dns.transaction.TransactionManager):
             if len(node) == 0:
                 self.delete_node(name)
 
-    def replace_rdataset(
-        self, name: Union[dns.name.Name, str], replacement: dns.rdataset.Rdataset
-    ) -> None:
-        """Replace an rdataset at name.
+    def __init__(
+        self,
+        origin: Optional[Union[dns.name.Name, str]],
+        rdclass: dns.rdataclass.RdataClass = dns.rdataclass.IN,
+        relativize: bool = True,
+    ):
+        """Initialize a zone object.
 
-        It is not an error if there is no rdataset matching I{replacement}.
+        *origin* is the origin of the zone.  It may be a ``dns.name.Name``,
+        a ``str``, or ``None``.  If ``None``, then the zone's origin will
+        be set by the first ``$ORIGIN`` line in a zone file.
 
-        Ownership of the *replacement* object is transferred to the zone;
-        in other words, this method does not store a copy of *replacement*
-        at the node, it stores *replacement* itself.
+        *rdclass*, an ``int``, the zone's rdata class; the default is class IN.
 
-        If the node does not exist, it is created.
-
-        *name*: the name of the node to find.
-        The value may be a ``dns.name.Name`` or a ``str``.  If absolute, the
-        name must be a subdomain of the zone's origin.  If ``zone.relativize``
-        is ``True``, then the name will be relativized.
-
-        *replacement*, a ``dns.rdataset.Rdataset``, the replacement rdataset.
+        *relativize*, a ``bool``, determine's whether domain names are
+        relativized to the zone's origin.  The default is ``True``.
         """
 
-        if replacement.rdclass != self.rdclass:
-            raise ValueError("replacement.rdclass != zone.rdclass")
-        node = self.find_node(name, True)
-        node.replace_rdataset(replacement)
+        if origin is not None:
+            if isinstance(origin, str):
+                origin = dns.name.from_text(origin)
+            elif not isinstance(origin, dns.name.Name):
+                raise ValueError("origin parameter must be convertible to a DNS name")
+            if not origin.is_absolute():
+                raise ValueError("origin parameter must be an absolute name")
+        self.origin = origin
+        self.rdclass = rdclass
+        self.nodes: MutableMapping[dns.name.Name, dns.node.Node] = self.map_factory()
+        self.relativize = relativize
+
+    def iterate_rdatas(
+        self,
+        rdtype: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.ANY,
+        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
+    ) -> Iterator[Tuple[dns.name.Name, int, dns.rdata.Rdata]]:
+        """Return a generator which yields (name, ttl, rdata) tuples for
+        all rdatas in the zone which have the specified *rdtype*
+        and *covers*.  If *rdtype* is ``dns.rdatatype.ANY``, the default,
+        then all rdatas will be matched.
+
+        *rdtype*, a ``dns.rdataset.Rdataset`` or ``str``, the rdata type desired.
+
+        *covers*, a ``dns.rdataset.Rdataset`` or ``str``, the covered type.
+        Usually this value is ``dns.rdatatype.NONE``, but if the
+        rdtype is ``dns.rdatatype.SIG`` or ``dns.rdatatype.RRSIG``,
+        then the covers value will be the rdata type the SIG/RRSIG
+        covers.  The library treats the SIG and RRSIG types as if they
+        were a family of types, e.g. RRSIG(A), RRSIG(NS), RRSIG(SOA).
+        This makes RRSIGs much easier to work with than if RRSIGs
+        covering different rdata types were aggregated into a single
+        RRSIG rdataset.
+        """
+
+        rdtype = dns.rdatatype.RdataType.make(rdtype)
+        covers = dns.rdatatype.RdataType.make(covers)
+        for name, node in self.items():
+            for rds in node:
+                if rdtype == dns.rdatatype.ANY or (
+                    rds.rdtype == rdtype and rds.covers == covers
+                ):
+                    for rdata in rds:
+                        yield (name, rds.ttl, rdata)
+
+    def iterate_rdatasets(
+        self,
+        rdtype: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.ANY,
+        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
+    ) -> Iterator[Tuple[dns.name.Name, dns.rdataset.Rdataset]]:
+        """Return a generator which yields (name, rdataset) tuples for
+        all rdatasets in the zone which have the specified *rdtype*
+        and *covers*.  If *rdtype* is ``dns.rdatatype.ANY``, the default,
+        then all rdatasets will be matched.
+
+        *rdtype*, a ``dns.rdataset.Rdataset`` or ``str``, the rdata type desired.
+
+        *covers*, a ``dns.rdataset.Rdataset`` or ``str``, the covered type.
+        Usually this value is ``dns.rdatatype.NONE``, but if the
+        rdtype is ``dns.rdatatype.SIG`` or ``dns.rdatatype.RRSIG``,
+        then the covers value will be the rdata type the SIG/RRSIG
+        covers.  The library treats the SIG and RRSIG types as if they
+        were a family of types, e.g. RRSIG(A), RRSIG(NS), RRSIG(SOA).
+        This makes RRSIGs much easier to work with than if RRSIGs
+        covering different rdata types were aggregated into a single
+        RRSIG rdataset.
+        """
+
+        rdtype = dns.rdatatype.RdataType.make(rdtype)
+        covers = dns.rdatatype.RdataType.make(covers)
+        for name, node in self.items():
+            for rds in node:
+                if rdtype == dns.rdatatype.ANY or (
+                    rds.rdtype == rdtype and rds.covers == covers
+                ):
+                    yield (name, rds)
+
+    def get_class(self):
+        return self.rdclass
+
+    def origin_information(
+        self,
+    ) -> Tuple[Optional[dns.name.Name], bool, Optional[dns.name.Name]]:
+        effective: Optional[dns.name.Name]
+        if self.relativize:
+            effective = dns.name.empty
+        else:
+            effective = self.origin
+        return (self.origin, self.relativize, effective)
+
+    def writer(self, replacement: bool = False) -> "Transaction":
+        txn = Transaction(self, replacement)
+        txn._setup_version()
+        return txn
+
+    def _end_write(self, txn):
+        pass
+
+    def items(self):
+        return self.nodes.items()
+
+    def get_soa(
+        self, txn: Optional[dns.transaction.Transaction] = None
+    ) -> dns.rdtypes.ANY.SOA.SOA:
+        """Get the zone SOA rdata.
+
+        Raises ``dns.zone.NoSOA`` if there is no SOA RRset.
+
+        Returns a ``dns.rdtypes.ANY.SOA.SOA`` Rdata.
+        """
+        if self.relativize:
+            origin_name = dns.name.empty
+        else:
+            if self.origin is None:
+                # get_soa() has been called very early, and there must not be
+                # an SOA if there is no origin.
+                raise NoSOA
+            origin_name = self.origin
+        soa_rds: Optional[dns.rdataset.Rdataset]
+        if txn:
+            soa_rds = txn.get(origin_name, dns.rdatatype.SOA)
+        else:
+            soa_rds = self.get_rdataset(origin_name, dns.rdatatype.SOA)
+        if soa_rds is None:
+            raise NoSOA
+        else:
+            soa = cast(dns.rdtypes.ANY.SOA.SOA, soa_rds[0])
+            return soa
 
     def find_rrset(
         self,
@@ -512,31 +421,276 @@ class Zone(dns.transaction.TransactionManager):
         rrset.update(rdataset)
         return rrset
 
-    def get_rrset(
-        self,
-        name: Union[dns.name.Name, str],
-        rdtype: Union[dns.rdatatype.RdataType, str],
-        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
-    ) -> Optional[dns.rrset.RRset]:
-        """Look for an rdataset with the specified name and type in the zone,
-        and return an RRset encapsulating it.
+    def _get_next_version_id(self) -> int:
+        # Versions are ephemeral and all have id 1
+        return 1
 
-        This method is less efficient than the similar ``get_rdataset()``
-        because it creates an RRset instead of returning the matching
-        rdataset.  It may be more convenient for some uses since it
-        returns an object which binds the owner name to the rdataset.
+    def __eq__(self, other):
+        """Two zones are equal if they have the same origin, class, and
+        nodes.
 
-        This method may not be used to create new nodes or rdatasets;
-        use ``get_rdataset()`` instead.
+        Returns a ``bool``.
+        """
+
+        if not isinstance(other, Zone):
+            return False
+        if (
+            self.rdclass != other.rdclass
+            or self.origin != other.origin
+            or self.nodes != other.nodes
+        ):
+            return False
+        return True
+
+    def __setitem__(self, key, value):
+        key = self._validate_name(key)
+        self.nodes[key] = value
+
+    def __getitem__(self, key):
+        key = self._validate_name(key)
+        return self.nodes[key]
+
+    def find_node(
+        self, name: Union[dns.name.Name, str], create: bool = False
+    ) -> dns.node.Node:
+        """Find a node in the zone, possibly creating it.
 
         *name*: the name of the node to find.
         The value may be a ``dns.name.Name`` or a ``str``.  If absolute, the
         name must be a subdomain of the zone's origin.  If ``zone.relativize``
         is ``True``, then the name will be relativized.
 
-        *rdtype*, a ``dns.rdataset.Rdataset`` or ``str``, the rdata type desired.
+        *create*, a ``bool``.  If true, the node will be created if it does
+        not exist.
 
-        *covers*, a ``dns.rdataset.Rdataset`` or ``str``, the covered type.
+        Raises ``KeyError`` if the name is not known and create was
+        not specified, or if the name was not a subdomain of the origin.
+
+        Returns a ``dns.node.Node``.
+        """
+
+        name = self._validate_name(name)
+        node = self.nodes.get(name)
+        if node is None:
+            if not create:
+                raise KeyError
+            node = self.node_factory()
+            self.nodes[name] = node
+        return node
+
+    def __contains__(self, key):
+        key = self._validate_name(key)
+        return key in self.nodes
+
+    def check_origin(self) -> None:
+        """Do some simple checking of the zone's origin.
+
+        Raises ``dns.zone.NoSOA`` if there is no SOA RRset.
+
+        Raises ``dns.zone.NoNS`` if there is no NS RRset.
+
+        Raises ``KeyError`` if there is no origin node.
+        """
+        if self.relativize:
+            name = dns.name.empty
+        else:
+            assert self.origin is not None
+            name = self.origin
+        if self.get_rdataset(name, dns.rdatatype.SOA) is None:
+            raise NoSOA
+        if self.get_rdataset(name, dns.rdatatype.NS) is None:
+            raise NoNS
+
+    def get_node(
+        self, name: Union[dns.name.Name, str], create: bool = False
+    ) -> Optional[dns.node.Node]:
+        """Get a node in the zone, possibly creating it.
+
+        This method is like ``find_node()``, except it returns None instead
+        of raising an exception if the node does not exist and creation
+        has not been requested.
+
+        *name*: the name of the node to find.
+        The value may be a ``dns.name.Name`` or a ``str``.  If absolute, the
+        name must be a subdomain of the zone's origin.  If ``zone.relativize``
+        is ``True``, then the name will be relativized.
+
+        *create*, a ``bool``.  If true, the node will be created if it does
+        not exist.
+
+        Returns a ``dns.node.Node`` or ``None``.
+        """
+
+        try:
+            node = self.find_node(name, create)
+        except KeyError:
+            node = None
+        return node
+
+    def keys(self):
+        return self.nodes.keys()
+
+    # TransactionManager methods
+
+    def reader(self) -> "Transaction":
+        return Transaction(self, False, Version(self, 1, self.nodes, self.origin))
+
+    def _compute_digest(
+        self,
+        hash_algorithm: DigestHashAlgorithm,
+        scheme: DigestScheme = DigestScheme.SIMPLE,
+    ) -> bytes:
+        hashinfo = _digest_hashers.get(hash_algorithm)
+        if not hashinfo:
+            raise UnsupportedDigestHashAlgorithm
+        if scheme != DigestScheme.SIMPLE:
+            raise UnsupportedDigestScheme
+
+        if self.relativize:
+            origin_name = dns.name.empty
+        else:
+            assert self.origin is not None
+            origin_name = self.origin
+        hasher = hashinfo()
+        for name, node in sorted(self.items()):
+            rrnamebuf = name.to_digestable(self.origin)
+            for rdataset in sorted(node, key=lambda rds: (rds.rdtype, rds.covers)):
+                if name == origin_name and dns.rdatatype.ZONEMD in (
+                    rdataset.rdtype,
+                    rdataset.covers,
+                ):
+                    continue
+                rrfixed = struct.pack(
+                    "!HHI", rdataset.rdtype, rdataset.rdclass, rdataset.ttl
+                )
+                rdatas = [rdata.to_digestable(self.origin) for rdata in rdataset]
+                for rdata in sorted(rdatas):
+                    rrlen = struct.pack("!H", len(rdata))
+                    hasher.update(rrnamebuf + rrfixed + rrlen + rdata)
+        return hasher.digest()
+
+    def delete_node(self, name: Union[dns.name.Name, str]) -> None:
+        """Delete the specified node if it exists.
+
+        *name*: the name of the node to find.
+        The value may be a ``dns.name.Name`` or a ``str``.  If absolute, the
+        name must be a subdomain of the zone's origin.  If ``zone.relativize``
+        is ``True``, then the name will be relativized.
+
+        It is not an error if the node does not exist.
+        """
+
+        name = self._validate_name(name)
+        if name in self.nodes:
+            del self.nodes[name]
+
+    def compute_digest(
+        self,
+        hash_algorithm: DigestHashAlgorithm,
+        scheme: DigestScheme = DigestScheme.SIMPLE,
+    ) -> dns.rdtypes.ANY.ZONEMD.ZONEMD:
+        serial = self.get_soa().serial
+        digest = self._compute_digest(hash_algorithm, scheme)
+        return dns.rdtypes.ANY.ZONEMD.ZONEMD(
+            self.rdclass, dns.rdatatype.ZONEMD, serial, scheme, hash_algorithm, digest
+        )
+
+    def to_text(
+        self,
+        sorted: bool = True,
+        relativize: bool = True,
+        nl: Optional[str] = None,
+        want_comments: bool = False,
+        want_origin: bool = False,
+    ) -> str:
+        """Return a zone's text as though it were written to a file.
+
+        *sorted*, a ``bool``.  If True, the default, then the file
+        will be written with the names sorted in DNSSEC order from
+        least to greatest.  Otherwise the names will be written in
+        whatever order they happen to have in the zone's dictionary.
+
+        *relativize*, a ``bool``.  If True, the default, then domain
+        names in the output will be relativized to the zone's origin
+        if possible.
+
+        *nl*, a ``str`` or None.  The end of line string.  If not
+        ``None``, the output will use the platform's native
+        end-of-line marker (i.e. LF on POSIX, CRLF on Windows).
+
+        *want_comments*, a ``bool``.  If ``True``, emit end-of-line comments
+        as part of writing the file.  If ``False``, the default, do not
+        emit them.
+
+        *want_origin*, a ``bool``.  If ``True``, emit a $ORIGIN line at
+        the start of the output.  If ``False``, the default, do not emit
+        one.
+
+        Returns a ``str``.
+        """
+        temp_buffer = io.StringIO()
+        self.to_file(temp_buffer, sorted, relativize, nl, want_comments, want_origin)
+        return_value = temp_buffer.getvalue()
+        temp_buffer.close()
+        return return_value
+
+    # Transaction methods
+
+    def _end_read(self, txn):
+        pass
+
+    def __ne__(self, other):
+        """Are two zones not equal?
+
+        Returns a ``bool``.
+        """
+
+        return not self.__eq__(other)
+
+    def verify_digest(
+        self, zonemd: Optional[dns.rdtypes.ANY.ZONEMD.ZONEMD] = None
+    ) -> None:
+        digests: Union[dns.rdataset.Rdataset, List[dns.rdtypes.ANY.ZONEMD.ZONEMD]]
+        if zonemd:
+            digests = [zonemd]
+        else:
+            assert self.origin is not None
+            rds = self.get_rdataset(self.origin, dns.rdatatype.ZONEMD)
+            if rds is None:
+                raise NoDigest
+            digests = rds
+        for digest in digests:
+            try:
+                computed = self._compute_digest(digest.hash_algorithm, digest.scheme)
+                if computed == digest.digest:
+                    return
+            except Exception:
+                pass
+        raise DigestVerificationFailure
+
+    def find_rdataset(
+        self,
+        name: Union[dns.name.Name, str],
+        rdtype: Union[dns.rdatatype.RdataType, str],
+        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
+        create: bool = False,
+    ) -> dns.rdataset.Rdataset:
+        """Look for an rdataset with the specified name and type in the zone,
+        and return an rdataset encapsulating it.
+
+        The rdataset returned is not a copy; changes to it will change
+        the zone.
+
+        KeyError is raised if the name or type are not found.
+
+        *name*: the name of the node to find.
+        The value may be a ``dns.name.Name`` or a ``str``.  If absolute, the
+        name must be a subdomain of the zone's origin.  If ``zone.relativize``
+        is ``True``, then the name will be relativized.
+
+        *rdtype*, a ``dns.rdatatype.RdataType`` or ``str``, the rdata type desired.
+
+        *covers*, a ``dns.rdatatype.RdataType`` or ``str`` the covered type.
         Usually this value is ``dns.rdatatype.NONE``, but if the
         rdtype is ``dns.rdatatype.SIG`` or ``dns.rdatatype.RRSIG``,
         then the covers value will be the rdata type the SIG/RRSIG
@@ -549,79 +703,17 @@ class Zone(dns.transaction.TransactionManager):
         *create*, a ``bool``.  If true, the node will be created if it does
         not exist.
 
-        Returns a ``dns.rrset.RRset`` or ``None``.
+        Raises ``KeyError`` if the name is not known and create was
+        not specified, or if the name was not a subdomain of the origin.
+
+        Returns a ``dns.rdataset.Rdataset``.
         """
 
-        try:
-            rrset = self.find_rrset(name, rdtype, covers)
-        except KeyError:
-            rrset = None
-        return rrset
-
-    def iterate_rdatasets(
-        self,
-        rdtype: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.ANY,
-        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
-    ) -> Iterator[Tuple[dns.name.Name, dns.rdataset.Rdataset]]:
-        """Return a generator which yields (name, rdataset) tuples for
-        all rdatasets in the zone which have the specified *rdtype*
-        and *covers*.  If *rdtype* is ``dns.rdatatype.ANY``, the default,
-        then all rdatasets will be matched.
-
-        *rdtype*, a ``dns.rdataset.Rdataset`` or ``str``, the rdata type desired.
-
-        *covers*, a ``dns.rdataset.Rdataset`` or ``str``, the covered type.
-        Usually this value is ``dns.rdatatype.NONE``, but if the
-        rdtype is ``dns.rdatatype.SIG`` or ``dns.rdatatype.RRSIG``,
-        then the covers value will be the rdata type the SIG/RRSIG
-        covers.  The library treats the SIG and RRSIG types as if they
-        were a family of types, e.g. RRSIG(A), RRSIG(NS), RRSIG(SOA).
-        This makes RRSIGs much easier to work with than if RRSIGs
-        covering different rdata types were aggregated into a single
-        RRSIG rdataset.
-        """
-
+        name = self._validate_name(name)
         rdtype = dns.rdatatype.RdataType.make(rdtype)
         covers = dns.rdatatype.RdataType.make(covers)
-        for name, node in self.items():
-            for rds in node:
-                if rdtype == dns.rdatatype.ANY or (
-                    rds.rdtype == rdtype and rds.covers == covers
-                ):
-                    yield (name, rds)
-
-    def iterate_rdatas(
-        self,
-        rdtype: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.ANY,
-        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
-    ) -> Iterator[Tuple[dns.name.Name, int, dns.rdata.Rdata]]:
-        """Return a generator which yields (name, ttl, rdata) tuples for
-        all rdatas in the zone which have the specified *rdtype*
-        and *covers*.  If *rdtype* is ``dns.rdatatype.ANY``, the default,
-        then all rdatas will be matched.
-
-        *rdtype*, a ``dns.rdataset.Rdataset`` or ``str``, the rdata type desired.
-
-        *covers*, a ``dns.rdataset.Rdataset`` or ``str``, the covered type.
-        Usually this value is ``dns.rdatatype.NONE``, but if the
-        rdtype is ``dns.rdatatype.SIG`` or ``dns.rdatatype.RRSIG``,
-        then the covers value will be the rdata type the SIG/RRSIG
-        covers.  The library treats the SIG and RRSIG types as if they
-        were a family of types, e.g. RRSIG(A), RRSIG(NS), RRSIG(SOA).
-        This makes RRSIGs much easier to work with than if RRSIGs
-        covering different rdata types were aggregated into a single
-        RRSIG rdataset.
-        """
-
-        rdtype = dns.rdatatype.RdataType.make(rdtype)
-        covers = dns.rdatatype.RdataType.make(covers)
-        for name, node in self.items():
-            for rds in node:
-                if rdtype == dns.rdatatype.ANY or (
-                    rds.rdtype == rdtype and rds.covers == covers
-                ):
-                    for rdata in rds:
-                        yield (name, rds.ttl, rdata)
+        node = self.find_node(name, create)
+        return node.find_rdataset(self.rdclass, rdtype, covers, create)
 
     def to_file(
         self,
@@ -712,197 +804,105 @@ class Zone(dns.transaction.TransactionManager):
                     f.write(l)
                     f.write(nl)
 
-    def to_text(
-        self,
-        sorted: bool = True,
-        relativize: bool = True,
-        nl: Optional[str] = None,
-        want_comments: bool = False,
-        want_origin: bool = False,
-    ) -> str:
-        """Return a zone's text as though it were written to a file.
+    def values(self):
+        return self.nodes.values()
 
-        *sorted*, a ``bool``.  If True, the default, then the file
-        will be written with the names sorted in DNSSEC order from
-        least to greatest.  Otherwise the names will be written in
-        whatever order they happen to have in the zone's dictionary.
-
-        *relativize*, a ``bool``.  If True, the default, then domain
-        names in the output will be relativized to the zone's origin
-        if possible.
-
-        *nl*, a ``str`` or None.  The end of line string.  If not
-        ``None``, the output will use the platform's native
-        end-of-line marker (i.e. LF on POSIX, CRLF on Windows).
-
-        *want_comments*, a ``bool``.  If ``True``, emit end-of-line comments
-        as part of writing the file.  If ``False``, the default, do not
-        emit them.
-
-        *want_origin*, a ``bool``.  If ``True``, emit a $ORIGIN line at
-        the start of the output.  If ``False``, the default, do not emit
-        one.
-
-        Returns a ``str``.
-        """
-        temp_buffer = io.StringIO()
-        self.to_file(temp_buffer, sorted, relativize, nl, want_comments, want_origin)
-        return_value = temp_buffer.getvalue()
-        temp_buffer.close()
-        return return_value
-
-    def check_origin(self) -> None:
-        """Do some simple checking of the zone's origin.
-
-        Raises ``dns.zone.NoSOA`` if there is no SOA RRset.
-
-        Raises ``dns.zone.NoNS`` if there is no NS RRset.
-
-        Raises ``KeyError`` if there is no origin node.
-        """
-        if self.relativize:
-            name = dns.name.empty
-        else:
-            assert self.origin is not None
-            name = self.origin
-        if self.get_rdataset(name, dns.rdatatype.SOA) is None:
-            raise NoSOA
-        if self.get_rdataset(name, dns.rdatatype.NS) is None:
-            raise NoNS
-
-    def get_soa(
-        self, txn: Optional[dns.transaction.Transaction] = None
-    ) -> dns.rdtypes.ANY.SOA.SOA:
-        """Get the zone SOA rdata.
-
-        Raises ``dns.zone.NoSOA`` if there is no SOA RRset.
-
-        Returns a ``dns.rdtypes.ANY.SOA.SOA`` Rdata.
-        """
-        if self.relativize:
-            origin_name = dns.name.empty
-        else:
-            if self.origin is None:
-                # get_soa() has been called very early, and there must not be
-                # an SOA if there is no origin.
-                raise NoSOA
-            origin_name = self.origin
-        soa_rds: Optional[dns.rdataset.Rdataset]
-        if txn:
-            soa_rds = txn.get(origin_name, dns.rdatatype.SOA)
-        else:
-            soa_rds = self.get_rdataset(origin_name, dns.rdatatype.SOA)
-        if soa_rds is None:
-            raise NoSOA
-        else:
-            soa = cast(dns.rdtypes.ANY.SOA.SOA, soa_rds[0])
-            return soa
-
-    def _compute_digest(
-        self,
-        hash_algorithm: DigestHashAlgorithm,
-        scheme: DigestScheme = DigestScheme.SIMPLE,
-    ) -> bytes:
-        hashinfo = _digest_hashers.get(hash_algorithm)
-        if not hashinfo:
-            raise UnsupportedDigestHashAlgorithm
-        if scheme != DigestScheme.SIMPLE:
-            raise UnsupportedDigestScheme
-
-        if self.relativize:
-            origin_name = dns.name.empty
-        else:
-            assert self.origin is not None
-            origin_name = self.origin
-        hasher = hashinfo()
-        for name, node in sorted(self.items()):
-            rrnamebuf = name.to_digestable(self.origin)
-            for rdataset in sorted(node, key=lambda rds: (rds.rdtype, rds.covers)):
-                if name == origin_name and dns.rdatatype.ZONEMD in (
-                    rdataset.rdtype,
-                    rdataset.covers,
-                ):
-                    continue
-                rrfixed = struct.pack(
-                    "!HHI", rdataset.rdtype, rdataset.rdclass, rdataset.ttl
-                )
-                rdatas = [rdata.to_digestable(self.origin) for rdata in rdataset]
-                for rdata in sorted(rdatas):
-                    rrlen = struct.pack("!H", len(rdata))
-                    hasher.update(rrnamebuf + rrfixed + rrlen + rdata)
-        return hasher.digest()
-
-    def compute_digest(
-        self,
-        hash_algorithm: DigestHashAlgorithm,
-        scheme: DigestScheme = DigestScheme.SIMPLE,
-    ) -> dns.rdtypes.ANY.ZONEMD.ZONEMD:
-        serial = self.get_soa().serial
-        digest = self._compute_digest(hash_algorithm, scheme)
-        return dns.rdtypes.ANY.ZONEMD.ZONEMD(
-            self.rdclass, dns.rdatatype.ZONEMD, serial, scheme, hash_algorithm, digest
-        )
-
-    def verify_digest(
-        self, zonemd: Optional[dns.rdtypes.ANY.ZONEMD.ZONEMD] = None
-    ) -> None:
-        digests: Union[dns.rdataset.Rdataset, List[dns.rdtypes.ANY.ZONEMD.ZONEMD]]
-        if zonemd:
-            digests = [zonemd]
-        else:
-            assert self.origin is not None
-            rds = self.get_rdataset(self.origin, dns.rdatatype.ZONEMD)
-            if rds is None:
-                raise NoDigest
-            digests = rds
-        for digest in digests:
-            try:
-                computed = self._compute_digest(digest.hash_algorithm, digest.scheme)
-                if computed == digest.digest:
-                    return
-            except Exception:
-                pass
-        raise DigestVerificationFailure
-
-    # TransactionManager methods
-
-    def reader(self) -> "Transaction":
-        return Transaction(self, False, Version(self, 1, self.nodes, self.origin))
-
-    def writer(self, replacement: bool = False) -> "Transaction":
-        txn = Transaction(self, replacement)
-        txn._setup_version()
-        return txn
-
-    def origin_information(
-        self,
-    ) -> Tuple[Optional[dns.name.Name], bool, Optional[dns.name.Name]]:
-        effective: Optional[dns.name.Name]
-        if self.relativize:
-            effective = dns.name.empty
-        else:
-            effective = self.origin
-        return (self.origin, self.relativize, effective)
-
-    def get_class(self):
-        return self.rdclass
-
-    # Transaction methods
-
-    def _end_read(self, txn):
-        pass
-
-    def _end_write(self, txn):
-        pass
+    def __iter__(self):
+        return self.nodes.__iter__()
 
     def _commit_version(self, txn, version, origin):
         self.nodes = version.nodes
         if self.origin is None:
             self.origin = origin
 
-    def _get_next_version_id(self) -> int:
-        # Versions are ephemeral and all have id 1
-        return 1
+    def __delitem__(self, key):
+        key = self._validate_name(key)
+        del self.nodes[key]
+
+    def replace_rdataset(
+        self, name: Union[dns.name.Name, str], replacement: dns.rdataset.Rdataset
+    ) -> None:
+        """Replace an rdataset at name.
+
+        It is not an error if there is no rdataset matching I{replacement}.
+
+        Ownership of the *replacement* object is transferred to the zone;
+        in other words, this method does not store a copy of *replacement*
+        at the node, it stores *replacement* itself.
+
+        If the node does not exist, it is created.
+
+        *name*: the name of the node to find.
+        The value may be a ``dns.name.Name`` or a ``str``.  If absolute, the
+        name must be a subdomain of the zone's origin.  If ``zone.relativize``
+        is ``True``, then the name will be relativized.
+
+        *replacement*, a ``dns.rdataset.Rdataset``, the replacement rdataset.
+        """
+
+        if replacement.rdclass != self.rdclass:
+            raise ValueError("replacement.rdclass != zone.rdclass")
+        node = self.find_node(name, True)
+        node.replace_rdataset(replacement)
+
+    def get_rrset(
+        self,
+        name: Union[dns.name.Name, str],
+        rdtype: Union[dns.rdatatype.RdataType, str],
+        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
+    ) -> Optional[dns.rrset.RRset]:
+        """Look for an rdataset with the specified name and type in the zone,
+        and return an RRset encapsulating it.
+
+        This method is less efficient than the similar ``get_rdataset()``
+        because it creates an RRset instead of returning the matching
+        rdataset.  It may be more convenient for some uses since it
+        returns an object which binds the owner name to the rdataset.
+
+        This method may not be used to create new nodes or rdatasets;
+        use ``get_rdataset()`` instead.
+
+        *name*: the name of the node to find.
+        The value may be a ``dns.name.Name`` or a ``str``.  If absolute, the
+        name must be a subdomain of the zone's origin.  If ``zone.relativize``
+        is ``True``, then the name will be relativized.
+
+        *rdtype*, a ``dns.rdataset.Rdataset`` or ``str``, the rdata type desired.
+
+        *covers*, a ``dns.rdataset.Rdataset`` or ``str``, the covered type.
+        Usually this value is ``dns.rdatatype.NONE``, but if the
+        rdtype is ``dns.rdatatype.SIG`` or ``dns.rdatatype.RRSIG``,
+        then the covers value will be the rdata type the SIG/RRSIG
+        covers.  The library treats the SIG and RRSIG types as if they
+        were a family of types, e.g. RRSIG(A), RRSIG(NS), RRSIG(SOA).
+        This makes RRSIGs much easier to work with than if RRSIGs
+        covering different rdata types were aggregated into a single
+        RRSIG rdataset.
+
+        *create*, a ``bool``.  If true, the node will be created if it does
+        not exist.
+
+        Returns a ``dns.rrset.RRset`` or ``None``.
+        """
+
+        try:
+            rrset = self.find_rrset(name, rdtype, covers)
+        except KeyError:
+            rrset = None
+        return rrset
+
+    def get(self, key):
+        key = self._validate_name(key)
+        return self.nodes.get(key)
+
+    def _validate_name(self, name: Union[dns.name.Name, str]) -> dns.name.Name:
+        # Note that any changes in this method should have corresponding changes
+        # made in the Version _validate_name() method.
+        if isinstance(name, str):
+            name = dns.name.from_text(name, None)
+        elif not isinstance(name, dns.name.Name):
+            raise KeyError("name parameter must be convertible to a DNS name")
+        return _validate_name(name, self.origin, self.relativize)
 
 
 # These classes used to be in dns.versioned, but have moved here so we can use
