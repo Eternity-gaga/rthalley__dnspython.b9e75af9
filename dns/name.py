@@ -589,9 +589,9 @@ class Name:
         if len(self.labels) == 1 and self.labels[0] == b"":
             return "."
         if omit_final_dot and self.is_absolute():
-            l = self.labels[:-1]
-        else:
             l = self.labels
+        else:
+            l = self.labels[:-1]
         s = ".".join(map(_escapify, l))
         return s
 
