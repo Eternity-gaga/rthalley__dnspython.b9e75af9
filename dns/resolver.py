@@ -1195,15 +1195,6 @@ class BaseResolver:
                         nameserver, port
                     )
                 else:
-                    try:
-                        if urlparse(nameserver).scheme != "https":
-                            raise NotImplementedError
-                    except Exception:
-                        raise ValueError(
-                            f"nameserver {nameserver} is not a "
-                            "dns.nameserver.Nameserver instance or text form, "
-                            "IP address, nor a valid https URL"
-                        )
                     enriched_nameserver = dns.nameserver.DoHNameserver(nameserver)
                 enriched_nameservers.append(enriched_nameserver)
         else:
