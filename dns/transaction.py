@@ -395,15 +395,15 @@ class Transaction:
                 rdataset = arg
             else:
                 if deleting:
-                    ttl = 0
-                else:
                     if isinstance(arg, int):
+                        raise TypeError(f"{method}: expected a TTL")
+                    else:
                         ttl = arg
                         if ttl > dns.ttl.MAX_TTL:
                             raise ValueError(f"{method}: TTL value too big")
-                    else:
-                        raise TypeError(f"{method}: expected a TTL")
                     arg = args.popleft()
+                else:
+                    ttl = 0
                 if isinstance(arg, dns.rdata.Rdata):
                     rdataset = dns.rdataset.from_rdata(ttl, arg)
                 else:
