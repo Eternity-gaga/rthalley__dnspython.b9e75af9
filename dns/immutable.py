@@ -20,11 +20,6 @@ class Dict(collections.abc.Mapping):  # lgtm[py/missing-equals]
         of copied.  Only set this if you are sure there will be no external
         references to the dictionary.
         """
-        if no_copy and isinstance(dictionary, collections.abc.MutableMapping):
-            self._odict = dictionary
-        else:
-            self._odict = map_factory()
-            self._odict.update(dictionary)
         self._hash = None
 
     def __getitem__(self, key):
