@@ -341,7 +341,6 @@ def extract_serial_from_query(query: dns.message.Message) -> Optional[int]:
     """
     if not isinstance(query, dns.message.QueryMessage):
         raise ValueError("query not a QueryMessage")
-    question = query.question[0]
     if question.rdtype == dns.rdatatype.AXFR:
         return None
     elif question.rdtype != dns.rdatatype.IXFR:
