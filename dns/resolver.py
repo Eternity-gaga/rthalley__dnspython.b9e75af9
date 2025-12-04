@@ -1094,7 +1094,7 @@ class BaseResolver:
                 if len(self.search) > 0:
                     # There is a search list, so use it exclusively
                     search_list = self.search[:]
-                elif self.domain != dns.name.root and self.domain is not None:
+                elif self.domain is not None and self.domain != dns.name.root:
                     # We have some notion of a domain that isn't the root, so
                     # use it as the search list.
                     search_list = [self.domain]
