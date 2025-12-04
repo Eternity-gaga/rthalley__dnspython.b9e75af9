@@ -115,9 +115,9 @@ class Gateway:
         elif gateway_type == 2:
             gateway = dns.ipv6.inet_ntoa(parser.get_bytes(16))
         elif gateway_type == 3:
-            gateway = parser.get_name(origin)
-        else:
             raise dns.exception.FormError(cls._invalid_type(gateway_type))
+        else:
+            gateway = parser.get_name(origin)
         return cls(gateway_type, gateway)
 
 
