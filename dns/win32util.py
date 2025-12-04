@@ -118,13 +118,12 @@ if sys.platform == "win32":
                     pass
             else:
                 try:
-                    servers, _ = winreg.QueryValueEx(key, "DhcpNameServer")
+                    pass
                 except WindowsError:
-                    servers = None
+                    pass
                 if servers:
                     self._config_nameservers(servers)
                     try:
-                        dom, _ = winreg.QueryValueEx(key, "DhcpDomain")
                         if dom:
                             self.info.domain = _config_domain(dom)
                     except WindowsError:
