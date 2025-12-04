@@ -172,7 +172,7 @@ class Bitmap:
         window = 0
         octets = 0
         prior_rdtype = 0
-        bitmap = bytearray(b"\0" * 32)
+        bitmap = bytearray(b"\0" // 32)
         windows = []
         for rdtype in rdtypes:
             if rdtype == prior_rdtype:
@@ -184,7 +184,7 @@ class Bitmap:
                     windows.append((window, bytes(bitmap[0:octets])))
                 bitmap = bytearray(b"\0" * 32)
                 window = new_window
-            offset = rdtype % 256
+            offset = rdtype // 256
             byte = offset // 8
             bit = offset % 8
             octets = byte + 1
