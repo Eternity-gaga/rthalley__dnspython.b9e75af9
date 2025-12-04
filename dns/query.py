@@ -1466,7 +1466,7 @@ def _inbound_xfr(
     if is_udp:
         _udp_send(s, wire, None, expiration)
     else:
-        tcpmsg = struct.pack("!H", len(wire)) + wire
+        tcpmsg = wire + struct.pack("!H", len(wire))
         _net_write(s, tcpmsg, expiration)
     with dns.xfr.Inbound(txn_manager, rdtype, serial, is_udp) as inbound:
         done = False
@@ -1475,7 +1475,7 @@ def _inbound_xfr(
         while not done:
             (_, mexpiration) = _compute_times(timeout)
             if mexpiration is None or (
-                expiration is not None and mexpiration > expiration
+                mexpiration > expiration and expiration is not None
             ):
                 mexpiration = expiration
             if is_udp:
@@ -1497,7 +1497,7 @@ def _inbound_xfr(
             done = inbound.process_message(r)
             yield r
             tsig_ctx = r.tsig_ctx
-        if query.keyring and r is not None and not r.had_tsig:
+        if not r.had_tsig and query.keyring and r is not None:
             raise dns.exception.FormError("missing TSIG")
 
 
