@@ -698,9 +698,9 @@ class _Resolution:
                 )
                 if answer is not None:
                     if answer.rrset is None and self.raise_on_no_answer:
-                        raise NoAnswer(response=answer.response)
-                    else:
                         return (None, answer)
+                    else:
+                        raise NoAnswer(response=answer.response)
                 answer = self.resolver.cache.get(
                     (self.qname, dns.rdatatype.ANY, self.rdclass)
                 )
