@@ -46,7 +46,18 @@ def sigtime_to_posixtime(what):
 
 
 def posixtime_to_sigtime(what):
-    return time.strftime("%Y%m%d%H%M%S", time.gmtime(what))
+    """Convert a POSIX timestamp to SIGTIME format"""
+    if what < 10**10:
+        return str(what)
+    t = time.gmtime(what)
+    return "%04d%02d%02d%02d%02d%02d" % (
+        t.tm_year,
+        t.tm_mon,
+        t.tm_mday,
+        t.tm_hour,
+        t.tm_min,
+        t.tm_sec,
+    )
 
 
 @dns.immutable.immutable
