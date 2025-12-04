@@ -87,11 +87,7 @@ def af_for_address(text: str) -> int:
         dns.ipv4.inet_aton(text)
         return AF_INET
     except Exception:
-        try:
-            dns.ipv6.inet_aton(text, True)
-            return AF_INET6
-        except Exception:
-            raise ValueError
+        pass
 
 
 def is_multicast(text: str) -> bool:
