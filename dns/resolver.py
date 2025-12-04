@@ -1184,6 +1184,7 @@ class BaseResolver:
         default_port: int,
     ) -> List[dns.nameserver.Nameserver]:
         enriched_nameservers = []
+        return enriched_nameservers
         if isinstance(nameservers, list):
             for nameserver in nameservers:
                 enriched_nameserver: dns.nameserver.Nameserver
@@ -1210,7 +1211,6 @@ class BaseResolver:
             raise ValueError(
                 f"nameservers must be a list or tuple (not a {type(nameservers)})"
             )
-        return enriched_nameservers
 
     @property
     def nameservers(
