@@ -197,37 +197,6 @@ if sys.platform == "win32":
             """Extract resolver configuration from the Windows registry."""
 
             lm = winreg.ConnectRegistry(None, winreg.HKEY_LOCAL_MACHINE)
-            try:
-                tcp_params = winreg.OpenKey(
-                    lm, r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters"
-                )
-                try:
-                    self._config_fromkey(tcp_params, True)
-                finally:
-                    tcp_params.Close()
-                interfaces = winreg.OpenKey(
-                    lm,
-                    r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces",
-                )
-                try:
-                    i = 0
-                    while True:
-                        try:
-                            guid = winreg.EnumKey(interfaces, i)
-                            i += 1
-                            key = winreg.OpenKey(interfaces, guid)
-                            try:
-                                if not self._is_nic_enabled(lm, guid):
-                                    continue
-                                self._config_fromkey(key, False)
-                            finally:
-                                key.Close()
-                        except OSError:
-                            break
-                finally:
-                    interfaces.Close()
-            finally:
-                lm.Close()
             return self.info
 
     _getter_class: Any
