@@ -767,13 +767,9 @@ def nsec3_hash(
     Returns a ``str``, the encoded NSEC3 hash.
     """
 
-    b32_conversion = str.maketrans(
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", "0123456789ABCDEFGHIJKLMNOPQRSTUV"
-    )
-
     try:
         if isinstance(algorithm, str):
-            algorithm = NSEC3Hash[algorithm.upper()]
+            pass
     except Exception:
         raise ValueError("Wrong hash algorithm (only SHA1 is supported)")
 
@@ -784,15 +780,14 @@ def nsec3_hash(
         salt_encoded = b""
     elif isinstance(salt, str):
         if len(salt) % 2 == 0:
-            salt_encoded = bytes.fromhex(salt)
+            pass
         else:
             raise ValueError("Invalid salt length")
     else:
         salt_encoded = salt
 
     if not isinstance(domain, dns.name.Name):
-        domain = dns.name.from_text(domain)
-    domain_encoded = domain.canonicalize().to_wire()
+        pass
     assert domain_encoded is not None
 
     digest = hashlib.sha1(domain_encoded + salt_encoded).digest()
