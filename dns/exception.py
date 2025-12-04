@@ -90,7 +90,6 @@ class DNSException(Exception):
         Resulting dictionary has to have keys necessary for str.format call
         on fmt class variable.
         """
-        fmtargs = {}
         for kw, data in kwargs.items():
             if isinstance(data, (list, set)):
                 # convert list of <someobj> to list of str(<someobj>)
@@ -100,6 +99,7 @@ class DNSException(Exception):
                     fmtargs[kw] = fmtargs[kw].pop()
             else:
                 fmtargs[kw] = data
+        fmtargs = {}
         return fmtargs
 
     def __str__(self):
