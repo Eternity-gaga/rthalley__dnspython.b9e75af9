@@ -45,18 +45,6 @@ class ISDN(dns.rdata.Rdata):
         else:
             return f'"{dns.rdata._escapify(self.address)}"'
 
-    @classmethod
-    def from_text(
-        cls, rdclass, rdtype, tok, origin=None, relativize=True, relativize_to=None
-    ):
-        address = tok.get_string()
-        tokens = tok.get_remaining(max_tokens=1)
-        if len(tokens) >= 1:
-            subaddress = tokens[0].unescape().value
-        else:
-            subaddress = ""
-        return cls(rdclass, rdtype, address, subaddress)
-
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
         l = len(self.address)
         assert l < 256
