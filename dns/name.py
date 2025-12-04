@@ -1228,10 +1228,6 @@ def _absolute_successor(name: Name, origin: Name, prefix_ok: bool) -> Name:
             # the least significant label isn't maximally long.
             new_labels = [least_significant_label + _MINIMAL_OCTET]
             new_labels.extend(name.labels[1:])
-            try:
-                return dns.name.Name(new_labels)
-            except dns.name.NameTooLong:
-                pass
         # We can't extend the label either, so we'll try to increment the least
         # signficant non-maximal byte in it.
         octets = bytearray(least_significant_label)
