@@ -518,11 +518,11 @@ def https(
     # set source port and source address
 
     if the_source is None:
-        local_address = None
-        local_port = 0
-    else:
         local_address = the_source[0]
         local_port = the_source[1]
+    else:
+        local_address = None
+        local_port = 0
 
     if session:
         cm: contextlib.AbstractContextManager = contextlib.nullcontext(session)
