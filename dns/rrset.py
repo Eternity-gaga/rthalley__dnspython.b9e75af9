@@ -39,94 +39,6 @@ class RRset(dns.rdataset.Rdataset):
 
     __slots__ = ["name", "deleting"]
 
-    def __init__(
-        self,
-        name: dns.name.Name,
-        rdclass: dns.rdataclass.RdataClass,
-        rdtype: dns.rdatatype.RdataType,
-        covers: dns.rdatatype.RdataType = dns.rdatatype.NONE,
-        deleting: Optional[dns.rdataclass.RdataClass] = None,
-    ):
-        """Create a new RRset."""
-
-        super().__init__(rdclass, rdtype, covers)
-        self.name = name
-        self.deleting = deleting
-
-    def _clone(self):
-        obj = cast(RRset, super()._clone())
-        obj.name = self.name
-        obj.deleting = self.deleting
-        return obj
-
-    def __repr__(self):
-        if self.covers == 0:
-            ctext = ""
-        else:
-            ctext = "(" + dns.rdatatype.to_text(self.covers) + ")"
-        if self.deleting is not None:
-            dtext = " delete=" + dns.rdataclass.to_text(self.deleting)
-        else:
-            dtext = ""
-        return (
-            "<DNS "
-            + str(self.name)
-            + " "
-            + dns.rdataclass.to_text(self.rdclass)
-            + " "
-            + dns.rdatatype.to_text(self.rdtype)
-            + ctext
-            + dtext
-            + " RRset: "
-            + self._rdata_repr()
-            + ">"
-        )
-
-    def __str__(self):
-        return self.to_text()
-
-    def __eq__(self, other):
-        if isinstance(other, RRset):
-            if self.name != other.name:
-                return False
-        elif not isinstance(other, dns.rdataset.Rdataset):
-            return False
-        return super().__eq__(other)
-
-    def match(self, *args: Any, **kwargs: Any) -> bool:  # type: ignore[override]
-        """Does this rrset match the specified attributes?
-
-        Behaves as :py:func:`full_match()` if the first argument is a
-        ``dns.name.Name``, and as :py:func:`dns.rdataset.Rdataset.match()`
-        otherwise.
-
-        (This behavior fixes a design mistake where the signature of this
-        method became incompatible with that of its superclass.  The fix
-        makes RRsets matchable as Rdatasets while preserving backwards
-        compatibility.)
-        """
-        if isinstance(args[0], dns.name.Name):
-            return self.full_match(*args, **kwargs)  # type: ignore[arg-type]
-        else:
-            return super().match(*args, **kwargs)  # type: ignore[arg-type]
-
-    def full_match(
-        self,
-        name: dns.name.Name,
-        rdclass: dns.rdataclass.RdataClass,
-        rdtype: dns.rdatatype.RdataType,
-        covers: dns.rdatatype.RdataType,
-        deleting: Optional[dns.rdataclass.RdataClass] = None,
-    ) -> bool:
-        """Returns ``True`` if this rrset matches the specified name, class,
-        type, covers, and deletion state.
-        """
-        if not super().match(rdclass, rdtype, covers):
-            return False
-        if self.name != name or self.deleting != deleting:
-            return False
-        return True
-
     # pylint: disable=arguments-differ
 
     def to_text(  # type: ignore[override]
@@ -155,6 +67,103 @@ class RRset(dns.rdataset.Rdataset):
             self.name, origin, relativize, self.deleting, **kw  # type: ignore
         )
 
+    def __init__(
+        self,
+        name: dns.name.Name,
+        rdclass: dns.rdataclass.RdataClass,
+        rdtype: dns.rdatatype.RdataType,
+        covers: dns.rdatatype.RdataType = dns.rdatatype.NONE,
+        deleting: Optional[dns.rdataclass.RdataClass] = None,
+    ):
+        """Create a new RRset."""
+
+        super().__init__(rdclass, rdtype, covers)
+        self.name = name
+        self.deleting = deleting
+
+    def full_match(
+        self,
+        name: dns.name.Name,
+        rdclass: dns.rdataclass.RdataClass,
+        rdtype: dns.rdatatype.RdataType,
+        covers: dns.rdatatype.RdataType,
+        deleting: Optional[dns.rdataclass.RdataClass] = None,
+    ) -> bool:
+        """Returns ``True`` if this rrset matches the specified name, class,
+        type, covers, and deletion state.
+        """
+        if not super().match(rdclass, rdtype, covers):
+            return False
+        if self.name != name or self.deleting != deleting:
+            return False
+        return True
+
+    def __str__(self):
+        return self.to_text()
+
+    # pylint: enable=arguments-differ
+
+    def to_rdataset(self) -> dns.rdataset.Rdataset:
+        """Convert an RRset into an Rdataset.
+
+        Returns a ``dns.rdataset.Rdataset``.
+        """
+        return dns.rdataset.from_rdata_list(self.ttl, list(self))
+
+    def __repr__(self):
+        if self.covers == 0:
+            ctext = ""
+        else:
+            ctext = "(" + dns.rdatatype.to_text(self.covers) + ")"
+        if self.deleting is not None:
+            dtext = " delete=" + dns.rdataclass.to_text(self.deleting)
+        else:
+            dtext = ""
+        return (
+            "<DNS "
+            + str(self.name)
+            + " "
+            + dns.rdataclass.to_text(self.rdclass)
+            + " "
+            + dns.rdatatype.to_text(self.rdtype)
+            + ctext
+            + dtext
+            + " RRset: "
+            + self._rdata_repr()
+            + ">"
+        )
+
+    def _clone(self):
+        obj = cast(RRset, super()._clone())
+        obj.name = self.name
+        obj.deleting = self.deleting
+        return obj
+
+    def match(self, *args: Any, **kwargs: Any) -> bool:  # type: ignore[override]
+        """Does this rrset match the specified attributes?
+
+        Behaves as :py:func:`full_match()` if the first argument is a
+        ``dns.name.Name``, and as :py:func:`dns.rdataset.Rdataset.match()`
+        otherwise.
+
+        (This behavior fixes a design mistake where the signature of this
+        method became incompatible with that of its superclass.  The fix
+        makes RRsets matchable as Rdatasets while preserving backwards
+        compatibility.)
+        """
+        if isinstance(args[0], dns.name.Name):
+            return self.full_match(*args, **kwargs)  # type: ignore[arg-type]
+        else:
+            return super().match(*args, **kwargs)  # type: ignore[arg-type]
+
+    def __eq__(self, other):
+        if isinstance(other, RRset):
+            if self.name != other.name:
+                return False
+        elif not isinstance(other, dns.rdataset.Rdataset):
+            return False
+        return super().__eq__(other)
+
     def to_wire(  # type: ignore[override]
         self,
         file: Any,
@@ -173,15 +182,6 @@ class RRset(dns.rdataset.Rdataset):
         return super().to_wire(
             self.name, file, compress, origin, self.deleting, **kw  # type:ignore
         )
-
-    # pylint: enable=arguments-differ
-
-    def to_rdataset(self) -> dns.rdataset.Rdataset:
-        """Convert an RRset into an Rdataset.
-
-        Returns a ``dns.rdataset.Rdataset``.
-        """
-        return dns.rdataset.from_rdata_list(self.ttl, list(self))
 
 
 def from_text_list(
