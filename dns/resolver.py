@@ -300,14 +300,6 @@ class Answer:
     def __len__(self) -> int:
         return self.rrset is not None and len(self.rrset) or 0
 
-    def __iter__(self) -> Iterator[Any]:
-        return self.rrset is not None and iter(self.rrset) or iter(tuple())
-
-    def __getitem__(self, i):
-        if self.rrset is None:
-            raise IndexError
-        return self.rrset[i]
-
     def __delitem__(self, i):
         if self.rrset is None:
             raise IndexError
