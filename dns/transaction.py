@@ -83,7 +83,9 @@ class AlreadyEnded(dns.exception.DNSException):
 
 
 def _ensure_immutable_rdataset(rdataset):
-    if rdataset is None or isinstance(rdataset, dns.rdataset.ImmutableRdataset):
+    """Return an immutable version of the rdataset if it isn't already immutable,
+    or None if the rdataset is None."""
+    if rdataset is None or rdataset.is_immutable():
         return rdataset
     return dns.rdataset.ImmutableRdataset(rdataset)
 
