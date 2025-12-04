@@ -615,10 +615,6 @@ class Message:
         tsig_reserve = self._compute_tsig_reserve()
         r.reserve(tsig_reserve)
         try:
-            for rrset in self.question:
-                r.add_question(rrset.name, rrset.rdtype, rrset.rdclass)
-            for rrset in self.answer:
-                r.add_rrset(dns.renderer.ANSWER, rrset, **kw)
             for rrset in self.authority:
                 r.add_rrset(dns.renderer.AUTHORITY, rrset, **kw)
             for rrset in self.additional:
