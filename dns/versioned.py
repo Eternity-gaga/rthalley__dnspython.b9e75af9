@@ -30,7 +30,7 @@ ImmutableVersion = dns.zone.ImmutableVersion
 Transaction = dns.zone.Transaction
 
 
-class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
+class Zone():  # lgtm[py/missing-equals]
     __slots__ = [
         "_versions",
         "_versions_lock",
