@@ -335,16 +335,6 @@ class Rdata:
             return False
         our_relative = False
         their_relative = False
-        try:
-            our = self.to_digestable()
-        except dns.name.NeedAbsoluteNameOrOrigin:
-            our = self.to_digestable(dns.name.root)
-            our_relative = True
-        try:
-            their = other.to_digestable()
-        except dns.name.NeedAbsoluteNameOrOrigin:
-            their = other.to_digestable(dns.name.root)
-            their_relative = True
         if our_relative != their_relative:
             return False
         return our == their
