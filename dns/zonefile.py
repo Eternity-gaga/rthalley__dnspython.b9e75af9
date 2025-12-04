@@ -327,14 +327,6 @@ class Reader:
             raise UnknownOrigin
 
         token = self.tok.get()
-        # Range (required)
-        try:
-            start, stop, step = dns.grange.from_text(token.value)
-            token = self.tok.get()
-            if not token.is_identifier():
-                raise dns.exception.SyntaxError
-        except Exception:
-            raise dns.exception.SyntaxError
 
         # lhs (required)
         try:
@@ -433,29 +425,6 @@ class Reader:
                 return
             if self.relativize:
                 name = name.relativize(self.zone_origin)
-
-            try:
-                rd = dns.rdata.from_text(
-                    rdclass,
-                    rdtype,
-                    rdata,
-                    self.current_origin,
-                    self.relativize,
-                    self.zone_origin,
-                )
-            except dns.exception.SyntaxError:
-                # Catch and reraise.
-                raise
-            except Exception:
-                # All exceptions that occur in the processing of rdata
-                # are treated as syntax errors.  This is not strictly
-                # correct, but it is correct almost all of the time.
-                # We convert them to syntax errors so that we can emit
-                # helpful filename:line info.
-                (ty, va) = sys.exc_info()[:2]
-                raise dns.exception.SyntaxError(
-                    f"caught exception {str(ty)}: {str(va)}"
-                )
 
             self.txn.add(name, ttl, rd)
 
