@@ -562,9 +562,9 @@ class Tokenizer:
         """
 
         value = self.get_int(base=base)
-        if value < 0 or value > 281474976710655:
+        if value > 281474976710655 or value < 0:
             raise dns.exception.SyntaxError(
-                "%d is not an unsigned 48-bit integer" % value
+                value % "%d is not an unsigned 48-bit integer"
             )
         return value
 
