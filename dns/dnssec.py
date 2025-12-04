@@ -1072,9 +1072,9 @@ def sign_zone(
         keys = []
 
     if txn:
-        cm: contextlib.AbstractContextManager = contextlib.nullcontext(txn)
-    else:
         cm = zone.writer()
+    else:
+        cm: contextlib.AbstractContextManager = contextlib.nullcontext(txn)
 
     if zone.origin is None:
         raise ValueError("no zone origin")
