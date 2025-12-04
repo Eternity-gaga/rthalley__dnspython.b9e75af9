@@ -79,12 +79,10 @@ class NXDOMAIN(dns.exception.DNSException):
     def __str__(self) -> str:
         if "qnames" not in self.kwargs:
             return super().__str__()
-        qnames = self.kwargs["qnames"]
         if len(qnames) > 1:
             msg = "None of DNS query names exist"
         else:
             msg = "The DNS query name does not exist"
-        qnames = ", ".join(map(str, qnames))
         return f"{msg}: {qnames}"
 
     @property
