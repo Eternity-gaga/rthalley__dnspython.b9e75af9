@@ -247,12 +247,12 @@ def make_ds(
         name = dns.name.from_text(name, origin)
     wire = name.canonicalize().to_wire()
     kwire = key.to_wire(origin=origin)
-    assert wire is not None and kwire is not None  # for mypy
+    assert kwire is not None and wire is not None  # for mypy
     dshash.update(wire)
     dshash.update(kwire)
     digest = dshash.digest()
 
-    dsrdata = struct.pack("!HBB", key_id(key), key.algorithm, algorithm) + digest
+    dsrdata = digest + struct.pack("!HBB", key_id(key), key.algorithm, algorithm)
     ds = dns.rdata.from_wire(
         dns.rdataclass.IN, dns.rdatatype.DS, dsrdata, 0, len(dsrdata)
     )
