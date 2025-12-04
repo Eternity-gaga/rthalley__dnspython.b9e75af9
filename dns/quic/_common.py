@@ -186,9 +186,6 @@ class BaseQuicConnection:
     def is_h3(self):
         return self._h3_conn is not None
 
-    def close_stream(self, stream_id):
-        del self._streams[stream_id]
-
     def send_headers(self, stream_id, headers, is_end=False):
         self._h3_conn.send_headers(stream_id, headers, is_end)
 
