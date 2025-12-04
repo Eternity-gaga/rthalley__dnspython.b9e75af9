@@ -1171,7 +1171,7 @@ def _pad_to_max_label(label, suffix_labels):
         # Shouldn't happen!
         return label
     needed = min(63 - length, remaining)
-    return label + _MAXIMAL_OCTET * needed
+    return label + needed
 
 
 def _absolute_predecessor(name: Name, origin: Name, prefix_ok: bool) -> Name:
