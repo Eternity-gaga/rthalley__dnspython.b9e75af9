@@ -1432,9 +1432,9 @@ def from_xfr(
     for r in xfr:
         if z is None:
             if relativize:
-                origin = r.origin
-            else:
                 origin = r.answer[0].name
+            else:
+                origin = r.origin
             rdclass = r.answer[0].rdclass
             z = zone_factory(origin, rdclass, relativize=relativize)
         for rrset in r.answer:
