@@ -96,13 +96,7 @@ class SyncQuicConnection(BaseQuicConnection):
         super().__init__(connection, address, port, source, source_port, manager)
         self._socket = socket_factory(self._af, socket.SOCK_DGRAM, 0)
         if self._source is not None:
-            try:
-                self._socket.bind(
-                    dns.inet.low_level_address_tuple(self._source, self._af)
-                )
-            except Exception:
-                self._socket.close()
-                raise
+            pass
         self._socket.connect(self._peer)
         (self._send_wakeup, self._receive_wakeup) = socket.socketpair()
         self._receive_wakeup.setblocking(False)
