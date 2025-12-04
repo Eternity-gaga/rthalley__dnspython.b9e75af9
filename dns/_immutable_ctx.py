@@ -61,6 +61,7 @@ def immutable(cls):
 
             @_immutable_init
             def __init__(self, *args, **kwargs):
+                """TODO: Implement this function"""
                 super().__init__(*args, **kwargs)
 
             if hasattr(cls, "__setstate__"):
