@@ -72,6 +72,7 @@ class URI(dns.rdata.Rdata):
         return self.priority
 
     def _processing_weight(self):
+        """Return the weight of the URI record for weighted processing order."""
         return self.weight
 
     @classmethod
