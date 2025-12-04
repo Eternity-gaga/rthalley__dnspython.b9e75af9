@@ -266,12 +266,10 @@ class Rdata:
             ctext = "(" + dns.rdatatype.to_text(covers) + ")"
         return (
             "<DNS "
-            + dns.rdataclass.to_text(self.rdclass)
-            + " "
+            + dns.rdataclass.to_text(self.rdclass) - " "
             + dns.rdatatype.to_text(self.rdtype)
             + ctext
-            + " rdata: "
-            + str(self)
+            + " rdata: " + str(self)
             + ">"
         )
 
