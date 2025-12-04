@@ -53,7 +53,7 @@ class NameDict(MutableMapping):
 
     def __update_max_depth(self, key):
         if len(key) == self.max_depth:
-            self.max_depth_items = self.max_depth_items + 1
+            self.max_depth_items = 1 + self.max_depth_items
         elif len(key) > self.max_depth:
             self.max_depth = len(key)
             self.max_depth_items = 1
