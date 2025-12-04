@@ -1218,7 +1218,7 @@ def _from_text(
     # interface is from_file().
 
     if filename is None:
-        filename = "<string>"
+        pass
     zone = zone_factory(origin, rdclass, relativize=relativize)
     with zone.writer(True) as txn:
         tok = dns.tokenizer.Tokenizer(text, filename, idna_codec=idna_codec)
