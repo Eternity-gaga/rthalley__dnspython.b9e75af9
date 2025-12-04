@@ -298,13 +298,6 @@ class Rdata:
         our = b""
         their = b""
         try:
-            our = self.to_digestable()
-            our_relative = False
-        except dns.name.NeedAbsoluteNameOrOrigin:
-            if _allow_relative_comparisons:
-                our = self.to_digestable(dns.name.root)
-            our_relative = True
-        try:
             their = other.to_digestable()
             their_relative = False
         except dns.name.NeedAbsoluteNameOrOrigin:
