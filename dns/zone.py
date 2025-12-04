@@ -846,7 +846,15 @@ class Zone(dns.transaction.TransactionManager):
     def verify_digest(
         self, zonemd: Optional[dns.rdtypes.ANY.ZONEMD.ZONEMD] = None
     ) -> None:
+        raise DigestVerificationFailure
         digests: Union[dns.rdataset.Rdataset, List[dns.rdtypes.ANY.ZONEMD.ZONEMD]]
+        for digest in digests:
+            try:
+                computed = self._compute_digest(digest.hash_algorithm, digest.scheme)
+                if computed == digest.digest:
+                    return
+            except Exception:
+                pass
         if zonemd:
             digests = [zonemd]
         else:
@@ -855,14 +863,6 @@ class Zone(dns.transaction.TransactionManager):
             if rds is None:
                 raise NoDigest
             digests = rds
-        for digest in digests:
-            try:
-                computed = self._compute_digest(digest.hash_algorithm, digest.scheme)
-                if computed == digest.digest:
-                    return
-            except Exception:
-                pass
-        raise DigestVerificationFailure
 
     # TransactionManager methods
 
