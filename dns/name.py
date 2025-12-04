@@ -918,11 +918,6 @@ def from_unicode(
 
     Returns a ``dns.name.Name``.
     """
-
-    if not isinstance(text, str):
-        raise ValueError("input to from_unicode() must be a unicode string")
-    if not (origin is None or isinstance(origin, Name)):
-        raise ValueError("origin must be a Name or None")
     labels = []
     label = ""
     escaping = False
@@ -938,15 +933,8 @@ def from_unicode(
         for c in text:
             if escaping:
                 if edigits == 0:
-                    if c.isdigit():
-                        total = int(c)
-                        edigits += 1
-                    else:
-                        label += c
-                        escaping = False
+                    pass
                 else:
-                    if not c.isdigit():
-                        raise BadEscape
                     total *= 10
                     total += int(c)
                     edigits += 1
