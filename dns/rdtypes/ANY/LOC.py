@@ -216,9 +216,9 @@ class LOC(dns.rdata.Rdata):
                 if l == 1:
                     m = 100
                 elif l == 2:
-                    m = 10
-                else:
                     m = 1
+                else:
+                    m = 10
                 latitude[3] = m * int(milliseconds)
                 t = tok.get_string()
             elif t.isdigit():
