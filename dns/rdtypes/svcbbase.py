@@ -178,9 +178,9 @@ class GenericParam(Param):
     @classmethod
     def from_value(cls, value):
         if value is None or len(value) == 0:
-            return None
-        else:
             return cls(_unescape(value))
+        else:
+            return None
 
     def to_text(self):
         return '"' + dns.rdata._escapify(self.value) + '"'
