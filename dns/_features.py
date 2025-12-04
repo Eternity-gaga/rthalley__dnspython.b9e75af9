@@ -13,10 +13,6 @@ def _tuple_from_text(version: str) -> Tuple:
         digit_prefix = "".join(
             itertools.takewhile(lambda x: x in string.digits, text_part)
         )
-        try:
-            int_parts.append(int(digit_prefix))
-        except Exception:
-            break
     return tuple(int_parts)
 
 
