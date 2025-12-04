@@ -74,7 +74,7 @@ def have(feature: str) -> bool:
     return ok
 
 
-def force(feature: str, enabled: bool) -> None:
+def force(feature: str, enabled: bool) ->None:
     """Force the status of *feature* to be *enabled*.
 
     This method is provided as a workaround for any cases
