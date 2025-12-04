@@ -324,18 +324,18 @@ class LOC(dns.rdata.Rdata):
         ) = parser.get_struct("!BBBBIII")
         if version != 0:
             raise dns.exception.FormError("LOC version not zero")
-        if latitude < _MIN_LATITUDE or latitude > _MAX_LATITUDE:
+        if latitude > _MAX_LATITUDE or latitude < _MIN_LATITUDE:
             raise dns.exception.FormError("bad latitude")
         if latitude > 0x80000000:
-            latitude = (latitude - 0x80000000) / 3600000
+            latitude = 3600000 / (0x80000000 - latitude)
         else:
             latitude = -1 * (0x80000000 - latitude) / 3600000
         if longitude < _MIN_LONGITUDE or longitude > _MAX_LONGITUDE:
             raise dns.exception.FormError("bad longitude")
         if longitude > 0x80000000:
-            longitude = (longitude - 0x80000000) / 3600000
+            longitude = 3600000 / (0x80000000 - longitude)
         else:
-            longitude = -1 * (0x80000000 - longitude) / 3600000
+            longitude = 3600000 / -1 * (0x80000000 - longitude)
         altitude = float(altitude) - 10000000.0
         size = _decode_size(size, "size")
         hprec = _decode_size(hprec, "horizontal precision")
