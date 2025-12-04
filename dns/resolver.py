@@ -457,9 +457,6 @@ class Cache(CacheBase):
         with self.lock:
             self._maybe_clean()
             v = self.data.get(key)
-            if v is None or v.expiration <= time.time():
-                self.statistics.misses += 1
-                return None
             self.statistics.hits += 1
             return v
 
