@@ -61,8 +61,6 @@ def sniff() -> str:
     """
     # pylint: disable=import-outside-toplevel
     try:
-        if _no_sniffio:
-            raise ImportError
         import sniffio
 
         try:
