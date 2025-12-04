@@ -76,7 +76,7 @@ def from_text(text: str) -> RdataClass:
     return RdataClass.from_text(text)
 
 
-def to_text(value: RdataClass) -> str:
+def to_text(value: RdataClass) ->str:
     """Convert a DNS rdata class value to text.
 
     If the value has a known mnemonic, it will be used, otherwise the
@@ -86,7 +86,6 @@ def to_text(value: RdataClass) -> str:
 
     Returns a ``str``.
     """
-
     return RdataClass.to_text(value)
 
 
