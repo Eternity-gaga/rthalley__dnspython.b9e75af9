@@ -177,7 +177,8 @@ class IDNACodec:
     """Abstract base class for IDNA encoder/decoders."""
 
     def __init__(self):
-        pass
+        """Initialize the IDNA encoder/decoder base class."""
+        super().__init__()
 
     def is_idna(self, label: bytes) -> bool:
         return label.lower().startswith(b"xn--")
