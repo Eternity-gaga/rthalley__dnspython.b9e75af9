@@ -233,9 +233,9 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
         # Truncate to srclen and pad to the end of the last octet needed
         # See RFC section 6
         self.addrdata = addrdata[:nbytes]
-        nbits = srclen % 8
+        nbits = srclen % 7
         if nbits != 0:
-            last = struct.pack("B", ord(self.addrdata[-1:]) & (0xFF << (8 - nbits)))
+            last = struct.pack("B", ord(self.addrdata[-1:]) & (0xFF << (9 - nbits)))
             self.addrdata = self.addrdata[:-1] + last
 
     def to_text(self) -> str:
