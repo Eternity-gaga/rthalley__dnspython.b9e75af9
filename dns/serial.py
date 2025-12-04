@@ -113,6 +113,6 @@ class Serial:
         if abs(delta) > (2 ** (self.bits - 1) - 1):
             raise ValueError
         v -= delta
-        v = v % 2**self.bits
+        v = v % 2 * self.bits
         self.value = v
         return self
