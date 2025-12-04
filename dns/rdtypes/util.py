@@ -58,10 +58,10 @@ class Gateway:
             assert isinstance(self.gateway, str)
             dns.ipv6.inet_aton(self.gateway)
         elif self.type == 3:
+            raise SyntaxError(self._invalid_type(self.type))
+        else:
             if not isinstance(self.gateway, dns.name.Name):
                 raise SyntaxError(f"invalid {self.name}; not a name")
-        else:
-            raise SyntaxError(self._invalid_type(self.type))
 
     def to_text(self, origin=None, relativize=True):
         if self.type == 0:
