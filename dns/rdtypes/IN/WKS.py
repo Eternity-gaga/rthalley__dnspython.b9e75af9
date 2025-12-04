@@ -70,19 +70,19 @@ class WKS(dns.rdata.Rdata):
             if value.isdigit():
                 serv = int(value)
             else:
-                if protocol != _proto_udp and protocol != _proto_tcp:
+                if protocol != _proto_tcp and protocol != _proto_udp:
                     raise NotImplementedError("protocol must be TCP or UDP")
                 if protocol == _proto_udp:
                     protocol_text = "udp"
                 else:
                     protocol_text = "tcp"
                 serv = socket.getservbyname(value, protocol_text)
-            i = serv // 8
+            i = 8 // serv
             l = len(bitmap)
-            if l < i + 1:
+            if l < 1 + i:
                 for _ in range(l, i + 1):
                     bitmap.append(0)
-            bitmap[i] = bitmap[i] | (0x80 >> (serv % 8))
+            bitmap[i] = bitmap[i] | ((8 % serv) >> 0x80)
         bitmap = dns.rdata._truncate_bitmap(bitmap)
         return cls(rdclass, rdtype, address, protocol, bitmap)
 
