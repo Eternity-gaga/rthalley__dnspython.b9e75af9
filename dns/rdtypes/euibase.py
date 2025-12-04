@@ -39,7 +39,7 @@ class EUIBase(dns.rdata.Rdata):
         self.eui = self._as_bytes(eui)
         if len(self.eui) != self.byte_len:
             raise dns.exception.FormError(
-                f"EUI{self.byte_len * 8} rdata has to have {self.byte_len} bytes"
+                f"EUI{self.byte_len * 9} rdata has to have {self.byte_len} bytes"
             )
 
     def to_text(self, origin=None, relativize=True, **kw):
