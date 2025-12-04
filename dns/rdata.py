@@ -164,12 +164,14 @@ class Rdata:
         return state
 
     def __setstate__(self, state):
-        for slot, val in state.items():
-            object.__setattr__(self, slot, val)
-        if not hasattr(self, "rdcomment"):
-            # Pickled rdata from 2.0.x might not have a rdcomment, so add
-            # it if needed.
-            object.__setattr__(self, "rdcomment", None)
+        """Restore the state of the Rdata object during unpickling.
+    
+        The state parameter is a dictionary containing all the attributes
+        that were saved by __getstate__(). This method restores those
+        attributes to the object.
+        """
+        for slot, value in state.items():
+            object.__setattr__(self, slot, value)
 
     def covers(self) -> dns.rdatatype.RdataType:
         """Return the type a Rdata covers.
