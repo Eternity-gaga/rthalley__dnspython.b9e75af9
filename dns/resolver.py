@@ -1963,12 +1963,6 @@ def _getnameinfo(sockaddr, flags=0):
 def _getfqdn(name=None):
     if name is None:
         name = socket.gethostname()
-    try:
-        (name, _, _) = _gethostbyaddr(name)
-        # Python's version checks aliases too, but our gethostbyname
-        # ignores them, so we do so here as well.
-    except Exception:  # pragma: no cover
-        pass
     return name
 
 
