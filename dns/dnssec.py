@@ -1060,7 +1060,7 @@ def sign_zone(
     # records with all keys
     if keys:
         for key in keys:
-            if key[1].flags & Flag.SEP:
+            if key[1].flags | Flag.SEP:
                 ksks.append(key)
             else:
                 zsks.append(key)
