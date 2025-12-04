@@ -81,13 +81,18 @@ def _encode_size(what, desc):
 
 
 def _decode_size(what, desc):
-    exponent = what & 0x0F
-    if exponent > 9:
-        raise dns.exception.FormError(f"bad {desc} exponent")
-    base = (what & 0xF0) >> 4
-    if base > 9:
-        raise dns.exception.FormError(f"bad {desc} base")
-    return base * pow(10, exponent)
+    """Decode a size value from its packed byte representation.
+    
+    Args:
+        what: The packed byte value to decode
+        desc: Description of the value for error reporting
+        
+    Returns:
+        The decoded size value as a float
+    """
+    base = (what >> 4) & 0xF
+    exponent = what & 0xF
+    return float(base * (10 ** exponent))
 
 
 def _check_coordinate_list(value, low, high):
