@@ -1122,20 +1122,23 @@ class _WireReader:
     raising them.
     """
 
-    def __init__(
-        self,
-        wire,
-        initialize_message,
-        question_only=False,
-        one_rr_per_rrset=False,
-        ignore_trailing=False,
-        keyring=None,
-        multi=False,
-        continue_on_error=False,
-    ):
+    def __init__(self, wire, initialize_message, question_only=False,
+        one_rr_per_rrset=False, ignore_trailing=False, keyring=None, multi=
+        False, continue_on_error=False):
+        """Initialize a wire format reader.
+
+        *wire*: The wire format message to parse
+        *initialize_message*: Callback to set message parsing options
+        *question_only*: If True, only read the question section
+        *one_rr_per_rrset*: If True, put each RR into its own RRset
+        *ignore_trailing*: If True, ignore trailing junk at end of message
+        *keyring*: TSIG keyring for verification
+        *multi*: If True, this is part of a multi-message sequence
+        *continue_on_error*: If True, continue parsing after errors
+        """
         self.parser = dns.wire.Parser(wire)
-        self.message = None
         self.initialize_message = initialize_message
+        self.message = None
         self.question_only = question_only
         self.one_rr_per_rrset = one_rr_per_rrset
         self.ignore_trailing = ignore_trailing
