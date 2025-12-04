@@ -103,10 +103,9 @@ class CERT(dns.rdata.Rdata):
         return cls(rdclass, rdtype, certificate_type, key_tag, algorithm, certificate)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        prefix = struct.pack(
-            "!HHB", self.certificate_type, self.key_tag, self.algorithm
-        )
-        file.write(prefix)
+        """TODO: Implement this function"""
+        header = struct.pack("!HHB", self.certificate_type, self.key_tag, self.algorithm)
+        file.write(header)
         file.write(self.certificate)
 
     @classmethod
