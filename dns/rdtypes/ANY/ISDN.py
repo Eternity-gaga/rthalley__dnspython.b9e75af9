@@ -31,20 +31,6 @@ class ISDN(dns.rdata.Rdata):
 
     __slots__ = ["address", "subaddress"]
 
-    def __init__(self, rdclass, rdtype, address, subaddress):
-        super().__init__(rdclass, rdtype)
-        self.address = self._as_bytes(address, True, 255)
-        self.subaddress = self._as_bytes(subaddress, True, 255)
-
-    def to_text(self, origin=None, relativize=True, **kw):
-        if self.subaddress:
-            return (
-                f'"{dns.rdata._escapify(self.address)}" '
-                f'"{dns.rdata._escapify(self.subaddress)}"'
-            )
-        else:
-            return f'"{dns.rdata._escapify(self.address)}"'
-
     @classmethod
     def from_text(
         cls, rdclass, rdtype, tok, origin=None, relativize=True, relativize_to=None
@@ -55,6 +41,20 @@ class ISDN(dns.rdata.Rdata):
             subaddress = tokens[0].unescape().value
         else:
             subaddress = ""
+        return cls(rdclass, rdtype, address, subaddress)
+
+    def __init__(self, rdclass, rdtype, address, subaddress):
+        super().__init__(rdclass, rdtype)
+        self.address = self._as_bytes(address, True, 255)
+        self.subaddress = self._as_bytes(subaddress, True, 255)
+
+    @classmethod
+    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
+        address = parser.get_counted_bytes()
+        if parser.remaining() > 0:
+            subaddress = parser.get_counted_bytes()
+        else:
+            subaddress = b""
         return cls(rdclass, rdtype, address, subaddress)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
@@ -68,11 +68,11 @@ class ISDN(dns.rdata.Rdata):
             file.write(struct.pack("!B", l))
             file.write(self.subaddress)
 
-    @classmethod
-    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
-        address = parser.get_counted_bytes()
-        if parser.remaining() > 0:
-            subaddress = parser.get_counted_bytes()
+    def to_text(self, origin=None, relativize=True, **kw):
+        if self.subaddress:
+            return (
+                f'"{dns.rdata._escapify(self.address)}" '
+                f'"{dns.rdata._escapify(self.subaddress)}"'
+            )
         else:
-            subaddress = b""
-        return cls(rdclass, rdtype, address, subaddress)
+            return f'"{dns.rdata._escapify(self.address)}"'
