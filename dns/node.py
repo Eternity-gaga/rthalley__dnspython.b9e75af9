@@ -170,6 +170,15 @@ class Node:
         covers: dns.rdatatype.RdataType = dns.rdatatype.NONE,
         create: bool = False,
     ) -> dns.rdataset.Rdataset:
+
+        for rds in self.rdatasets:
+            if rds.match(rdclass, rdtype, covers):
+                return rds
+        if not create:
+            raise KeyError
+        rds = dns.rdataset.Rdataset(rdclass, rdtype, covers)
+        self._append_rdataset(rds)
+        return rds
         """Find an rdataset matching the specified properties in the
         current node.
 
@@ -194,15 +203,6 @@ class Node:
 
         Returns a ``dns.rdataset.Rdataset``.
         """
-
-        for rds in self.rdatasets:
-            if rds.match(rdclass, rdtype, covers):
-                return rds
-        if not create:
-            raise KeyError
-        rds = dns.rdataset.Rdataset(rdclass, rdtype, covers)
-        self._append_rdataset(rds)
-        return rds
 
     def get_rdataset(
         self,
