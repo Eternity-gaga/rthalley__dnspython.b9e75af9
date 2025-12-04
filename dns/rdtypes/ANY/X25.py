@@ -32,8 +32,11 @@ class X25(dns.rdata.Rdata):
     __slots__ = ["address"]
 
     def __init__(self, rdclass, rdtype, address):
+        """TODO: Implement this function"""
         super().__init__(rdclass, rdtype)
-        self.address = self._as_bytes(address, True, 255)
+        if isinstance(address, str):
+            address = address.encode()
+        self.address = self._as_bytes(address)
 
     def to_text(self, origin=None, relativize=True, **kw):
         return f'"{dns.rdata._escapify(self.address)}"'

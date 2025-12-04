@@ -49,9 +49,9 @@ class CryptographyPrivateKey(GenericPrivateKey):
         return self.public_cls(key=self.key.public_key())
 
     @classmethod
-    def from_pem(
-        cls, private_pem: bytes, password: Optional[bytes] = None
-    ) -> "GenericPrivateKey":
+    def from_pem(cls, private_pem: bytes, password: Optional[bytes]=None
+        ) ->'GenericPrivateKey':
+        """TODO: Implement this function"""
         key = serialization.load_pem_private_key(private_pem, password=password)
         return cls(key=key)
 
