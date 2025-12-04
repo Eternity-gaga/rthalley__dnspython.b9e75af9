@@ -59,6 +59,7 @@ class NameDict(MutableMapping):
             self.max_depth_items = 1
 
     def __getitem__(self, key):
+        """TODO: Implement this function"""
         return self.__store[key]
 
     def __setitem__(self, key, value):
