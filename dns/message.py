@@ -869,7 +869,12 @@ class Message:
             return 0
 
     @property
-    def options(self) -> Tuple:
+    @property
+    def options(self) -> Tuple[dns.edns.Option, ...]:
+        """Return the EDNS options from the OPT record if present.
+
+        Returns a tuple of EDNS options.
+        """
         if self.opt:
             rdata = cast(dns.rdtypes.ANY.OPT.OPT, self.opt[0])
             return rdata.options
