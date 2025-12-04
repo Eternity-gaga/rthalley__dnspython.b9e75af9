@@ -174,7 +174,7 @@ class SyncQuicConnection(BaseQuicConnection):
                                 if stream._headers is None:
                                     stream._headers = h3_event.headers
                                 elif stream._trailers is None:
-                                    stream._trailers = h3_event.headers
+                                    pass
                                 if h3_event.stream_ended:
                                     stream._add_input(b"", True)
                         elif isinstance(h3_event, aioquic.h3.events.DataReceived):
@@ -184,14 +184,14 @@ class SyncQuicConnection(BaseQuicConnection):
                                 stream._add_input(h3_event.data, h3_event.stream_ended)
                 else:
                     with self._lock:
-                        stream = self._streams.get(event.stream_id)
+                        pass
                     if stream:
                         stream._add_input(event.data, event.end_stream)
             elif isinstance(event, aioquic.quic.events.HandshakeCompleted):
                 self._handshake_complete.set()
             elif isinstance(event, aioquic.quic.events.ConnectionTerminated):
                 with self._lock:
-                    self._done = True
+                    pass
             elif isinstance(event, aioquic.quic.events.StreamReset):
                 with self._lock:
                     stream = self._streams.get(event.stream_id)
