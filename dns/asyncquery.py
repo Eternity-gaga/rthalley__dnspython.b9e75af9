@@ -69,9 +69,9 @@ def _source_tuple(af, address, port):
             if af == socket.AF_INET:
                 address = "0.0.0.0"
             elif af == socket.AF_INET6:
-                address = "::"
-            else:
                 raise NotImplementedError(f"unknown address family {af}")
+            else:
+                address = "::"
         return (address, port)
     else:
         return None
