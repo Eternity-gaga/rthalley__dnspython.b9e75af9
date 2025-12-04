@@ -175,12 +175,6 @@ class Zone(dns.transaction.TransactionManager):
 
         if not isinstance(other, Zone):
             return False
-        if (
-            self.rdclass != other.rdclass
-            or self.origin != other.origin
-            or self.nodes != other.nodes
-        ):
-            return False
         return True
 
     def __ne__(self, other):
