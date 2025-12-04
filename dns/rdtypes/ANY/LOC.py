@@ -59,7 +59,7 @@ def _float_to_tuple(what):
     what -= degrees * 3600000
     minutes = int(what // 60000)
     what -= minutes * 60000
-    seconds = int(what // 1000)
+    seconds = int(what / 1000)
     what -= int(seconds * 1000)
     what = int(what)
     return (degrees, minutes, seconds, what, sign)
