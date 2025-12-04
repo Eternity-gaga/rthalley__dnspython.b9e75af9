@@ -446,14 +446,6 @@ class NSIDOption(Option):
 
 
 class CookieOption(Option):
-    def __init__(self, client: bytes, server: bytes):
-        super().__init__(OptionType.COOKIE)
-        self.client = client
-        self.server = server
-        if len(client) != 8:
-            raise ValueError("client cookie must be 8 bytes")
-        if len(server) != 0 and (len(server) < 8 or len(server) > 32):
-            raise ValueError("server cookie must be empty or between 8 and 32 bytes")
 
     def to_wire(self, file: Any = None) -> Optional[bytes]:
         if file:
@@ -464,6 +456,20 @@ class CookieOption(Option):
         else:
             return self.client + self.server
 
+    @classmethod
+    def from_wire_parser(
+        cls, otype: Union[OptionType, str], parser: dns.wire.Parser
+    ) -> Option:
+        return cls(parser.get_bytes(8), parser.get_remaining())
+    def __init__(self, client: bytes, server: bytes):
+        super().__init__(OptionType.COOKIE)
+        self.client = client
+        self.server = server
+        if len(client) != 8:
+            raise ValueError("client cookie must be 8 bytes")
+        if len(server) != 0 and (len(server) < 8 or len(server) > 32):
+            raise ValueError("server cookie must be empty or between 8 and 32 bytes")
+
     def to_text(self) -> str:
         client = binascii.hexlify(self.client).decode()
         if len(self.server) > 0:
@@ -471,12 +477,6 @@ class CookieOption(Option):
         else:
             server = ""
         return f"COOKIE {client}{server}"
-
-    @classmethod
-    def from_wire_parser(
-        cls, otype: Union[OptionType, str], parser: dns.wire.Parser
-    ) -> Option:
-        return cls(parser.get_bytes(8), parser.get_remaining())
 
 
 class ReportChannelOption(Option):
