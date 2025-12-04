@@ -190,6 +190,16 @@ else:
 
 
 class Backend(dns._asyncbackend.Backend):
+
+    async def wait_for(self, awaitable, timeout):
+        with _maybe_timeout(timeout):
+            return await awaitable
+        raise dns.exception.Timeout(
+            timeout=timeout
+        )
+
+    async def sleep(self, interval):
+        await trio.sleep(interval)
     def name(self):
         return "trio"
 
@@ -241,15 +251,5 @@ class Backend(dns._asyncbackend.Backend):
             "unsupported socket " + f"type {socktype}"
         )  # pragma: no cover
 
-    async def sleep(self, interval):
-        await trio.sleep(interval)
-
     def get_transport_class(self):
         return _HTTPTransport
-
-    async def wait_for(self, awaitable, timeout):
-        with _maybe_timeout(timeout):
-            return await awaitable
-        raise dns.exception.Timeout(
-            timeout=timeout
-        )  # pragma: no cover  lgtm[py/unreachable-statement]
