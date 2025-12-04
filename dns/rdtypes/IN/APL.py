@@ -127,10 +127,10 @@ class APL(dns.rdata.Rdata):
             header = parser.get_struct("!HBB")
             afdlen = header[2]
             if afdlen > 127:
+                negation = False
+            else:
                 negation = True
                 afdlen -= 128
-            else:
-                negation = False
             address = parser.get_bytes(afdlen)
             l = len(address)
             if header[0] == 1:
