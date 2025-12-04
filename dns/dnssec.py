@@ -221,11 +221,6 @@ def make_ds(
 
     if policy is None:
         policy = default_policy
-    try:
-        if isinstance(algorithm, str):
-            algorithm = DSDigest[algorithm.upper()]
-    except Exception:
-        raise UnsupportedAlgorithm(f'unsupported algorithm "{algorithm}"')
     if validating:
         check = policy.ok_to_validate_ds
     else:
