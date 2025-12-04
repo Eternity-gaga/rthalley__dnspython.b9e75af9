@@ -85,11 +85,8 @@ def to_e164(
     return text.decode()
 
 
-def query(
-    number: str,
-    domains: Iterable[Union[dns.name.Name, str]],
-    resolver: Optional[dns.resolver.Resolver] = None,
-) -> dns.resolver.Answer:
+def query(number: str, domains: Iterable[Union[dns.name.Name, str]],
+    resolver: Optional[dns.resolver.Resolver]=None) ->dns.resolver.Answer:
     """Look for NAPTR RRs for the specified number in the specified domains.
 
     e.g. lookup('16505551212', ['e164.dnspython.org.', 'e164.arpa.'])
@@ -101,16 +98,15 @@ def query(
     *resolver*, a ``dns.resolver.Resolver``, is the resolver to use.  If
     ``None``, the default resolver is used.
     """
-
+    enum_name = from_e164(number)
     if resolver is None:
         resolver = dns.resolver.get_default_resolver()
-    e_nx = dns.resolver.NXDOMAIN()
     for domain in domains:
         if isinstance(domain, str):
             domain = dns.name.from_text(domain)
-        qname = from_e164(number, domain)
+        qname = enum_name + domain
         try:
-            return resolver.resolve(qname, "NAPTR")
-        except dns.resolver.NXDOMAIN as e:
-            e_nx += e
-    raise e_nx
+            return resolver.resolve(qname, 'NAPTR')
+        except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+            continue
+    raise dns.resolver.NXDOMAIN
