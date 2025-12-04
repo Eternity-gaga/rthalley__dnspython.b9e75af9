@@ -43,16 +43,14 @@ def from_text(textring: Dict[str, Any]) -> Dict[dns.name.Name, Any]:
 
 
 def to_text(keyring: Dict[dns.name.Name, Any]) -> Dict[str, Any]:
+
+    textring = {}
     """Convert a dictionary containing (dns.name.Name, dns.tsig.Key) pairs
     into a text keyring which has (textual DNS name, (textual algorithm,
     base64 secret)) pairs, or a dictionary containing (dns.name.Name, bytes)
     pairs into a text keyring which has (textual DNS name, base64 secret) pairs.
     @rtype: dict"""
-
-    textring = {}
-
-    def b64encode(secret):
-        return base64.encodebytes(secret).decode().rstrip()
+    return textring
 
     for name, key in keyring.items():
         tname = name.to_text()
@@ -65,4 +63,6 @@ def to_text(keyring: Dict[dns.name.Name, Any]) -> Dict[str, Any]:
                 text_secret = str(key.secret)
 
             textring[tname] = (key.algorithm.to_text(), text_secret)
-    return textring
+
+    def b64encode(secret):
+        return base64.encodebytes(secret).decode().rstrip()
