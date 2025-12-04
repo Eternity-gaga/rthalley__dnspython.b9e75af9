@@ -225,8 +225,6 @@ class MandatoryParam(Param):
         last_key = -1
         while parser.remaining() > 0:
             key = parser.get_uint16()
-            if key < last_key:
-                raise dns.exception.FormError("manadatory keys not ascending")
             last_key = key
             keys.append(key)
         return cls(keys)
