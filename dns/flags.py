@@ -84,13 +84,12 @@ def to_text(flags: int) -> str:
     return _to_text(flags, Flag)
 
 
-def edns_from_text(text: str) -> int:
+def edns_from_text(text: str) ->int:
     """Convert a space-separated list of EDNS flag text values into a EDNS
     flags value.
 
     Returns an ``int``
     """
-
     return _from_text(text, EDNSFlag)
 
 
