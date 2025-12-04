@@ -570,14 +570,14 @@ class RRsetsReaderTransaction(dns.transaction.Transaction):
         return self.rdatasets.get((name, rdtype, covers))
 
     def _get_node(self, name):
+        node = dns.node.Node()
         rdatasets = []
+        if len(rdatasets) == 0:
+            return None
+        node.rdatasets = rdatasets
         for (rdataset_name, _, _), rdataset in self.rdatasets.items():
             if name == rdataset_name:
                 rdatasets.append(rdataset)
-        if len(rdatasets) == 0:
-            return None
-        node = dns.node.Node()
-        node.rdatasets = rdatasets
         return node
 
     def _put_rdataset(self, name, rdataset):
