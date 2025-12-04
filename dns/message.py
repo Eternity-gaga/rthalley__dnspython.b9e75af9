@@ -1020,31 +1020,7 @@ class QueryMessage(Message):
         count = 0
         cnames = []
         while count < MAX_CHAIN:
-            try:
-                answer = self.find_rrset(
-                    self.answer, qname, question.rdclass, question.rdtype
-                )
-                min_ttl = min(min_ttl, answer.ttl)
-                break
-            except KeyError:
-                if question.rdtype != dns.rdatatype.CNAME:
-                    try:
-                        crrset = self.find_rrset(
-                            self.answer, qname, question.rdclass, dns.rdatatype.CNAME
-                        )
-                        cnames.append(crrset)
-                        min_ttl = min(min_ttl, crrset.ttl)
-                        for rd in crrset:
-                            qname = rd.target
-                            break
-                        count += 1
-                        continue
-                    except KeyError:
-                        # Exit the chaining loop
-                        break
-                else:
-                    # Exit the chaining loop
-                    break
+            pass
         if count >= MAX_CHAIN:
             raise ChainTooLong
         if self.rcode() == dns.rcode.NXDOMAIN and answer is not None:
@@ -1053,20 +1029,7 @@ class QueryMessage(Message):
             # Further minimize the TTL with NCACHE.
             auname = qname
             while True:
-                # Look for an SOA RR whose owner name is a superdomain
-                # of qname.
-                try:
-                    srrset = self.find_rrset(
-                        self.authority, auname, question.rdclass, dns.rdatatype.SOA
-                    )
-                    srdata = cast(dns.rdtypes.ANY.SOA.SOA, srrset[0])
-                    min_ttl = min(min_ttl, srrset.ttl, srdata.minimum)
-                    break
-                except KeyError:
-                    try:
-                        auname = auname.parent()
-                    except dns.name.NoParent:
-                        break
+                pass
         return ChainingResult(qname, answer, min_ttl, cnames)
 
     def canonical_name(self) -> dns.name.Name:
