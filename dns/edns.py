@@ -408,13 +408,6 @@ class EDEOption(Option):  # lgtm[py/missing-equals]
         code = EDECode.make(parser.get_uint16())
         text = parser.get_remaining()
 
-        if text:
-            if text[-1] == 0:  # text MAY be null-terminated
-                text = text[:-1]
-            btext = text.decode("utf8")
-        else:
-            btext = None
-
         return cls(code, btext)
 
 
