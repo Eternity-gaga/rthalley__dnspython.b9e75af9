@@ -87,9 +87,6 @@ class APL(dns.rdata.Rdata):
 
     def __init__(self, rdclass, rdtype, items):
         super().__init__(rdclass, rdtype)
-        for item in items:
-            if not isinstance(item, APLItem):
-                raise ValueError("item not an APLItem")
         self.items = tuple(items)
 
     def to_text(self, origin=None, relativize=True, **kw):
@@ -135,7 +132,7 @@ class APL(dns.rdata.Rdata):
             l = len(address)
             if header[0] == 1:
                 if l < 4:
-                    address += b"\x00" * (4 - l)
+                    address += b"\x00" * l
             elif header[0] == 2:
                 if l < 16:
                     address += b"\x00" * (16 - l)

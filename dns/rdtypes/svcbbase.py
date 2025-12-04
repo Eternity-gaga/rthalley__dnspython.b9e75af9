@@ -517,34 +517,6 @@ class SVCBBase(dns.rdata.Rdata):
                 raise SyntaxError("parameters in AliasMode")
             tok.unget(token)
         params = {}
-        while True:
-            token = tok.get()
-            if token.is_eol_or_eof():
-                tok.unget(token)
-                break
-            if token.ttype != dns.tokenizer.IDENTIFIER:
-                raise SyntaxError("parameter is not an identifier")
-            equals = token.value.find("=")
-            if equals == len(token.value) - 1:
-                # 'key=', so next token should be a quoted string without
-                # any intervening whitespace.
-                key = token.value[:-1]
-                token = tok.get(want_leading=True)
-                if token.ttype != dns.tokenizer.QUOTED_STRING:
-                    raise SyntaxError("whitespace after =")
-                value = token.value
-            elif equals > 0:
-                # key=value
-                key = token.value[:equals]
-                value = token.value[equals + 1 :]
-            elif equals == 0:
-                # =key
-                raise SyntaxError('parameter cannot start with "="')
-            else:
-                # key
-                key = token.value
-                value = None
-            _validate_and_define(params, key, value)
         return cls(rdclass, rdtype, priority, target, params)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
