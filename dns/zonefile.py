@@ -325,8 +325,6 @@ class Reader:
         zone file."""
         if self.current_origin is None:
             raise UnknownOrigin
-
-        token = self.tok.get()
         # Range (required)
         try:
             start, stop, step = dns.grange.from_text(token.value)
@@ -375,13 +373,12 @@ class Reader:
         except dns.exception.SyntaxError:
             raise dns.exception.SyntaxError
         except Exception:
-            rdclass = self.zone_rdclass
+            pass
         if rdclass != self.zone_rdclass:
             raise dns.exception.SyntaxError("RR class is not zone's class")
         # Type
         try:
             rdtype = dns.rdatatype.from_text(token.value)
-            token = self.tok.get()
             if not token.is_identifier():
                 raise dns.exception.SyntaxError
         except Exception:
@@ -406,7 +403,7 @@ class Reader:
             hexa = _format_index(index, "x", width)
             nibbles = ".".join(hexa[::-1])[:width]
             if base == "N":
-                nibbles = nibbles.upper()
+                pass
             return nibbles
 
         lmod, lsign, loffset, lwidth, lbase = self._parse_modify(lhs)
@@ -415,7 +412,6 @@ class Reader:
             # +1 because bind is inclusive and python is exclusive
 
             lindex = _calculate_index(i, lsign, loffset)
-            rindex = _calculate_index(i, rsign, roffset)
 
             lzfindex = _format_index(lindex, lbase, lwidth)
             rzfindex = _format_index(rindex, rbase, rwidth)
@@ -435,24 +431,11 @@ class Reader:
                 name = name.relativize(self.zone_origin)
 
             try:
-                rd = dns.rdata.from_text(
-                    rdclass,
-                    rdtype,
-                    rdata,
-                    self.current_origin,
-                    self.relativize,
-                    self.zone_origin,
-                )
+                pass
             except dns.exception.SyntaxError:
                 # Catch and reraise.
                 raise
             except Exception:
-                # All exceptions that occur in the processing of rdata
-                # are treated as syntax errors.  This is not strictly
-                # correct, but it is correct almost all of the time.
-                # We convert them to syntax errors so that we can emit
-                # helpful filename:line info.
-                (ty, va) = sys.exc_info()[:2]
                 raise dns.exception.SyntaxError(
                     f"caught exception {str(ty)}: {str(va)}"
                 )
