@@ -83,7 +83,7 @@ class TrioQuicStream(BaseQuicStream):
         return False
 
 
-class TrioQuicConnection(AsyncQuicConnection):
+class TrioQuicConnection():
     def __init__(self, connection, address, port, source, source_port, manager=None):
         super().__init__(connection, address, port, source, source_port, manager)
         self._socket = trio.socket.socket(self._af, socket.SOCK_DGRAM, 0)
