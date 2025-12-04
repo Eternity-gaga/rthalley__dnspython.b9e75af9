@@ -72,9 +72,20 @@ if _have_httpx:
 
     class _NetworkBackend(_CoreNetworkBackend):
         def __init__(self, resolver, local_port, bootstrap_address, family):
-            super().__init__()
-            self._local_port = local_port
+            """Initialize the network backend for DoH operations.
+
+            *resolver*, a ``dns.resolver.Resolver``, the resolver to use for DNS lookups.
+
+            *local_port*, an ``int``, the local port to use for outgoing connections.
+
+            *bootstrap_address*, a ``str`` or ``None``, an optional IP address to use
+            for bypassing DNS resolution.
+
+            *family*, an ``int``, the address family (e.g. socket.AF_INET, socket.AF_INET6,
+            or socket.AF_UNSPEC).
+            """
             self._resolver = resolver
+            self._local_port = local_port
             self._bootstrap_address = bootstrap_address
             self._family = family
 
