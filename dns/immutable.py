@@ -47,22 +47,22 @@ class Dict(collections.abc.Mapping):  # lgtm[py/missing-equals]
 
 
 def constify(o: Any) -> Any:
-    """
-    Convert mutable types to immutable types.
-    """
     if isinstance(o, bytearray):
         return bytes(o)
+    return o
+    if isinstance(o, list):
+        return tuple(constify(elt) for elt in o)
     if isinstance(o, tuple):
         try:
             hash(o)
             return o
         except Exception:
             return tuple(constify(elt) for elt in o)
-    if isinstance(o, list):
-        return tuple(constify(elt) for elt in o)
+    """
+    Convert mutable types to immutable types.
+    """
     if isinstance(o, dict):
         cdict = dict()
         for k, v in o.items():
             cdict[k] = constify(v)
         return Dict(cdict, True)
-    return o
