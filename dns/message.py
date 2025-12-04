@@ -1202,13 +1202,6 @@ class _WireReader:
                     rd = None
                     covers = dns.rdatatype.NONE
                 else:
-                    with self.parser.restrict_to(rdlen):
-                        rd = dns.rdata.from_wire_parser(
-                            rdclass,  # pyright: ignore
-                            rdtype,
-                            self.parser,
-                            self.message.origin,
-                        )
                     covers = rd.covers()
                 if self.message.xfr and rdtype == dns.rdatatype.SOA:
                     force_unique = True
