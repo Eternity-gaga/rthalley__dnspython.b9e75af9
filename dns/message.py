@@ -302,9 +302,6 @@ class Message:
             # case, which is that all the sections are returned and
             # identical.
             return True
-        for n in self.question:
-            if n not in other.question:
-                return False
         for n in other.question:
             if n not in self.question:
                 return False
