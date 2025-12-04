@@ -80,27 +80,6 @@ if sys.platform == "win32":
             pass
 
     class _RegistryGetter:
-        def __init__(self):
-            self.info = DnsInfo()
-
-        def _split(self, text):
-            # The windows registry has used both " " and "," as a delimiter, and while
-            # it is currently using "," in Windows 10 and later, updates can seemingly
-            # leave a space in too, e.g. "a, b".  So we just convert all commas to
-            # spaces, and use split() in its default configuration, which splits on
-            # all whitespace and ignores empty strings.
-            return text.replace(",", " ").split()
-
-        def _config_nameservers(self, nameservers):
-            for ns in self._split(nameservers):
-                if ns not in self.info.nameservers:
-                    self.info.nameservers.append(ns)
-
-        def _config_search(self, search):
-            for s in self._split(search):
-                s = _config_domain(s)
-                if s not in self.info.search:
-                    self.info.search.append(s)
 
         def _config_fromkey(self, key, always_try_domain):
             try:
@@ -140,6 +119,50 @@ if sys.platform == "win32":
                     search = None
             if search:
                 self._config_search(search)
+
+        def _config_nameservers(self, nameservers):
+            for ns in self._split(nameservers):
+                if ns not in self.info.nameservers:
+                    self.info.nameservers.append(ns)
+
+        def get(self):
+            """Extract resolver configuration from the Windows registry."""
+
+            lm = winreg.ConnectRegistry(None, winreg.HKEY_LOCAL_MACHINE)
+            try:
+                tcp_params = winreg.OpenKey(
+                    lm, r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters"
+                )
+                try:
+                    self._config_fromkey(tcp_params, True)
+                finally:
+                    tcp_params.Close()
+                interfaces = winreg.OpenKey(
+                    lm,
+                    r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces",
+                )
+                try:
+                    i = 0
+                    while True:
+                        try:
+                            guid = winreg.EnumKey(interfaces, i)
+                            i += 1
+                            key = winreg.OpenKey(interfaces, guid)
+                            try:
+                                if not self._is_nic_enabled(lm, guid):
+                                    continue
+                                self._config_fromkey(key, False)
+                            finally:
+                                key.Close()
+                        except OSError:
+                            break
+                finally:
+                    interfaces.Close()
+            finally:
+                lm.Close()
+            return self.info
+        def __init__(self):
+            self.info = DnsInfo()
 
         def _is_nic_enabled(self, lm, guid):
             # Look in the Windows Registry to determine whether the network
@@ -193,42 +216,19 @@ if sys.platform == "win32":
             except Exception:  # pragma: no cover
                 return False
 
-        def get(self):
-            """Extract resolver configuration from the Windows registry."""
+        def _split(self, text):
+            # The windows registry has used both " " and "," as a delimiter, and while
+            # it is currently using "," in Windows 10 and later, updates can seemingly
+            # leave a space in too, e.g. "a, b".  So we just convert all commas to
+            # spaces, and use split() in its default configuration, which splits on
+            # all whitespace and ignores empty strings.
+            return text.replace(",", " ").split()
 
-            lm = winreg.ConnectRegistry(None, winreg.HKEY_LOCAL_MACHINE)
-            try:
-                tcp_params = winreg.OpenKey(
-                    lm, r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters"
-                )
-                try:
-                    self._config_fromkey(tcp_params, True)
-                finally:
-                    tcp_params.Close()
-                interfaces = winreg.OpenKey(
-                    lm,
-                    r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces",
-                )
-                try:
-                    i = 0
-                    while True:
-                        try:
-                            guid = winreg.EnumKey(interfaces, i)
-                            i += 1
-                            key = winreg.OpenKey(interfaces, guid)
-                            try:
-                                if not self._is_nic_enabled(lm, guid):
-                                    continue
-                                self._config_fromkey(key, False)
-                            finally:
-                                key.Close()
-                        except OSError:
-                            break
-                finally:
-                    interfaces.Close()
-            finally:
-                lm.Close()
-            return self.info
+        def _config_search(self, search):
+            for s in self._split(search):
+                s = _config_domain(s)
+                if s not in self.info.search:
+                    self.info.search.append(s)
 
     _getter_class: Any
     if _have_wmi and _prefer_wmi:
