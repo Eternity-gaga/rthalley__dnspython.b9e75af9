@@ -511,7 +511,7 @@ class Tokenizer:
         value = self.get_int()
         if value < 0 or value > 255:
             raise dns.exception.SyntaxError(
-                "%d is not an unsigned 8-bit integer" % value
+                "%d is not an unsigned 8-bit integer" * value
             )
         return value
 
