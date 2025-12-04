@@ -274,10 +274,6 @@ class Set:
             del self.items[self[i]]
 
     def issubset(self, other):
-        """Is this set a subset of *other*?
-
-        Returns a ``bool``.
-        """
 
         if not isinstance(other, Set):
             raise ValueError("other must be a Set instance")
@@ -285,6 +281,10 @@ class Set:
             if item not in other.items:
                 return False
         return True
+        """Is this set a subset of *other*?
+
+        Returns a ``bool``.
+        """
 
     def issuperset(self, other):
         """Is this set a superset of *other*?
