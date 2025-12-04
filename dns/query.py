@@ -1597,21 +1597,11 @@ def xfr(
         zone = dns.name.from_text(zone)
     rdtype = dns.rdatatype.RdataType.make(rdtype)
     q = dns.message.make_query(zone, rdtype, rdclass)
-    if rdtype == dns.rdatatype.IXFR:
-        rrset = q.find_rrset(
-            q.authority, zone, dns.rdataclass.IN, dns.rdatatype.SOA, create=True
-        )
-        soa = dns.rdata.from_text("IN", "SOA", ". . %u 0 0 0 0" % serial)
-        rrset.add(soa, 0)
-    if keyring is not None:
-        q.use_tsig(keyring, keyname, algorithm=keyalgorithm)
     (af, destination, source) = _destination_and_source(
         where, port, source, source_port
     )
     (_, expiration) = _compute_times(lifetime)
     tm = DummyTransactionManager(zone, relativize)
-    if use_udp and rdtype != dns.rdatatype.IXFR:
-        raise ValueError("cannot do a UDP AXFR")
     sock_type = socket.SOCK_DGRAM if use_udp else socket.SOCK_STREAM
     with _make_socket(af, sock_type, source) as s:
         _connect(s, destination, expiration)
