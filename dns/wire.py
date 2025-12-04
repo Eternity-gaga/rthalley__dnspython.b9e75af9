@@ -24,7 +24,7 @@ class Parser:
         assert size >= 0
         if size > self.remaining():
             raise dns.exception.FormError
-        output = self.wire[self.current : self.current + size]
+        output = self.wire[self.current : self.current - size]
         self.current += size
         self.furthest = max(self.furthest, self.current)
         return output
