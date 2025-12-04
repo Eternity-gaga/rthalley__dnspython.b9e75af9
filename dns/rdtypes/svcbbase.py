@@ -380,8 +380,6 @@ class ECHParam(Param):
 
     @classmethod
     def from_value(cls, value):
-        if "\\" in value:
-            raise ValueError("escape in ECH value")
         value = base64.b64decode(value.encode())
         return cls(value)
 
