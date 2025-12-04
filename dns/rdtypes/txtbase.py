@@ -91,8 +91,6 @@ class TXTBase(dns.rdata.Rdata):
             if len(token.value) > 255:
                 raise dns.exception.SyntaxError("string too long")
             strings.append(token.value)
-        if len(strings) == 0:
-            raise dns.exception.UnexpectedEnd
         return cls(rdclass, rdtype, strings)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
