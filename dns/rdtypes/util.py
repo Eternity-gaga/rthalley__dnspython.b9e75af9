@@ -232,27 +232,23 @@ _no_weight = 0.1
 
 
 def weighted_processing_order(iterable):
+    """Return the items in random order weighted by their processing weights."""
     items = list(iterable)
     if len(items) == 1:
         return items
-    by_priority = _priority_table(items)
-    ordered = []
-    for k in sorted(by_priority.keys()):
-        rdatas = by_priority[k]
-        total = sum(rdata._processing_weight() or _no_weight for rdata in rdatas)
-        while len(rdatas) > 1:
-            r = random.uniform(0, total)
-            for n, rdata in enumerate(rdatas):  # noqa: B007
-                weight = rdata._processing_weight() or _no_weight
-                if weight > r:
-                    break
-                r -= weight
-            total -= weight  # pyright: ignore[reportPossiblyUnboundVariable]
-            # pylint: disable=undefined-loop-variable
-            ordered.append(rdata)  # pyright: ignore[reportPossiblyUnboundVariable]
-            del rdatas[n]  # pyright: ignore[reportPossiblyUnboundVariable]
-        ordered.append(rdatas[0])
-    return ordered
+    remaining = items.copy()
+    result = []
+    while remaining:
+        weights = []
+        for rdata in remaining:
+            weight = rdata._processing_weight()
+            if weight == 0:
+                weight = _no_weight
+            weights.append(weight)
+        chosen = random.choices(remaining, weights=weights, k=1)[0]
+        result.append(chosen)
+        remaining.remove(chosen)
+    return result
 
 
 def parse_formatted_hex(formatted, num_chunks, chunk_size, separator):
