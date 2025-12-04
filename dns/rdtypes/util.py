@@ -35,11 +35,6 @@ class Gateway:
 
     name = ""
 
-    def __init__(self, type: Any, gateway: Optional[Union[str, dns.name.Name]] = None):
-        self.type = dns.rdata.Rdata._as_uint8(type)
-        self.gateway = gateway
-        self._check()
-
     @classmethod
     def _invalid_type(cls, gateway_type):
         return f"invalid {cls.name} type: {gateway_type}"
@@ -87,22 +82,6 @@ class Gateway:
                 cls._invalid_type(gateway_type)
             )  # pragma: no cover
         return cls(gateway_type, gateway)
-
-    # pylint: disable=unused-argument
-    def to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        if self.type == 0:
-            pass
-        elif self.type == 1:
-            assert isinstance(self.gateway, str)
-            file.write(dns.ipv4.inet_aton(self.gateway))
-        elif self.type == 2:
-            assert isinstance(self.gateway, str)
-            file.write(dns.ipv6.inet_aton(self.gateway))
-        elif self.type == 3:
-            assert isinstance(self.gateway, dns.name.Name)
-            self.gateway.to_wire(file, None, origin, False)
-        else:
-            raise ValueError(self._invalid_type(self.type))  # pragma: no cover
 
     # pylint: enable=unused-argument
 
