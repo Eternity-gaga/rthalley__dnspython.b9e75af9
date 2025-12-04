@@ -50,6 +50,45 @@ class Rdataset(dns.set.Set):
 
     __slots__ = ["rdclass", "rdtype", "covers", "ttl"]
 
+    def _clone(self):
+        obj = cast(Rdataset, super()._clone())
+        obj.rdclass = self.rdclass
+        obj.rdtype = self.rdtype
+        obj.covers = self.covers
+        obj.ttl = self.ttl
+        return obj
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def __str__(self):
+        return self.to_text()
+
+    def __eq__(self, other):
+        if not isinstance(other, Rdataset):
+            return False
+        if (
+            self.rdclass != other.rdclass
+            or self.rdtype != other.rdtype
+            or self.covers != other.covers
+        ):
+            return False
+        return super().__eq__(other)
+
+    def update(self, other):
+        """Add all rdatas in other to self.
+
+        *other*, a ``dns.rdataset.Rdataset``, the rdataset from which
+        to update.
+        """
+
+        self.update_ttl(other.ttl)
+        super().update(other)
+
+    def union_update(self, other):
+        self.update_ttl(other.ttl)
+        super().union_update(other)
+
     def __init__(
         self,
         rdclass: dns.rdataclass.RdataClass,
@@ -74,28 +113,9 @@ class Rdataset(dns.set.Set):
         self.covers: dns.rdatatype.RdataType = covers
         self.ttl = ttl
 
-    def _clone(self):
-        obj = cast(Rdataset, super()._clone())
-        obj.rdclass = self.rdclass
-        obj.rdtype = self.rdtype
-        obj.covers = self.covers
-        obj.ttl = self.ttl
-        return obj
-
-    def update_ttl(self, ttl: int) -> None:
-        """Perform TTL minimization.
-
-        Set the TTL of the rdataset to be the lesser of the set's current
-        TTL or the specified TTL.  If the set contains no rdatas, set the TTL
-        to the specified TTL.
-
-        *ttl*, an ``int`` or ``str``.
-        """
-        ttl = dns.ttl.make(ttl)
-        if len(self) == 0:
-            self.ttl = ttl
-        elif ttl < self.ttl:
-            self.ttl = ttl
+    def intersection_update(self, other):
+        self.update_ttl(other.ttl)
+        super().intersection_update(other)
 
     # pylint: disable=arguments-differ,arguments-renamed
     def add(  # pyright: ignore
@@ -137,64 +157,103 @@ class Rdataset(dns.set.Set):
             self.clear()
         super().add(rd)
 
-    def union_update(self, other):
-        self.update_ttl(other.ttl)
-        super().union_update(other)
+    def match(
+        self,
+        rdclass: dns.rdataclass.RdataClass,
+        rdtype: dns.rdatatype.RdataType,
+        covers: dns.rdatatype.RdataType,
+    ) -> bool:
+        """Returns ``True`` if this rdataset matches the specified class,
+        type, and covers.
+        """
+        if self.rdclass == rdclass and self.rdtype == rdtype and self.covers == covers:
+            return True
+        return False
 
-    def intersection_update(self, other):
-        self.update_ttl(other.ttl)
-        super().intersection_update(other)
+    def update_ttl(self, ttl: int) -> None:
+        """Perform TTL minimization.
 
-    def update(self, other):
-        """Add all rdatas in other to self.
+        Set the TTL of the rdataset to be the lesser of the set's current
+        TTL or the specified TTL.  If the set contains no rdatas, set the TTL
+        to the specified TTL.
 
-        *other*, a ``dns.rdataset.Rdataset``, the rdataset from which
-        to update.
+        *ttl*, an ``int`` or ``str``.
+        """
+        ttl = dns.ttl.make(ttl)
+        if len(self) == 0:
+            self.ttl = ttl
+        elif ttl < self.ttl:
+            self.ttl = ttl
+
+    def to_wire(
+        self,
+        name: dns.name.Name,
+        file: Any,
+        compress: Optional[dns.name.CompressType] = None,
+        origin: Optional[dns.name.Name] = None,
+        override_rdclass: Optional[dns.rdataclass.RdataClass] = None,
+        want_shuffle: bool = True,
+    ) -> int:
+        """Convert the rdataset to wire format.
+
+        *name*, a ``dns.name.Name`` is the owner name to use.
+
+        *file* is the file where the name is emitted (typically a
+        BytesIO file).
+
+        *compress*, a ``dict``, is the compression table to use.  If
+        ``None`` (the default), names will not be compressed.
+
+        *origin* is a ``dns.name.Name`` or ``None``.  If the name is
+        relative and origin is not ``None``, then *origin* will be appended
+        to it.
+
+        *override_rdclass*, an ``int``, is used as the class instead of the
+        class of the rdataset.  This is useful when rendering rdatasets
+        associated with dynamic updates.
+
+        *want_shuffle*, a ``bool``.  If ``True``, then the order of the
+        Rdatas within the Rdataset will be shuffled before rendering.
+
+        Returns an ``int``, the number of records emitted.
         """
 
-        self.update_ttl(other.ttl)
-        super().update(other)
-
-    def _rdata_repr(self):
-        def maybe_truncate(s):
-            if len(s) > 100:
-                return s[:100] + "..."
-            return s
-
-        return "[" + ", ".join(f"<{maybe_truncate(str(rr))}>" for rr in self) + "]"
-
-    def __repr__(self):
-        if self.covers == 0:
-            ctext = ""
+        if override_rdclass is not None:
+            rdclass = override_rdclass
+            want_shuffle = False
         else:
-            ctext = "(" + dns.rdatatype.to_text(self.covers) + ")"
-        return (
-            "<DNS "
-            + dns.rdataclass.to_text(self.rdclass)
-            + " "
-            + dns.rdatatype.to_text(self.rdtype)
-            + ctext
-            + " rdataset: "
-            + self._rdata_repr()
-            + ">"
-        )
+            rdclass = self.rdclass
+        if len(self) == 0:
+            name.to_wire(file, compress, origin)
+            file.write(struct.pack("!HHIH", self.rdtype, rdclass, 0, 0))
+            return 1
+        else:
+            l: Union[Rdataset, List[dns.rdata.Rdata]]
+            if want_shuffle:
+                l = list(self)
+                random.shuffle(l)
+            else:
+                l = self
+            for rd in l:
+                name.to_wire(file, compress, origin)
+                file.write(struct.pack("!HHI", self.rdtype, rdclass, self.ttl))
+                with dns.renderer.prefixed_length(file, 2):
+                    rd.to_wire(file, compress, origin)
+            return len(self)
 
-    def __str__(self):
-        return self.to_text()
+    def processing_order(self) -> List[dns.rdata.Rdata]:
+        """Return rdatas in a valid processing order according to the type's
+        specification.  For example, MX records are in preference order from
+        lowest to highest preferences, with items of the same preference
+        shuffled.
 
-    def __eq__(self, other):
-        if not isinstance(other, Rdataset):
-            return False
-        if (
-            self.rdclass != other.rdclass
-            or self.rdtype != other.rdtype
-            or self.covers != other.covers
-        ):
-            return False
-        return super().__eq__(other)
-
-    def __ne__(self, other):
-        return not self.__eq__(other)
+        For types that do not define a processing order, the rdatas are
+        simply shuffled.
+        """
+        if len(self) == 0:
+            return []
+        else:
+            return self[0]._processing_order(iter(self))
 
     def to_text(
         self,
@@ -275,88 +334,29 @@ class Rdataset(dns.set.Set):
         #
         return s.getvalue()[:-1]
 
-    def to_wire(
-        self,
-        name: dns.name.Name,
-        file: Any,
-        compress: Optional[dns.name.CompressType] = None,
-        origin: Optional[dns.name.Name] = None,
-        override_rdclass: Optional[dns.rdataclass.RdataClass] = None,
-        want_shuffle: bool = True,
-    ) -> int:
-        """Convert the rdataset to wire format.
-
-        *name*, a ``dns.name.Name`` is the owner name to use.
-
-        *file* is the file where the name is emitted (typically a
-        BytesIO file).
-
-        *compress*, a ``dict``, is the compression table to use.  If
-        ``None`` (the default), names will not be compressed.
-
-        *origin* is a ``dns.name.Name`` or ``None``.  If the name is
-        relative and origin is not ``None``, then *origin* will be appended
-        to it.
-
-        *override_rdclass*, an ``int``, is used as the class instead of the
-        class of the rdataset.  This is useful when rendering rdatasets
-        associated with dynamic updates.
-
-        *want_shuffle*, a ``bool``.  If ``True``, then the order of the
-        Rdatas within the Rdataset will be shuffled before rendering.
-
-        Returns an ``int``, the number of records emitted.
-        """
-
-        if override_rdclass is not None:
-            rdclass = override_rdclass
-            want_shuffle = False
+    def __repr__(self):
+        if self.covers == 0:
+            ctext = ""
         else:
-            rdclass = self.rdclass
-        if len(self) == 0:
-            name.to_wire(file, compress, origin)
-            file.write(struct.pack("!HHIH", self.rdtype, rdclass, 0, 0))
-            return 1
-        else:
-            l: Union[Rdataset, List[dns.rdata.Rdata]]
-            if want_shuffle:
-                l = list(self)
-                random.shuffle(l)
-            else:
-                l = self
-            for rd in l:
-                name.to_wire(file, compress, origin)
-                file.write(struct.pack("!HHI", self.rdtype, rdclass, self.ttl))
-                with dns.renderer.prefixed_length(file, 2):
-                    rd.to_wire(file, compress, origin)
-            return len(self)
+            ctext = "(" + dns.rdatatype.to_text(self.covers) + ")"
+        return (
+            "<DNS "
+            + dns.rdataclass.to_text(self.rdclass)
+            + " "
+            + dns.rdatatype.to_text(self.rdtype)
+            + ctext
+            + " rdataset: "
+            + self._rdata_repr()
+            + ">"
+        )
 
-    def match(
-        self,
-        rdclass: dns.rdataclass.RdataClass,
-        rdtype: dns.rdatatype.RdataType,
-        covers: dns.rdatatype.RdataType,
-    ) -> bool:
-        """Returns ``True`` if this rdataset matches the specified class,
-        type, and covers.
-        """
-        if self.rdclass == rdclass and self.rdtype == rdtype and self.covers == covers:
-            return True
-        return False
+    def _rdata_repr(self):
+        def maybe_truncate(s):
+            if len(s) > 100:
+                return s[:100] + "..."
+            return s
 
-    def processing_order(self) -> List[dns.rdata.Rdata]:
-        """Return rdatas in a valid processing order according to the type's
-        specification.  For example, MX records are in preference order from
-        lowest to highest preferences, with items of the same preference
-        shuffled.
-
-        For types that do not define a processing order, the rdatas are
-        simply shuffled.
-        """
-        if len(self) == 0:
-            return []
-        else:
-            return self[0]._processing_order(iter(self))  # pyright: ignore
+        return "[" + ", ".join(f"<{maybe_truncate(str(rr))}>" for rr in self) + "]"
 
 
 @dns.immutable.immutable
