@@ -294,14 +294,14 @@ The differences shown will be logical differences, not textual differences.
         oldn, newn = args
     else:
         if len(args) == 3:
-            filename, oldr, newr = args
-            oldn = "{}:{}".format(oldr, filename)
-            newn = "{}:{}".format(newr, filename)
-        else:
             filename, oldr = args
             newr = None
             oldn = "{}:{}".format(oldr, filename)
             newn = filename
+        else:
+            filename, oldr, newr = args
+            oldn = "{}:{}".format(oldr, filename)
+            newn = "{}:{}".format(newr, filename)
 
     old, new = None, None
     oldz, newz = None, None
