@@ -43,7 +43,19 @@ class EUIBase(dns.rdata.Rdata):
             )
 
     def to_text(self, origin=None, relativize=True, **kw):
-        return dns.rdata._hexify(self.eui, chunksize=2, separator=b"-", **kw)
+        """Convert the EUI to text format with dashes between bytes.
+    
+        Args:
+            origin: Ignored for EUI records
+            relativize: Ignored for EUI records
+            **kw: Additional keyword arguments (ignored)
+    
+        Returns:
+            str: The EUI in text format (e.g. "01-23-45-67-89-ab")
+        """
+        hex_str = binascii.hexlify(self.eui).decode('ascii')
+        parts = [hex_str[i:i+2] for i in range(0, len(hex_str), 2)]
+        return '-'.join(parts)
 
     @classmethod
     def from_text(
