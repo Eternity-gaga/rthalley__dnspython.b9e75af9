@@ -57,24 +57,19 @@ class NXDOMAIN(dns.exception.DNSException):
     supp_kwargs = {"qnames", "responses"}
     fmt = None  # we have our own __str__ implementation
 
+    def qnames(self):
+        """All of the names that were tried.
+
+        Returns a list of ``dns.name.Name``.
+        """
+        return self.kwargs["qnames"]
+
     # pylint: disable=arguments-differ
 
     # We do this as otherwise mypy complains about unexpected keyword argument
     # idna_exception
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-
-    def _check_kwargs(self, qnames, responses=None):  # pyright: ignore
-        if not isinstance(qnames, (list, tuple, set)):
-            raise AttributeError("qnames must be a list, tuple or set")
-        if len(qnames) == 0:
-            raise AttributeError("qnames must contain at least one element")
-        if responses is None:
-            responses = {}
-        elif not isinstance(responses, dict):
-            raise AttributeError("responses must be a dict(qname=response)")
-        kwargs = dict(qnames=qnames, responses=responses)
-        return kwargs
 
     def __str__(self) -> str:
         if "qnames" not in self.kwargs:
@@ -86,6 +81,21 @@ class NXDOMAIN(dns.exception.DNSException):
             msg = "The DNS query name does not exist"
         qnames = ", ".join(map(str, qnames))
         return f"{msg}: {qnames}"
+
+    def response(self, qname):
+        """The response for query *qname*.
+
+        Returns a ``dns.message.Message``.
+        """
+        return self.kwargs["responses"][qname]
+
+    def responses(self):
+        """A map from queried names to their NXDOMAIN responses.
+
+        Returns a dict mapping a ``dns.name.Name`` to a
+        ``dns.message.Message``.
+        """
+        return self.kwargs["responses"]
 
     @property
     def canonical_name(self):
@@ -104,6 +114,18 @@ class NXDOMAIN(dns.exception.DNSException):
                 pass
         return self.kwargs["qnames"][0]
 
+    def _check_kwargs(self, qnames, responses=None):  # pyright: ignore
+        if not isinstance(qnames, (list, tuple, set)):
+            raise AttributeError("qnames must be a list, tuple or set")
+        if len(qnames) == 0:
+            raise AttributeError("qnames must contain at least one element")
+        if responses is None:
+            responses = {}
+        elif not isinstance(responses, dict):
+            raise AttributeError("responses must be a dict(qname=response)")
+        kwargs = dict(qnames=qnames, responses=responses)
+        return kwargs
+
     def __add__(self, e_nx):
         """Augment by results from another NXDOMAIN exception."""
         qnames0 = list(self.kwargs.get("qnames", []))
@@ -115,28 +137,6 @@ class NXDOMAIN(dns.exception.DNSException):
             if qname1 in responses1:
                 responses0[qname1] = responses1[qname1]
         return NXDOMAIN(qnames=qnames0, responses=responses0)
-
-    def qnames(self):
-        """All of the names that were tried.
-
-        Returns a list of ``dns.name.Name``.
-        """
-        return self.kwargs["qnames"]
-
-    def responses(self):
-        """A map from queried names to their NXDOMAIN responses.
-
-        Returns a dict mapping a ``dns.name.Name`` to a
-        ``dns.message.Message``.
-        """
-        return self.kwargs["responses"]
-
-    def response(self, qname):
-        """The response for query *qname*.
-
-        Returns a ``dns.message.Message``.
-        """
-        return self.kwargs["responses"][qname]
 
 
 class YXDOMAIN(dns.exception.DNSException):
