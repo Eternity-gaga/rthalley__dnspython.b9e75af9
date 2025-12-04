@@ -362,6 +362,33 @@ class EDEOption(Option):  # lgtm[py/missing-equals]
 
     _preserve_case = {"DNSKEY", "DS", "DNSSEC", "RRSIGs", "NSEC", "NXDOMAIN"}
 
+    def to_wire(self, file: Optional[Any] = None) -> Optional[bytes]:
+        value = struct.pack("!H", self.code)
+        if self.text is not None:
+            value += self.text.encode("utf8")
+
+        if file:
+            file.write(value)
+            return None
+        else:
+            return value
+
+    @classmethod
+    def from_wire_parser(
+        cls, otype: Union[OptionType, str], parser: "dns.wire.Parser"
+    ) -> Option:
+        code = EDECode.make(parser.get_uint16())
+        text = parser.get_remaining()
+
+        if text:
+            if text[-1] == 0:  # text MAY be null-terminated
+                text = text[:-1]
+            btext = text.decode("utf8")
+        else:
+            btext = None
+
+        return cls(code, btext)
+
     def __init__(self, code: Union[EDECode, str], text: Optional[str] = None):
         """*code*, a ``dns.edns.EDECode`` or ``str``, the info code of the
         extended error.
@@ -389,33 +416,6 @@ class EDEOption(Option):  # lgtm[py/missing-equals]
         if self.text is not None:
             output += f": {self.text}"
         return output
-
-    def to_wire(self, file: Optional[Any] = None) -> Optional[bytes]:
-        value = struct.pack("!H", self.code)
-        if self.text is not None:
-            value += self.text.encode("utf8")
-
-        if file:
-            file.write(value)
-            return None
-        else:
-            return value
-
-    @classmethod
-    def from_wire_parser(
-        cls, otype: Union[OptionType, str], parser: "dns.wire.Parser"
-    ) -> Option:
-        code = EDECode.make(parser.get_uint16())
-        text = parser.get_remaining()
-
-        if text:
-            if text[-1] == 0:  # text MAY be null-terminated
-                text = text[:-1]
-            btext = text.decode("utf8")
-        else:
-            btext = None
-
-        return cls(code, btext)
 
 
 class NSIDOption(Option):
