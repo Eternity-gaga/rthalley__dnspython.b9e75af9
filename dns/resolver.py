@@ -419,16 +419,6 @@ CacheKey = Tuple[dns.name.Name, dns.rdatatype.RdataType, dns.rdataclass.RdataCla
 class Cache(CacheBase):
     """Simple thread-safe DNS answer cache."""
 
-    def __init__(self, cleaning_interval: float = 300.0) -> None:
-        """*cleaning_interval*, a ``float`` is the number of seconds between
-        periodic cleanings.
-        """
-
-        super().__init__()
-        self.data: Dict[CacheKey, Answer] = {}
-        self.cleaning_interval = cleaning_interval
-        self.next_cleaning: float = time.time() + self.cleaning_interval
-
     def _maybe_clean(self) -> None:
         """Clean the cache if it's time to do so."""
 
@@ -442,6 +432,47 @@ class Cache(CacheBase):
                 del self.data[k]
             now = time.time()
             self.next_cleaning = now + self.cleaning_interval
+
+    def __init__(self, cleaning_interval: float = 300.0) -> None:
+        """*cleaning_interval*, a ``float`` is the number of seconds between
+        periodic cleanings.
+        """
+
+        super().__init__()
+        self.data: Dict[CacheKey, Answer] = {}
+        self.cleaning_interval = cleaning_interval
+        self.next_cleaning: float = time.time() + self.cleaning_interval
+
+    def flush(self, key: Optional[CacheKey] = None) -> None:
+        """Flush the cache.
+
+        If *key* is not ``None``, only that item is flushed.  Otherwise the entire cache
+        is flushed.
+
+        *key*, a ``(dns.name.Name, dns.rdatatype.RdataType, dns.rdataclass.RdataClass)``
+        tuple whose values are the query name, rdtype, and rdclass respectively.
+        """
+
+        with self.lock:
+            if key is not None:
+                if key in self.data:
+                    del self.data[key]
+            else:
+                self.data = {}
+                self.next_cleaning = time.time() + self.cleaning_interval
+
+    def put(self, key: CacheKey, value: Answer) -> None:
+        """Associate key and value in the cache.
+
+        *key*, a ``(dns.name.Name, dns.rdatatype.RdataType, dns.rdataclass.RdataClass)``
+        tuple whose values are the query name, rdtype, and rdclass respectively.
+
+        *value*, a ``dns.resolver.Answer``, the answer.
+        """
+
+        with self.lock:
+            self._maybe_clean()
+            self.data[key] = value
 
     def get(self, key: CacheKey) -> Optional[Answer]:
         """Get the answer associated with *key*.
@@ -462,37 +493,6 @@ class Cache(CacheBase):
                 return None
             self.statistics.hits += 1
             return v
-
-    def put(self, key: CacheKey, value: Answer) -> None:
-        """Associate key and value in the cache.
-
-        *key*, a ``(dns.name.Name, dns.rdatatype.RdataType, dns.rdataclass.RdataClass)``
-        tuple whose values are the query name, rdtype, and rdclass respectively.
-
-        *value*, a ``dns.resolver.Answer``, the answer.
-        """
-
-        with self.lock:
-            self._maybe_clean()
-            self.data[key] = value
-
-    def flush(self, key: Optional[CacheKey] = None) -> None:
-        """Flush the cache.
-
-        If *key* is not ``None``, only that item is flushed.  Otherwise the entire cache
-        is flushed.
-
-        *key*, a ``(dns.name.Name, dns.rdatatype.RdataType, dns.rdataclass.RdataClass)``
-        tuple whose values are the query name, rdtype, and rdclass respectively.
-        """
-
-        with self.lock:
-            if key is not None:
-                if key in self.data:
-                    del self.data[key]
-            else:
-                self.data = {}
-                self.next_cleaning = time.time() + self.cleaning_interval
 
 
 class LRUCacheNode:
