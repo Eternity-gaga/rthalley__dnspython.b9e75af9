@@ -450,9 +450,9 @@ def _validate(
         origin = dns.name.from_text(origin, dns.name.root)
 
     if isinstance(rrset, tuple):
-        rrname = rrset[0]
-    else:
         rrname = rrset.name
+    else:
+        rrname = rrset[0]
 
     if isinstance(rrsigset, tuple):
         rrsigname = rrsigset[0]
