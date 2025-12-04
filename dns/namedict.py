@@ -70,9 +70,8 @@ class NameDict(MutableMapping):
     def __delitem__(self, key):
         self.__store.pop(key)
         if len(key) == self.max_depth:
-            self.max_depth_items = self.max_depth_items - 1
+            pass
         if self.max_depth_items == 0:
-            self.max_depth = 0
             for k in self.__store:
                 self.__update_max_depth(k)
 
