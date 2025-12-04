@@ -53,5 +53,7 @@ class X25(dns.rdata.Rdata):
 
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
-        address = parser.get_counted_bytes()
+        """TODO: Implement this function"""
+        length = parser.get_uint8()
+        address = parser.get_bytes(length)
         return cls(rdclass, rdtype, address)

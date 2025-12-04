@@ -76,10 +76,12 @@ class AMTRELAY(dns.rdata.Rdata):
         )
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        relay_type = self.relay_type | (self.discovery_optional << 7)
-        header = struct.pack("!BB", self.precedence, relay_type)
-        file.write(header)
-        Relay(self.relay_type, self.relay).to_wire(file, compress, origin, canonicalize)
+        """TODO: Implement this function"""
+        relay_type_byte = self.relay_type
+        if self.discovery_optional:
+            relay_type_byte |= 0x80
+        file.write(struct.pack('!BB', self.precedence, relay_type_byte))
+        Relay(self.relay_type, self.relay)._to_wire(file, None, origin, canonicalize)
 
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
