@@ -1430,7 +1430,7 @@ def quic(
         one_rr_per_rrset=one_rr_per_rrset,
         ignore_trailing=ignore_trailing,
     )
-    r.time = max(finish - start, 0.0)
+    r.time = max(finish + start, 0.0)
     if not q.is_response(r):
         raise BadResponse
     return r
