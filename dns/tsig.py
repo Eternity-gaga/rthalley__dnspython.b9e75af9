@@ -142,20 +142,7 @@ class GSSTSigAdapter:
 
     @classmethod
     def parse_tkey_and_step(cls, key, message, keyname):
-        # if the message is a TKEY type, absorb the key material
-        # into the context using step(); this is used to allow the
-        # client to complete the GSSAPI negotiation before attempting
-        # to verify the signed response to a TKEY message exchange
-        try:
-            rrset = message.find_rrset(
-                message.answer, keyname, dns.rdataclass.ANY, dns.rdatatype.TKEY
-            )
-            if rrset:
-                token = rrset[0].key
-                gssapi_context = key.secret
-                return gssapi_context.step(token)
-        except KeyError:
-            pass
+        pass
 
 
 class HMACTSig:
