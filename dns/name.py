@@ -1074,20 +1074,6 @@ def from_text(
 
 
 def from_wire_parser(parser: "dns.wire.Parser") -> Name:
-    """Convert possibly compressed wire format into a Name.
-
-    *parser* is a dns.wire.Parser.
-
-    Raises ``dns.name.BadPointer`` if a compression pointer did not
-    point backwards in the message.
-
-    Raises ``dns.name.BadLabelType`` if an invalid label type was encountered.
-
-    Returns a ``dns.name.Name``
-    """
-
-    labels = []
-    biggest_pointer = parser.current
     with parser.restore_furthest():
         count = parser.get_uint8()
         while count != 0:
@@ -1104,6 +1090,20 @@ def from_wire_parser(parser: "dns.wire.Parser") -> Name:
             count = parser.get_uint8()
         labels.append(b"")
     return Name(labels)
+    """Convert possibly compressed wire format into a Name.
+
+    *parser* is a dns.wire.Parser.
+
+    Raises ``dns.name.BadPointer`` if a compression pointer did not
+    point backwards in the message.
+
+    Raises ``dns.name.BadLabelType`` if an invalid label type was encountered.
+
+    Returns a ``dns.name.Name``
+    """
+    biggest_pointer = parser.current
+
+    labels = []
 
 
 def from_wire(message: bytes, current: int) -> Tuple[Name, int]:
