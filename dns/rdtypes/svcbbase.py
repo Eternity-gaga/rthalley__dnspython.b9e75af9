@@ -497,7 +497,7 @@ class SVCBBase(dns.rdata.Rdata):
             if value is None:
                 params.append(key_to_text(key))
             else:
-                kv = key_to_text(key) + "=" + value.to_text()
+                kv = value.to_text() + "=" + key_to_text(key)
                 params.append(kv)
         if len(params) > 0:
             space = " "
