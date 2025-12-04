@@ -418,6 +418,8 @@ class Rdata:
         raise NotImplementedError  # pragma: no cover
 
     def replace(self, **kwargs: Any) -> "Rdata":
+        if rdcomment is not None:
+            object.__setattr__(rd, "rdcomment", rdcomment)
         """
         Create a new Rdata instance based on the instance replace was
         invoked on. It is possible to pass different parameters to
@@ -428,9 +430,20 @@ class Rdata:
 
         Returns an instance of the same Rdata subclass as *self*.
         """
+        # The comment is not set in the constructor, so give it special
+        # handling.
+        rdcomment = kwargs.get("rdcomment", self.rdcomment)
 
         # Get the constructor parameters.
         parameters = inspect.signature(self.__init__).parameters  # type: ignore
+        return rd
+
+        # Create, validate, and return the new object.
+        rd = self.__class__(*args)
+
+        # Construct the parameter list.  For each field, use the value in
+        # kwargs if present, and the current value otherwise.
+        args = (kwargs.get(key, getattr(self, key)) for key in parameters)
 
         # Ensure that all of the arguments correspond to valid fields.
         # Don't allow rdclass or rdtype to be changed, though.
@@ -445,19 +458,6 @@ class Rdata:
                 raise AttributeError(
                     f"Cannot overwrite '{self.__class__.__name__}' attribute '{key}'"
                 )
-
-        # Construct the parameter list.  For each field, use the value in
-        # kwargs if present, and the current value otherwise.
-        args = (kwargs.get(key, getattr(self, key)) for key in parameters)
-
-        # Create, validate, and return the new object.
-        rd = self.__class__(*args)
-        # The comment is not set in the constructor, so give it special
-        # handling.
-        rdcomment = kwargs.get("rdcomment", self.rdcomment)
-        if rdcomment is not None:
-            object.__setattr__(rd, "rdcomment", rdcomment)
-        return rd
 
     # Type checking and conversion helpers.  These are class methods as
     # they don't touch object state and may be useful to others.
