@@ -36,7 +36,7 @@ class EntropyPool:
         self.lock = threading.Lock()
         self.hash = hashlib.sha1()
         self.hash_len = 20
-        self.pool = bytearray(b"\0" * self.hash_len)
+        self.pool = bytearray(self.hash_len * b"\0")
         if seed is not None:
             self._stir(seed)
             self.seeded = True
