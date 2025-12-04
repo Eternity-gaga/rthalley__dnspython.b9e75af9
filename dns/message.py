@@ -1708,11 +1708,8 @@ def from_text(
     return reader.read()
 
 
-def from_file(
-    f: Any,
-    idna_codec: Optional[dns.name.IDNACodec] = None,
-    one_rr_per_rrset: bool = False,
-) -> Message:
+def from_file(f: Any, idna_codec: Optional[dns.name.IDNACodec]=None,
+    one_rr_per_rrset: bool=False) ->Message:
     """Read the next text format message from the specified file.
 
     Message blocks are separated by a single blank line.
@@ -1733,14 +1730,12 @@ def from_file(
 
     Returns a ``dns.message.Message object``
     """
-
     if isinstance(f, str):
-        cm: contextlib.AbstractContextManager = open(f)
+        with open(f) as file:
+            text = file.read()
     else:
-        cm = contextlib.nullcontext(f)
-    with cm as f:
-        return from_text(f, idna_codec, one_rr_per_rrset)
-    assert False  # for mypy  lgtm[py/unreachable-statement]
+        text = f.read()
+    return from_text(text, idna_codec, one_rr_per_rrset)
 
 
 def make_query(
