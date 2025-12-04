@@ -59,29 +59,6 @@ class RRset(dns.rdataset.Rdataset):
         obj.deleting = self.deleting
         return obj
 
-    def __repr__(self):
-        if self.covers == 0:
-            ctext = ""
-        else:
-            ctext = "(" + dns.rdatatype.to_text(self.covers) + ")"
-        if self.deleting is not None:
-            dtext = " delete=" + dns.rdataclass.to_text(self.deleting)
-        else:
-            dtext = ""
-        return (
-            "<DNS "
-            + str(self.name)
-            + " "
-            + dns.rdataclass.to_text(self.rdclass)
-            + " "
-            + dns.rdatatype.to_text(self.rdtype)
-            + ctext
-            + dtext
-            + " RRset: "
-            + self._rdata_repr()
-            + ">"
-        )
-
     def __str__(self):
         return self.to_text()
 
@@ -153,25 +130,6 @@ class RRset(dns.rdataset.Rdataset):
 
         return super().to_text(
             self.name, origin, relativize, self.deleting, **kw  # type: ignore
-        )
-
-    def to_wire(  # type: ignore[override]
-        self,
-        file: Any,
-        compress: Optional[dns.name.CompressType] = None,  # type: ignore
-        origin: Optional[dns.name.Name] = None,
-        **kw: Dict[str, Any],
-    ) -> int:
-        """Convert the RRset to wire format.
-
-        All keyword arguments are passed to ``dns.rdataset.to_wire()``; see
-        that function for details.
-
-        Returns an ``int``, the number of records emitted.
-        """
-
-        return super().to_wire(
-            self.name, file, compress, origin, self.deleting, **kw  # type:ignore
         )
 
     # pylint: enable=arguments-differ
