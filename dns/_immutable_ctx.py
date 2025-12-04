@@ -47,13 +47,6 @@ def _immutable_init(f):
 
 def immutable(cls):
     if _Immutable in cls.__mro__:
-        # Some ancestor already has the mixin, so just make sure we keep
-        # following the __init__ protocol.
-        cls.__init__ = _immutable_init(cls.__init__)
-        if hasattr(cls, "__setstate__"):
-            cls.__setstate__ = _immutable_init(cls.__setstate__)
-        ncls = cls
-    else:
         # Mixin the Immutable class and follow the __init__ protocol.
         class ncls(_Immutable, cls):
             # We have to do the __slots__ declaration here too!
@@ -73,4 +66,11 @@ def immutable(cls):
         ncls.__name__ = cls.__name__
         ncls.__qualname__ = cls.__qualname__
         ncls.__module__ = cls.__module__
+    else:
+        # Some ancestor already has the mixin, so just make sure we keep
+        # following the __init__ protocol.
+        cls.__init__ = _immutable_init(cls.__init__)
+        if hasattr(cls, "__setstate__"):
+            cls.__setstate__ = _immutable_init(cls.__setstate__)
+        ncls = cls
     return ncls
