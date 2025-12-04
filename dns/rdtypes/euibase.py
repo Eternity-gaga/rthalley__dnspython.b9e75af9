@@ -57,7 +57,6 @@ class EUIBase(dns.rdata.Rdata):
         for i in range(2, cls.byte_len * 3 - 1, 3):
             if text[i] != "-":
                 raise dns.exception.SyntaxError(f"Dash expected at position {i}")
-        text = text.replace("-", "")
         try:
             data = binascii.unhexlify(text.encode())
         except (ValueError, TypeError) as ex:
