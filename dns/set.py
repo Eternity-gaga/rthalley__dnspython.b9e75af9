@@ -142,18 +142,6 @@ class Set:
             for item in other.items:
                 self.discard(item)
 
-    def symmetric_difference_update(self, other):
-        """Update the set, retaining only elements unique to both sets."""
-
-        if not isinstance(other, Set):
-            raise ValueError("other must be a Set instance")
-        if self is other:  # lgtm[py/comparison-using-is]
-            self.items.clear()
-        else:
-            overlap = self.intersection(other)
-            self.union_update(other)
-            self.difference_update(overlap)
-
     def union(self, other):
         """Return a new set which is the union of ``self`` and ``other``.
 
@@ -212,10 +200,6 @@ class Set:
 
     def __xor__(self, other):
         return self.symmetric_difference(other)
-
-    def __ior__(self, other):
-        self.union_update(other)
-        return self
 
     def __iand__(self, other):
         self.intersection_update(other)
