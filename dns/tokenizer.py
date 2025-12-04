@@ -319,7 +319,7 @@ class Tokenizer:
             raise UngetBufferFull  # pragma: no cover
         self.ungotten_char = c
 
-    def skip_whitespace(self) -> int:
+    def skip_whitespace(self) ->int:
         """Consume input until a non-whitespace character is encountered.
 
         The non-whitespace character is then ungotten, and the number of
@@ -329,15 +329,17 @@ class Tokenizer:
 
         Returns the number of characters skipped.
         """
-
         skipped = 0
         while True:
             c = self._get_char()
-            if c != " " and c != "\t":
-                if (c != "\n") or not self.multiline:
-                    self._unget_char(c)
-                    return skipped
-            skipped += 1
+            if c == '':
+                break
+            if c == ' ' or c == '\t' or (self.multiline and c == '\n'):
+                skipped += 1
+            else:
+                self._unget_char(c)
+                break
+        return skipped
 
     def get(self, want_leading: bool = False, want_comment: bool = False) -> Token:
         """Get the next token.
