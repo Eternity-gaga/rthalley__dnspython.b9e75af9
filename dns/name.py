@@ -1148,7 +1148,6 @@ def _wire_length(labels):
 
 
 def _pad_to_max_name(name):
-    needed = 255 - _wire_length(name.labels)
     new_labels = []
     while needed > 64:
         new_labels.append(_MAXIMAL_OCTET * 63)
