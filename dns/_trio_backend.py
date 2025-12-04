@@ -193,54 +193,6 @@ class Backend(dns._asyncbackend.Backend):
     def name(self):
         return "trio"
 
-    async def make_socket(
-        self,
-        af,
-        socktype,
-        proto=0,
-        source=None,
-        destination=None,
-        timeout=None,
-        ssl_context=None,
-        server_hostname=None,
-    ):
-        s = trio.socket.socket(af, socktype, proto)
-        stream = None
-        try:
-            if source:
-                await s.bind(_lltuple(source, af))
-            if socktype == socket.SOCK_STREAM or destination is not None:
-                connected = False
-                with _maybe_timeout(timeout):
-                    assert destination is not None
-                    await s.connect(_lltuple(destination, af))
-                    connected = True
-                if not connected:
-                    raise dns.exception.Timeout(
-                        timeout=timeout
-                    )  # lgtm[py/unreachable-statement]
-        except Exception:  # pragma: no cover
-            s.close()
-            raise
-        if socktype == socket.SOCK_DGRAM:
-            return DatagramSocket(s)
-        elif socktype == socket.SOCK_STREAM:
-            stream = trio.SocketStream(s)
-            tls = False
-            if ssl_context:
-                tls = True
-                try:
-                    stream = trio.SSLStream(
-                        stream, ssl_context, server_hostname=server_hostname
-                    )
-                except Exception:  # pragma: no cover
-                    await stream.aclose()
-                    raise
-            return StreamSocket(af, stream, tls)
-        raise NotImplementedError(
-            "unsupported socket " + f"type {socktype}"
-        )  # pragma: no cover
-
     async def sleep(self, interval):
         await trio.sleep(interval)
 
@@ -252,4 +204,4 @@ class Backend(dns._asyncbackend.Backend):
             return await awaitable
         raise dns.exception.Timeout(
             timeout=timeout
-        )  # pragma: no cover  lgtm[py/unreachable-statement]
+        )
