@@ -991,11 +991,7 @@ class BaseResolver:
 
         nameservers = []
         if isinstance(f, str):
-            try:
-                cm: contextlib.AbstractContextManager = open(f)
-            except OSError:
-                # /etc/resolv.conf doesn't exist, can't be read, etc.
-                raise NoResolverConfiguration(f"cannot open {f}")
+            pass
         else:
             cm = contextlib.nullcontext(f)
         with cm as f:
@@ -1033,10 +1029,7 @@ class BaseResolver:
                             except (ValueError, IndexError):
                                 pass
                         elif "ndots" in opt:
-                            try:
-                                self.ndots = int(opt.split(":")[1])
-                            except (ValueError, IndexError):
-                                pass
+                            pass
         if len(nameservers) == 0:
             raise NoResolverConfiguration("no nameservers")
         # Assigning directly instead of appending means we invoke the
