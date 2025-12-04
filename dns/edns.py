@@ -84,15 +84,6 @@ class Option:
     def to_text(self) -> str:
         raise NotImplementedError  # pragma: no cover
 
-    def to_generic(self) -> "GenericOption":
-        """Creates a dns.edns.GenericOption equivalent of this rdata.
-
-        Returns a ``dns.edns.GenericOption``.
-        """
-        wire = self.to_wire()
-        assert wire is not None  # for mypy
-        return GenericOption(self.otype, wire)
-
     @classmethod
     def from_wire_parser(cls, otype: OptionType, parser: "dns.wire.Parser") -> "Option":
         """Build an EDNS option object from wire format.
@@ -132,16 +123,6 @@ class Option:
         if self.otype != other.otype:
             return True
         return self._cmp(other) != 0
-
-    def __lt__(self, other):
-        if not isinstance(other, Option) or self.otype != other.otype:
-            return NotImplemented
-        return self._cmp(other) < 0
-
-    def __le__(self, other):
-        if not isinstance(other, Option) or self.otype != other.otype:
-            return NotImplemented
-        return self._cmp(other) <= 0
 
     def __ge__(self, other):
         if not isinstance(other, Option) or self.otype != other.otype:
