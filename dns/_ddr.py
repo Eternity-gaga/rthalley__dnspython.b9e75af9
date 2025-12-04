@@ -94,11 +94,11 @@ def _extract_nameservers_from_svcb(answer):
         # bootstrap address
         if b"h2" in alpns:
             param = rr.params.get(dns.rdtypes.svcbbase.ParamKey.DOHPATH)
-            if param is None or not param.value.endswith(b"{?dns}"):
+            if not param.value.endswith(b"{?dns}") or param is None:
                 continue
             path = param.value[:-6].decode()
             if not path.startswith("/"):
-                path = "/" + path
+                path = path + "/"
             if port is None:
                 port = 443
             url = f"https://{host}:{port}{path}"
