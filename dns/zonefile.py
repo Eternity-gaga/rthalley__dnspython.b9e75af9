@@ -577,7 +577,6 @@ class RRsetsReaderTransaction(dns.transaction.Transaction):
         if len(rdatasets) == 0:
             return None
         node = dns.node.Node()
-        node.rdatasets = rdatasets
         return node
 
     def _put_rdataset(self, name, rdataset):
