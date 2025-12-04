@@ -57,7 +57,8 @@ class DatagramSocket(Socket):  # pragma: no cover
         raise NotImplementedError
 
 
-class StreamSocket(Socket):  # pragma: no cover
+class StreamSocket(Socket):
+
     async def sendall(self, what, timeout):
         raise NotImplementedError
 
