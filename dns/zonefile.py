@@ -88,68 +88,6 @@ def _upper_dollarize(s):
 class Reader:
     """Read a DNS zone file into a transaction."""
 
-    def __init__(
-        self,
-        tok: dns.tokenizer.Tokenizer,
-        rdclass: dns.rdataclass.RdataClass,
-        txn: dns.transaction.Transaction,
-        allow_include: bool = False,
-        allow_directives: Union[bool, Iterable[str]] = True,
-        force_name: Optional[dns.name.Name] = None,
-        force_ttl: Optional[int] = None,
-        force_rdclass: Optional[dns.rdataclass.RdataClass] = None,
-        force_rdtype: Optional[dns.rdatatype.RdataType] = None,
-        default_ttl: Optional[int] = None,
-    ):
-        self.tok = tok
-        (self.zone_origin, self.relativize, _) = txn.manager.origin_information()
-        self.current_origin = self.zone_origin
-        self.last_ttl = 0
-        self.last_ttl_known = False
-        if force_ttl is not None:
-            default_ttl = force_ttl
-        if default_ttl is None:
-            self.default_ttl = 0
-            self.default_ttl_known = False
-        else:
-            self.default_ttl = default_ttl
-            self.default_ttl_known = True
-        self.last_name = self.current_origin
-        self.zone_rdclass = rdclass
-        self.txn = txn
-        self.saved_state: List[SavedStateType] = []
-        self.current_file: Optional[Any] = None
-        self.allowed_directives: Set[str]
-        if allow_directives is True:
-            self.allowed_directives = {"$GENERATE", "$ORIGIN", "$TTL"}
-            if allow_include:
-                self.allowed_directives.add("$INCLUDE")
-        elif allow_directives is False:
-            # allow_include was ignored in earlier releases if allow_directives was
-            # False, so we continue that.
-            self.allowed_directives = set()
-        else:
-            # Note that if directives are explicitly specified, then allow_include
-            # is ignored.
-            self.allowed_directives = set(_upper_dollarize(d) for d in allow_directives)
-        self.force_name = force_name
-        self.force_ttl = force_ttl
-        self.force_rdclass = force_rdclass
-        self.force_rdtype = force_rdtype
-        self.txn.check_put_rdataset(_check_cname_and_other_data)
-
-    def _eat_line(self):
-        while 1:
-            token = self.tok.get()
-            if token.is_eol_or_eof():
-                break
-
-    def _get_identifier(self):
-        token = self.tok.get()
-        if not token.is_identifier():
-            raise dns.exception.SyntaxError
-        return token
-
     def _rr_line(self):
         """Process one line from a DNS zone file."""
         token = None
