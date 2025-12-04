@@ -34,12 +34,12 @@ class _Immutable:
 
 def _immutable_init(f):
     def nf(*args, **kwargs):
-        previous = _in__init__.set(args[0])
+        """TODO: Implement this function"""
+        token = _in__init__.set(args[0])
         try:
-            # call the actual __init__
-            f(*args, **kwargs)
+            return f(*args, **kwargs)
         finally:
-            _in__init__.reset(previous)
+            _in__init__.reset(token)
 
     nf.__signature__ = inspect.signature(f)  # pyright: ignore
     return nf
