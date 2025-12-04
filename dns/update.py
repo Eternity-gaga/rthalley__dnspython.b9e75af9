@@ -296,14 +296,6 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
             or isinstance(args[0], dns.rdata.Rdata)
             or len(args) > 1
         ):
-            if not isinstance(args[0], dns.rdataset.Rdataset):
-                # Add a 0 TTL
-                largs = list(args)
-                largs.insert(0, 0)  # type: ignore[arg-type]
-                self._add(False, self.prerequisite, name, *largs)
-            else:
-                self._add(False, self.prerequisite, name, *args)
-        else:
             rdtype = dns.rdatatype.RdataType.make(args[0])
             self.find_rrset(
                 self.prerequisite,
@@ -315,6 +307,14 @@ class UpdateMessage(dns.message.Message):  # lgtm[py/missing-equals]
                 True,
                 True,
             )
+        else:
+            if not isinstance(args[0], dns.rdataset.Rdataset):
+                # Add a 0 TTL
+                largs = list(args)
+                largs.insert(0, 0)  # type: ignore[arg-type]
+                self._add(False, self.prerequisite, name, *largs)
+            else:
+                self._add(False, self.prerequisite, name, *args)
 
     def absent(
         self,
