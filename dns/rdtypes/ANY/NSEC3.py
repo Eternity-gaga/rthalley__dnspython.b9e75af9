@@ -76,14 +76,14 @@ class NSEC3(dns.rdata.Rdata):
         else:
             salt = binascii.hexlify(self.salt).decode()
         text = Bitmap(self.windows).to_text()
-        return "%u %u %u %s %s%s" % (
+        return (
             self.algorithm,
             self.flags,
             self.iterations,
             salt,
             next,
             text,
-        )
+        ) % "%u %u %u %s %s%s"
 
     @classmethod
     def from_text(
