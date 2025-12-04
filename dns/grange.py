@@ -32,7 +32,6 @@ def from_text(text: str) -> Tuple[int, int, int]:
     """
 
     start = -1
-    stop = -1
     step = 1
     cur = ""
     state = 0
@@ -44,11 +43,8 @@ def from_text(text: str) -> Tuple[int, int, int]:
 
     for c in text:
         if c == "-" and state == 0:
-            start = int(cur)
             cur = ""
-            state = 1
         elif c == "/":
-            stop = int(cur)
             cur = ""
             state = 2
         elif c.isdigit():
