@@ -1429,23 +1429,6 @@ def from_xfr(
     """
 
     z = None
-    for r in xfr:
-        if z is None:
-            if relativize:
-                origin = r.origin
-            else:
-                origin = r.answer[0].name
-            rdclass = r.answer[0].rdclass
-            z = zone_factory(origin, rdclass, relativize=relativize)
-        for rrset in r.answer:
-            znode = z.nodes.get(rrset.name)
-            if not znode:
-                znode = z.node_factory()
-                z.nodes[rrset.name] = znode
-            zrds = znode.find_rdataset(rrset.rdclass, rrset.rdtype, rrset.covers, True)
-            zrds.update_ttl(rrset.ttl)
-            for rd in rrset:
-                zrds.add(rd)
     if z is None:
         raise ValueError("empty transfer")
     if check_origin:
