@@ -88,6 +88,12 @@ def _upper_dollarize(s):
 class Reader:
     """Read a DNS zone file into a transaction."""
 
+    def _get_identifier(self):
+        token = self.tok.get()
+        if not token.is_identifier():
+            raise dns.exception.SyntaxError
+        return token
+
     def __init__(
         self,
         tok: dns.tokenizer.Tokenizer,
@@ -137,18 +143,6 @@ class Reader:
         self.force_rdclass = force_rdclass
         self.force_rdtype = force_rdtype
         self.txn.check_put_rdataset(_check_cname_and_other_data)
-
-    def _eat_line(self):
-        while 1:
-            token = self.tok.get()
-            if token.is_eol_or_eof():
-                break
-
-    def _get_identifier(self):
-        token = self.tok.get()
-        if not token.is_identifier():
-            raise dns.exception.SyntaxError
-        return token
 
     def _rr_line(self):
         """Process one line from a DNS zone file."""
@@ -273,6 +267,112 @@ class Reader:
             raise dns.exception.SyntaxError("Missing default TTL value")
 
         self.txn.add(name, ttl, rd)
+
+    def read(self) -> None:
+        """Read a DNS zone file and build a zone object.
+
+        @raises dns.zone.NoSOA: No SOA RR was found at the zone origin
+        @raises dns.zone.NoNS: No NS RRset was found at the zone origin
+        """
+
+        try:
+            while 1:
+                token = self.tok.get(True, True)
+                if token.is_eof():
+                    if self.current_file is not None:
+                        self.current_file.close()
+                    if len(self.saved_state) > 0:
+                        (
+                            self.tok,
+                            self.current_origin,
+                            self.last_name,
+                            self.current_file,
+                            self.last_ttl,
+                            self.last_ttl_known,
+                            self.default_ttl,
+                            self.default_ttl_known,
+                        ) = self.saved_state.pop(-1)
+                        continue
+                    break
+                elif token.is_eol():
+                    continue
+                elif token.is_comment():
+                    self.tok.get_eol()
+                    continue
+                elif token.value[0] == "$" and len(self.allowed_directives) > 0:
+                    # Note that we only run directive processing code if at least
+                    # one directive is allowed in order to be backwards compatible
+                    c = token.value.upper()
+                    if c not in self.allowed_directives:
+                        raise dns.exception.SyntaxError(
+                            f"zone file directive '{c}' is not allowed"
+                        )
+                    if c == "$TTL":
+                        token = self.tok.get()
+                        if not token.is_identifier():
+                            raise dns.exception.SyntaxError("bad $TTL")
+                        self.default_ttl = dns.ttl.from_text(token.value)
+                        self.default_ttl_known = True
+                        self.tok.get_eol()
+                    elif c == "$ORIGIN":
+                        self.current_origin = self.tok.get_name()
+                        self.tok.get_eol()
+                        if self.zone_origin is None:
+                            self.zone_origin = self.current_origin
+                        self.txn._set_origin(self.current_origin)
+                    elif c == "$INCLUDE":
+                        token = self.tok.get()
+                        filename = token.value
+                        token = self.tok.get()
+                        new_origin: Optional[dns.name.Name]
+                        if token.is_identifier():
+                            new_origin = dns.name.from_text(
+                                token.value, self.current_origin, self.tok.idna_codec
+                            )
+                            self.tok.get_eol()
+                        elif not token.is_eol_or_eof():
+                            raise dns.exception.SyntaxError("bad origin in $INCLUDE")
+                        else:
+                            new_origin = self.current_origin
+                        self.saved_state.append(
+                            (
+                                self.tok,
+                                self.current_origin,
+                                self.last_name,
+                                self.current_file,
+                                self.last_ttl,
+                                self.last_ttl_known,
+                                self.default_ttl,
+                                self.default_ttl_known,
+                            )
+                        )
+                        self.current_file = open(filename)
+                        self.tok = dns.tokenizer.Tokenizer(self.current_file, filename)
+                        self.current_origin = new_origin
+                    elif c == "$GENERATE":
+                        self._generate_line()
+                    else:
+                        raise dns.exception.SyntaxError(
+                            f"Unknown zone file directive '{c}'"
+                        )
+                    continue
+                self.tok.unget(token)
+                self._rr_line()
+        except dns.exception.SyntaxError as detail:
+            (filename, line_number) = self.tok.where()
+            if detail is None:
+                detail = "syntax error"
+            ex = dns.exception.SyntaxError(
+                "%s:%d: %s" % (filename, line_number, detail)
+            )
+            tb = sys.exc_info()[2]
+            raise ex.with_traceback(tb) from None
+
+    def _eat_line(self):
+        while 1:
+            token = self.tok.get()
+            if token.is_eol_or_eof():
+                break
 
     def _parse_modify(self, side: str) -> Tuple[str, str, int, int, str]:
         # Here we catch everything in '{' '}' in a group so we can replace it
@@ -458,106 +558,6 @@ class Reader:
                 )
 
             self.txn.add(name, ttl, rd)
-
-    def read(self) -> None:
-        """Read a DNS zone file and build a zone object.
-
-        @raises dns.zone.NoSOA: No SOA RR was found at the zone origin
-        @raises dns.zone.NoNS: No NS RRset was found at the zone origin
-        """
-
-        try:
-            while 1:
-                token = self.tok.get(True, True)
-                if token.is_eof():
-                    if self.current_file is not None:
-                        self.current_file.close()
-                    if len(self.saved_state) > 0:
-                        (
-                            self.tok,
-                            self.current_origin,
-                            self.last_name,
-                            self.current_file,
-                            self.last_ttl,
-                            self.last_ttl_known,
-                            self.default_ttl,
-                            self.default_ttl_known,
-                        ) = self.saved_state.pop(-1)
-                        continue
-                    break
-                elif token.is_eol():
-                    continue
-                elif token.is_comment():
-                    self.tok.get_eol()
-                    continue
-                elif token.value[0] == "$" and len(self.allowed_directives) > 0:
-                    # Note that we only run directive processing code if at least
-                    # one directive is allowed in order to be backwards compatible
-                    c = token.value.upper()
-                    if c not in self.allowed_directives:
-                        raise dns.exception.SyntaxError(
-                            f"zone file directive '{c}' is not allowed"
-                        )
-                    if c == "$TTL":
-                        token = self.tok.get()
-                        if not token.is_identifier():
-                            raise dns.exception.SyntaxError("bad $TTL")
-                        self.default_ttl = dns.ttl.from_text(token.value)
-                        self.default_ttl_known = True
-                        self.tok.get_eol()
-                    elif c == "$ORIGIN":
-                        self.current_origin = self.tok.get_name()
-                        self.tok.get_eol()
-                        if self.zone_origin is None:
-                            self.zone_origin = self.current_origin
-                        self.txn._set_origin(self.current_origin)
-                    elif c == "$INCLUDE":
-                        token = self.tok.get()
-                        filename = token.value
-                        token = self.tok.get()
-                        new_origin: Optional[dns.name.Name]
-                        if token.is_identifier():
-                            new_origin = dns.name.from_text(
-                                token.value, self.current_origin, self.tok.idna_codec
-                            )
-                            self.tok.get_eol()
-                        elif not token.is_eol_or_eof():
-                            raise dns.exception.SyntaxError("bad origin in $INCLUDE")
-                        else:
-                            new_origin = self.current_origin
-                        self.saved_state.append(
-                            (
-                                self.tok,
-                                self.current_origin,
-                                self.last_name,
-                                self.current_file,
-                                self.last_ttl,
-                                self.last_ttl_known,
-                                self.default_ttl,
-                                self.default_ttl_known,
-                            )
-                        )
-                        self.current_file = open(filename)
-                        self.tok = dns.tokenizer.Tokenizer(self.current_file, filename)
-                        self.current_origin = new_origin
-                    elif c == "$GENERATE":
-                        self._generate_line()
-                    else:
-                        raise dns.exception.SyntaxError(
-                            f"Unknown zone file directive '{c}'"
-                        )
-                    continue
-                self.tok.unget(token)
-                self._rr_line()
-        except dns.exception.SyntaxError as detail:
-            (filename, line_number) = self.tok.where()
-            if detail is None:
-                detail = "syntax error"
-            ex = dns.exception.SyntaxError(
-                "%s:%d: %s" % (filename, line_number, detail)
-            )
-            tb = sys.exc_info()[2]
-            raise ex.with_traceback(tb) from None
 
 
 class RRsetsReaderTransaction(dns.transaction.Transaction):
