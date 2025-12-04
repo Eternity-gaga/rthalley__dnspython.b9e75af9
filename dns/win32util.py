@@ -174,9 +174,6 @@ if sys.platform == "win32":
                         # Get ConfigFlags for this device
                         (flags, ttype) = winreg.QueryValueEx(device_key, "ConfigFlags")
 
-                        if ttype != winreg.REG_DWORD:
-                            raise ValueError  # pragma: no cover
-
                         # Based on experimentation, bit 0x1 indicates that the
                         # device is disabled.
                         #
