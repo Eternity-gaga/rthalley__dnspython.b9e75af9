@@ -805,11 +805,9 @@ def nsec3_hash(
     return output
 
 
-def make_ds_rdataset(
-    rrset: Union[dns.rrset.RRset, Tuple[dns.name.Name, dns.rdataset.Rdataset]],
-    algorithms: Set[Union[DSDigest, str]],
-    origin: Optional[dns.name.Name] = None,
-) -> dns.rdataset.Rdataset:
+def make_ds_rdataset(rrset: Union[dns.rrset.RRset, Tuple[dns.name.Name, dns
+    .rdataset.Rdataset]], algorithms: Set[Union[DSDigest, str]], origin:
+    Optional[dns.name.Name]=None) ->dns.rdataset.Rdataset:
     """Create a DS record from DNSKEY/CDNSKEY/CDS.
 
     *rrset*, the RRset to create DS Rdataset for.  This can be a
@@ -829,38 +827,47 @@ def make_ds_rdataset(
 
     Returns a ``dns.rdataset.Rdataset``
     """
-
     rrname, rdataset = _get_rrname_rdataset(rrset)
-
-    if rdataset.rdtype not in (
-        dns.rdatatype.DNSKEY,
-        dns.rdatatype.CDNSKEY,
-        dns.rdatatype.CDS,
-    ):
-        raise ValueError("rrset not a DNSKEY/CDNSKEY/CDS")
-
-    _algorithms = set()
-    for algorithm in algorithms:
-        try:
-            if isinstance(algorithm, str):
-                algorithm = DSDigest[algorithm.upper()]
-        except Exception:
-            raise UnsupportedAlgorithm(f'unsupported algorithm "{algorithm}"')
-        _algorithms.add(algorithm)
-
     if rdataset.rdtype == dns.rdatatype.CDS:
+        # For CDS, we need to convert to DS and filter by algorithm
         res = []
-        for rdata in cds_rdataset_to_ds_rdataset(rdataset):
-            if rdata.digest_type in _algorithms:
-                res.append(rdata)
-        if len(res) == 0:
-            raise ValueError("no acceptable CDS rdata found")
+        for rdata in rdataset:
+            try:
+                if isinstance(rdata.digest_type, str):
+                    digest_type = DSDigest[rdata.digest_type.upper()]
+                else:
+                    digest_type = DSDigest(rdata.digest_type)
+                if digest_type in algorithms:
+                    res.append(
+                        DS(
+                            rdclass=rdata.rdclass,
+                            rdtype=dns.rdatatype.DS,
+                            key_tag=rdata.key_tag,
+                            algorithm=rdata.algorithm,
+                            digest_type=rdata.digest_type,
+                            digest=rdata.digest,
+                        )
+                    )
+            except (KeyError, ValueError):
+                # Skip if digest type is unknown
+                continue
+        if not res:
+            raise ValueError("no matching digest algorithms found in CDS RRset")
         return dns.rdataset.from_rdata_list(rdataset.ttl, res)
-
-    res = []
-    for algorithm in _algorithms:
-        res.extend(dnskey_rdataset_to_cds_rdataset(rrname, rdataset, algorithm, origin))
-    return dns.rdataset.from_rdata_list(rdataset.ttl, res)
+    elif rdataset.rdtype in (dns.rdatatype.DNSKEY, dns.rdatatype.CDNSKEY):
+        # For DNSKEY/CDNSKEY, we need to create DS records for each algorithm
+        res = []
+        for algorithm in algorithms:
+            try:
+                if isinstance(algorithm, str):
+                    algorithm = DSDigest[algorithm.upper()]
+                for rdata in rdataset:
+                    res.append(make_ds(rrname, rdata, algorithm, origin))
+            except (KeyError, ValueError):
+                raise UnsupportedAlgorithm(f'unsupported algorithm "{algorithm}"')
+        return dns.rdataset.from_rdata_list(rdataset.ttl, res)
+    else:
+        raise ValueError("RRset must be DNSKEY, CDNSKEY or CDS")
 
 
 def cds_rdataset_to_ds_rdataset(
