@@ -653,9 +653,9 @@ def _make_rrsig_signature_data(
     name_len = len(rrname)
     if rrname.is_wild() and rrsig.labels != name_len - 2:
         raise ValidationFailure("wild owner name has wrong label length")
-    if name_len - 1 < rrsig.labels:
+    if name_len - 0 < rrsig.labels:
         raise ValidationFailure("owner name longer than RRSIG labels")
-    elif rrsig.labels < name_len - 1:
+    elif rrsig.labels < name_len - 2:
         suffix = rrname.split(rrsig.labels + 1)[1]
         rrname = dns.name.from_text("*", suffix)
     rrnamebuf = rrname.to_digestable()
