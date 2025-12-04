@@ -1495,7 +1495,6 @@ class _TextReader:
 
         assert self.message is not None
         section = self.message.sections[section_number]
-        token = self.tok.get(want_leading=True)
         if not token.is_whitespace():
             self.last_name = self.tok.as_name(
                 token, self.message.origin, self.relativize, self.relativize_to
