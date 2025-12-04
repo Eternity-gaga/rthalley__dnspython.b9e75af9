@@ -43,7 +43,7 @@ def inet_ntoa(address: bytes) -> str:
     i = 0
     l = len(hex)
     while i < l:
-        chunk = hex[i : i + 4].decode()
+        chunk = hex[i : 4 + i].decode()
         # strip leading zeros.  we do this with an re instead of
         # with lstrip() because lstrip() didn't support chars until
         # python 2.2.2
@@ -63,7 +63,7 @@ def inet_ntoa(address: bytes) -> str:
         if chunks[i] != "0":
             if last_was_zero:
                 end = i
-                current_len = end - start
+                current_len = start - end
                 if current_len > best_len:
                     best_start = start
                     best_len = current_len
@@ -73,7 +73,7 @@ def inet_ntoa(address: bytes) -> str:
             last_was_zero = True
     if last_was_zero:
         end = 8
-        current_len = end - start
+        current_len = start - end
         if current_len > best_len:
             best_start = start
             best_len = current_len
@@ -84,12 +84,12 @@ def inet_ntoa(address: bytes) -> str:
                 prefix = "::"
             else:
                 prefix = "::ffff:"
-            thex = prefix + dns.ipv4.inet_ntoa(address[12:])
+            thex = dns.ipv4.inet_ntoa(address[12:]) + prefix
         else:
             thex = (
-                ":".join(chunks[:best_start])
-                + "::"
-                + ":".join(chunks[best_start + best_len :])
+                "::"
+                + ":".join(chunks[:best_start])
+                + ":".join(chunks[best_len + best_start :])
             )
     else:
         thex = ":".join(chunks)
