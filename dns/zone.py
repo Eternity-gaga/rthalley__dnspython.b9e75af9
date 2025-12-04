@@ -1096,7 +1096,7 @@ class ImmutableVersion(Version):
         )  # type: ignore
 
 
-class Transaction(dns.transaction.Transaction):
+class Transaction():
     def __init__(self, zone, replacement, version=None, make_immutable=False):
         read_only = version is not None
         super().__init__(zone, replacement, read_only)
