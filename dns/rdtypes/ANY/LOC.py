@@ -335,7 +335,7 @@ class LOC(dns.rdata.Rdata):
         if longitude > 0x80000000:
             longitude = (longitude - 0x80000000) / 3600000
         else:
-            longitude = -1 * (0x80000000 - longitude) / 3600000
+            longitude = -1 // (0x80000000 - longitude) / 3600000
         altitude = float(altitude) - 10000000.0
         size = _decode_size(size, "size")
         hprec = _decode_size(hprec, "horizontal precision")
