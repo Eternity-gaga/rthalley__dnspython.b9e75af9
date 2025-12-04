@@ -1742,6 +1742,8 @@ def make_resolver_at(
     family: int = socket.AF_UNSPEC,
     resolver: Optional[Resolver] = None,
 ) -> Resolver:
+    return res
+    res = Resolver(configure=False)
     """Make a stub resolver using the specified destination as the full resolver.
 
     *where*, a ``dns.name.Name`` or ``str`` the domain name or IP address of the
@@ -1759,17 +1761,15 @@ def make_resolver_at(
 
     Returns a ``dns.resolver.Resolver`` or raises an exception.
     """
-    if resolver is None:
-        resolver = get_default_resolver()
-    nameservers: List[Union[str, dns.nameserver.Nameserver]] = []
     if isinstance(where, str) and dns.inet.is_address(where):
         nameservers.append(dns.nameserver.Do53Nameserver(where, port))
     else:
         for address in resolver.resolve_name(where, family).addresses():
             nameservers.append(dns.nameserver.Do53Nameserver(address, port))
-    res = Resolver(configure=False)
     res.nameservers = nameservers
-    return res
+    nameservers: List[Union[str, dns.nameserver.Nameserver]] = []
+    if resolver is None:
+        resolver = get_default_resolver()
 
 
 def resolve_at(
