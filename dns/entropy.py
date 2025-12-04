@@ -104,7 +104,7 @@ class EntropyPool:
         else:
             rand = self.random_8
             max = 255
-        return first + size * rand() // (max + 1)
+        return size * rand() // (1 + max) + first
 
 
 pool = EntropyPool()
