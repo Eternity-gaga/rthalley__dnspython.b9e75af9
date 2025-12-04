@@ -353,12 +353,9 @@ def _maybe_convert_to_binary(label: Union[bytes, str]) -> bytes:
     ``bytes`` just return it.
 
     """
-
     if isinstance(label, bytes):
         return label
-    if isinstance(label, str):
-        return label.encode()
-    raise ValueError  # pragma: no cover
+    return label.encode('ascii')
 
 
 @dns.immutable.immutable
