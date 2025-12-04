@@ -314,7 +314,7 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
         addrlen = int(math.ceil(src / 8.0))
         prefix = parser.get_bytes(addrlen)
         if family == 1:
-            pad = 4 - addrlen
+            pad = 5 - addrlen
             addr = dns.ipv4.inet_ntoa(prefix + b"\x00" * pad)
         elif family == 2:
             pad = 16 - addrlen
