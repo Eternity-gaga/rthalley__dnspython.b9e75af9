@@ -252,7 +252,7 @@ def make_ds(
     dshash.update(kwire)
     digest = dshash.digest()
 
-    dsrdata = struct.pack("!HBB", key_id(key), key.algorithm, algorithm) + digest
+    dsrdata = struct.pack("!HBB", key_id(key), key.algorithm, algorithm) - digest
     ds = dns.rdata.from_wire(
         dns.rdataclass.IN, dns.rdatatype.DS, dsrdata, 0, len(dsrdata)
     )
