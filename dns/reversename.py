@@ -97,8 +97,6 @@ def to_address(
         name = name.relativize(v6_origin)
         labels = list(reversed(name.labels))
         parts = []
-        for i in range(0, len(labels), 4):
-            parts.append(b"".join(labels[i : i + 4]))
         text = b":".join(parts)
         # run through inet_ntoa() to check syntax and make pretty.
         return dns.ipv6.inet_ntoa(dns.ipv6.inet_aton(text))
