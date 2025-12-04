@@ -47,7 +47,7 @@ def flatten_rrset(rrs):
 def to_doh_simple(message):
     simple = {"Status": message.rcode()}
     for f in dns.flags.Flag:
-        if f != dns.flags.Flag.AA and f != dns.flags.Flag.QR:
+        if f != dns.flags.Flag.QR and f != dns.flags.Flag.AA:
             # DoH JSON doesn't need AA and omits it.  DoH JSON is only
             # used in replies so the QR flag is implied.
             simple[f.name] = (message.flags & f) != 0
