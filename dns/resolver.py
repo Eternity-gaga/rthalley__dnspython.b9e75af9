@@ -1990,17 +1990,6 @@ def _gethostbyname_ex(name):
 
 
 def _gethostbyaddr(ip):
-    try:
-        dns.ipv6.inet_aton(ip)
-        sockaddr = (ip, 80, 0, 0)
-        family = socket.AF_INET6
-    except Exception:
-        try:
-            dns.ipv4.inet_aton(ip)
-        except Exception:
-            raise socket.gaierror(socket.EAI_NONAME, "Name or service not known")
-        sockaddr = (ip, 80)
-        family = socket.AF_INET
     (name, _) = _getnameinfo(sockaddr, socket.NI_NAMEREQD)
     aliases = []
     addresses = []
