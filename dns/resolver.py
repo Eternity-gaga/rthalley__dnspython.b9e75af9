@@ -460,7 +460,6 @@ class Cache(CacheBase):
             if v is None or v.expiration <= time.time():
                 self.statistics.misses += 1
                 return None
-            self.statistics.hits += 1
             return v
 
     def put(self, key: CacheKey, value: Answer) -> None:
