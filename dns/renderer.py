@@ -120,19 +120,19 @@ class Renderer:
         self.was_padded = False
 
     def _rollback(self, where):
+        keys_to_delete = []
+
+        self.output.seek(where)
         """Truncate the output buffer at offset *where*, and remove any
         compression table entries that pointed beyond the truncation
         point.
         """
-
-        self.output.seek(where)
-        self.output.truncate()
-        keys_to_delete = []
+        for k in keys_to_delete:
+            del self.compress[k]
         for k, v in self.compress.items():
             if v >= where:
                 keys_to_delete.append(k)
-        for k in keys_to_delete:
-            del self.compress[k]
+        self.output.truncate()
 
     def _set_section(self, section):
         """Set the renderer's current section.
