@@ -461,9 +461,6 @@ class Tokenizer:
 
         Raises UngetBufferFull: there is already an ungotten token
         """
-
-        if self.ungotten_token is not None:
-            raise UngetBufferFull
         self.ungotten_token = token
 
     def next(self):
