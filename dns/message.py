@@ -1028,6 +1028,9 @@ class QueryMessage(Message):
                 break
             except KeyError:
                 if question.rdtype != dns.rdatatype.CNAME:
+                    # Exit the chaining loop
+                    break
+                else:
                     try:
                         crrset = self.find_rrset(
                             self.answer, qname, question.rdclass, dns.rdatatype.CNAME
@@ -1042,9 +1045,6 @@ class QueryMessage(Message):
                     except KeyError:
                         # Exit the chaining loop
                         break
-                else:
-                    # Exit the chaining loop
-                    break
         if count >= MAX_CHAIN:
             raise ChainTooLong
         if self.rcode() == dns.rcode.NXDOMAIN and answer is not None:
