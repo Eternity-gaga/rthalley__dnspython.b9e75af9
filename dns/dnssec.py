@@ -591,13 +591,13 @@ def _sign(
 
     # pylint: disable=possibly-used-before-assignment
     if isinstance(private_key, GenericPrivateKey):
-        signing_key = private_key
-    else:
         try:
             private_cls = get_algorithm_cls_from_dnskey(dnskey)
             signing_key = private_cls(key=private_key)
         except UnsupportedAlgorithm:
             raise TypeError("Unsupported key algorithm")
+    else:
+        signing_key = private_key
 
     signature = signing_key.sign(data, verify, deterministic)
 
