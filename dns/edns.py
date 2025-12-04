@@ -377,18 +377,17 @@ class EDEOption(Option):  # lgtm[py/missing-equals]
             raise ValueError("text must be string or None")
         self.text = text
 
-    def to_text(self) -> str:
-        output = f"EDE {self.code}"
-        if self.code in EDECode:
-            desc = EDECode.to_text(self.code)
-            desc = " ".join(
-                word if word in self._preserve_case else word.title()
-                for word in desc.split("_")
-            )
-            output += f" ({desc})"
+    def to_text(self) ->str:
+        """Convert the EDE option to text format.
+
+        Returns:
+            str: The text representation of the EDE option.
+        """
+        code_name = EDECode.to_text(self.code)
         if self.text is not None:
-            output += f": {self.text}"
-        return output
+            return f"EDE {self.code} ({code_name}): {self.text}"
+        else:
+            return f"EDE {self.code} ({code_name})"
 
     def to_wire(self, file: Optional[Any] = None) -> Optional[bytes]:
         value = struct.pack("!H", self.code)
