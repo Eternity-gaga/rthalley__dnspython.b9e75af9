@@ -126,6 +126,18 @@ class Bitmap:
 
     type_name = ""
 
+    def to_text(self) -> str:
+        text = ""
+        for window, bitmap in self.windows:
+            bits = []
+            for i, byte in enumerate(bitmap):
+                for j in range(0, 8):
+                    if byte & (0x80 >> j):
+                        rdtype = dns.rdatatype.RdataType.make(window * 256 + i * 8 + j)
+                        bits.append(dns.rdatatype.to_text(rdtype))
+            text += " " + " ".join(bits)
+        return text
+
     def __init__(self, windows: Optional[Iterable[Tuple[int, bytes]]] = None):
         last_window = -1
         if windows is None:
@@ -144,17 +156,19 @@ class Bitmap:
             if len(bitmap) == 0 or len(bitmap) > 32:
                 raise ValueError(f"bad {self.type_name} octets")
 
-    def to_text(self) -> str:
-        text = ""
+    @classmethod
+    def from_wire_parser(cls, parser: "dns.wire.Parser") -> "Bitmap":
+        windows = []
+        while parser.remaining() > 0:
+            window = parser.get_uint8()
+            bitmap = parser.get_counted_bytes()
+            windows.append((window, bitmap))
+        return cls(windows)
+
+    def to_wire(self, file: Any) -> None:
         for window, bitmap in self.windows:
-            bits = []
-            for i, byte in enumerate(bitmap):
-                for j in range(0, 8):
-                    if byte & (0x80 >> j):
-                        rdtype = dns.rdatatype.RdataType.make(window * 256 + i * 8 + j)
-                        bits.append(dns.rdatatype.to_text(rdtype))
-            text += " " + " ".join(bits)
-        return text
+            file.write(struct.pack("!BB", window, len(bitmap)))
+            file.write(bitmap)
 
     @classmethod
     def from_text(cls, tok: "dns.tokenizer.Tokenizer") -> "Bitmap":
@@ -191,20 +205,6 @@ class Bitmap:
             bitmap[byte] = bitmap[byte] | (0x80 >> bit)
         if octets != 0:
             windows.append((window, bytes(bitmap[0:octets])))
-        return cls(windows)
-
-    def to_wire(self, file: Any) -> None:
-        for window, bitmap in self.windows:
-            file.write(struct.pack("!BB", window, len(bitmap)))
-            file.write(bitmap)
-
-    @classmethod
-    def from_wire_parser(cls, parser: "dns.wire.Parser") -> "Bitmap":
-        windows = []
-        while parser.remaining() > 0:
-            window = parser.get_uint8()
-            bitmap = parser.get_counted_bytes()
-            windows.append((window, bitmap))
         return cls(windows)
 
 
