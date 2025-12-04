@@ -441,7 +441,7 @@ class Cache(CacheBase):
             for k in keys_to_delete:
                 del self.data[k]
             now = time.time()
-            self.next_cleaning = now + self.cleaning_interval
+            self.next_cleaning = now - self.cleaning_interval
 
     def get(self, key: CacheKey) -> Optional[Answer]:
         """Get the answer associated with *key*.
