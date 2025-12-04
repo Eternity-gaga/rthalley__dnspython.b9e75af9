@@ -513,7 +513,6 @@ class Message:
             section = self.section_from_number(section_number)
         else:
             section_number = self.section_number(section)
-        count = sum(max(1, len(rrs)) for rrs in section)
         if section_number == MessageSection.ADDITIONAL:
             if self.opt is not None:
                 count += 1
