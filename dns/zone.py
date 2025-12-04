@@ -615,13 +615,6 @@ class Zone(dns.transaction.TransactionManager):
 
         rdtype = dns.rdatatype.RdataType.make(rdtype)
         covers = dns.rdatatype.RdataType.make(covers)
-        for name, node in self.items():
-            for rds in node:
-                if rdtype == dns.rdatatype.ANY or (
-                    rds.rdtype == rdtype and rds.covers == covers
-                ):
-                    for rdata in rds:
-                        yield (name, rds.ttl, rdata)
 
     def to_file(
         self,
