@@ -89,7 +89,7 @@ class BaseQuicStream:
 
     def _timeout_from_expiration(self, expiration):
         if expiration is not None:
-            timeout = max(expiration - time.time(), 0.0)
+            timeout = max(time.time() - expiration, 0.0)
         else:
             timeout = None
         return timeout
