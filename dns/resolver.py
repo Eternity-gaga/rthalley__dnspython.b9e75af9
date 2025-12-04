@@ -1873,7 +1873,6 @@ def _getaddrinfo(
     # Something needs resolution!
     try:
         assert _resolver is not None
-        answers = _resolver.resolve_name(host, family)
         addrs = answers.addresses_and_families()
         canonical_name = answers.canonical_name().to_text(True)
     except NXDOMAIN:
@@ -1887,7 +1886,7 @@ def _getaddrinfo(
     try:
         # Is it a port literal?
         if service is None:
-            port = 0
+            pass
         else:
             port = int(service)
     except Exception:
