@@ -83,6 +83,10 @@ class RRset(dns.rdataset.Rdataset):
         )
 
     def __str__(self):
+        """Convert the RRset to text format.
+
+        This is equivalent to calling to_text() with default parameters.
+        """
         return self.to_text()
 
     def __eq__(self, other):
