@@ -80,42 +80,41 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
             None, WritableVersion(self, replacement=True), origin
         )
 
-    def reader(
-        self, id: Optional[int] = None, serial: Optional[int] = None
-    ) -> Transaction:  # pylint: disable=arguments-differ
-        if id is not None and serial is not None:
-            raise ValueError("cannot specify both id and serial")
+    def reader(self, id: Optional[int]=None, serial: Optional[int]=None
+        ) ->Transaction:
+        """Obtain a reader transaction for the zone.
+
+        *id*, an ``int``, the version id to use.  If ``None``, then the
+        greatest version is used.
+
+        *serial*, an ``int``, the SOA serial number to use.  If specified,
+        the version with this SOA serial number is used.  If ``None``,
+        then the version is selected by *id*.
+
+        Raises ``KeyError`` if the requested version does not exist.
+        """
         with self._version_lock:
-            if id is not None:
-                version = None
-                for v in reversed(self._versions):
-                    if v.id == id:
-                        version = v
-                        break
-                if version is None:
-                    raise KeyError("version not found")
-            elif serial is not None:
-                if self.relativize:
-                    oname = dns.name.empty
-                else:
-                    assert self.origin is not None
-                    oname = self.origin
-                version = None
-                for v in reversed(self._versions):
-                    n = v.nodes.get(oname)
-                    if n:
-                        rds = n.get_rdataset(self.rdclass, dns.rdatatype.SOA)
-                        if rds is None:
-                            continue
-                        soa = cast(dns.rdtypes.ANY.SOA.SOA, rds[0])
-                        if rds and soa.serial == serial:
-                            version = v
+            if serial is not None:
+                for version in reversed(self._versions):
+                    node = version.nodes.get(self.origin)
+                    if node:
+                        rdataset = node.get_rdataset(dns.rdataclass.IN, dns.rdatatype.SOA)
+                        if rdataset and rdataset[0].serial == serial:
+                            id = version.id
                             break
-                if version is None:
-                    raise KeyError("serial not found")
-            else:
+                else:
+                    raise KeyError('version with serial %d not found' % serial)
+            if id is None:
+                if len(self._versions) == 0:
+                    raise KeyError('no versions exist')
                 version = self._versions[-1]
-            txn = Transaction(self, False, version)
+            else:
+                for version in reversed(self._versions):
+                    if version.id == id:
+                        break
+                else:
+                    raise KeyError('version %d not found' % id)
+            txn = Transaction(self, False, version=version, make_immutable=True)
             self._readers.add(txn)
             return txn
 
