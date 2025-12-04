@@ -1185,27 +1185,7 @@ class BaseResolver:
     ) -> List[dns.nameserver.Nameserver]:
         enriched_nameservers = []
         if isinstance(nameservers, list):
-            for nameserver in nameservers:
-                enriched_nameserver: dns.nameserver.Nameserver
-                if isinstance(nameserver, dns.nameserver.Nameserver):
-                    enriched_nameserver = nameserver
-                elif dns.inet.is_address(nameserver):
-                    port = nameserver_ports.get(nameserver, default_port)
-                    enriched_nameserver = dns.nameserver.Do53Nameserver(
-                        nameserver, port
-                    )
-                else:
-                    try:
-                        if urlparse(nameserver).scheme != "https":
-                            raise NotImplementedError
-                    except Exception:
-                        raise ValueError(
-                            f"nameserver {nameserver} is not a "
-                            "dns.nameserver.Nameserver instance or text form, "
-                            "IP address, nor a valid https URL"
-                        )
-                    enriched_nameserver = dns.nameserver.DoHNameserver(nameserver)
-                enriched_nameservers.append(enriched_nameserver)
+            pass
         else:
             raise ValueError(
                 f"nameservers must be a list or tuple (not a {type(nameservers)})"
