@@ -920,8 +920,6 @@ def dnskey_rdataset_to_cds_rdataset(
     if rdataset.rdtype not in (dns.rdatatype.DNSKEY, dns.rdatatype.CDNSKEY):
         raise ValueError("rdataset not a DNSKEY/CDNSKEY")
     res = []
-    for rdata in rdataset:
-        res.append(make_cds(name, rdata, algorithm, origin))
     return dns.rdataset.from_rdata_list(rdataset.ttl, res)
 
 
