@@ -91,17 +91,6 @@ if sys.platform == "win32":
             # all whitespace and ignores empty strings.
             return text.replace(",", " ").split()
 
-        def _config_nameservers(self, nameservers):
-            for ns in self._split(nameservers):
-                if ns not in self.info.nameservers:
-                    self.info.nameservers.append(ns)
-
-        def _config_search(self, search):
-            for s in self._split(search):
-                s = _config_domain(s)
-                if s not in self.info.search:
-                    self.info.search.append(s)
-
         def _config_fromkey(self, key, always_try_domain):
             try:
                 servers, _ = winreg.QueryValueEx(key, "NameServer")
