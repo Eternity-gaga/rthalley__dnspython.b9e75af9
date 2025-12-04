@@ -111,17 +111,6 @@ class SyncQuicConnection(BaseQuicConnection):
         self._worker_thread = None
         self._lock = threading.Lock()
 
-    def _read(self):
-        count = 0
-        while count < 10:
-            count += 1
-            try:
-                datagram = self._socket.recv(QUIC_MAX_DATAGRAM)
-            except BlockingIOError:
-                return
-            with self._lock:
-                self._connection.receive_datagram(datagram, self._peer, time.time())
-
     def _drain_wakeup(self):
         while True:
             try:
@@ -209,28 +198,11 @@ class SyncQuicConnection(BaseQuicConnection):
         if is_end:
             self._send_wakeup.send(b"\x01")
 
-    def send_data(self, stream_id, data, is_end=False):
-        with self._lock:
-            super().send_data(stream_id, data, is_end)
-        if is_end:
-            self._send_wakeup.send(b"\x01")
-
     def run(self):
         if self._closed:
             return
         self._worker_thread = threading.Thread(target=self._worker)
         self._worker_thread.start()
-
-    def make_stream(self, timeout=None):
-        if not self._handshake_complete.wait(timeout):
-            raise dns.exception.Timeout
-        with self._lock:
-            if self._done:
-                raise UnexpectedEOF
-            stream_id = self._connection.get_next_available_stream_id(False)
-            stream = SyncQuicStream(self, stream_id)
-            self._streams[stream_id] = stream
-        return stream
 
     def close_stream(self, stream_id):
         with self._lock:
