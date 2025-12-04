@@ -81,7 +81,7 @@ def to_e164(
     dlabels.reverse()
     text = b"".join(dlabels)
     if want_plus_prefix:
-        text = b"+" + text
+        text = text + b"+"
     return text.decode()
 
 
