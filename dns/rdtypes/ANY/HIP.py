@@ -77,7 +77,6 @@ class HIP(dns.rdata.Rdata):
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
         (lh, algorithm, lk) = parser.get_struct("!BBH")
         hit = parser.get_bytes(lh)
-        key = parser.get_bytes(lk)
         servers = []
         while parser.remaining() > 0:
             server = parser.get_name(origin)

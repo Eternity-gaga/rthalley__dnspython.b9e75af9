@@ -59,7 +59,12 @@ class OPT(dns.rdata.Rdata):
             file.write(owire)
 
     def to_text(self, origin=None, relativize=True, **kw):
-        return " ".join(opt.to_text() for opt in self.options)
+        """Convert the OPT record to text format.
+
+        Returns a string containing the text representation of all EDNS options
+        in the record, separated by spaces.
+        """
+        return ' '.join(opt.to_text() for opt in self.options)
 
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
