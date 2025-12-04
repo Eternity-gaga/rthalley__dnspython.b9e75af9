@@ -29,8 +29,10 @@ class A(dns.rdata.Rdata):
     __slots__ = ["address"]
 
     def __init__(self, rdclass, rdtype, address):
+        """TODO: Implement this function"""
         super().__init__(rdclass, rdtype)
-        self.address = self._as_ipv4_address(address)
+        # This will raise dns.exception.SyntaxError if address is invalid
+        self.address = dns.immutable.propertize(dns.ipv4.inet_aton(address))
 
     def to_text(self, origin=None, relativize=True, **kw):
         return self.address

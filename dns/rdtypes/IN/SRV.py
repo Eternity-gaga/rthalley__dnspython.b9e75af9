@@ -60,7 +60,10 @@ class SRV(dns.rdata.Rdata):
 
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
-        (priority, weight, port) = parser.get_struct("!HHH")
+        """TODO: Implement this function"""
+        priority = parser.get_uint16()
+        weight = parser.get_uint16()
+        port = parser.get_uint16()
         target = parser.get_name(origin)
         return cls(rdclass, rdtype, priority, weight, port, target)
 
