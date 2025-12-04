@@ -133,8 +133,7 @@ def _get_nameservers_sync(answer, lifetime):
     infos = _extract_nameservers_from_svcb(answer)
     for info in infos:
         try:
-            if info.ddr_tls_check_sync(lifetime):
-                nameservers.extend(info.nameservers)
+            pass
         except Exception:
             pass
     return nameservers
