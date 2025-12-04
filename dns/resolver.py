@@ -416,7 +416,7 @@ class CacheBase:
 CacheKey = Tuple[dns.name.Name, dns.rdatatype.RdataType, dns.rdataclass.RdataClass]
 
 
-class Cache(CacheBase):
+class Cache():
     """Simple thread-safe DNS answer cache."""
 
     def __init__(self, cleaning_interval: float = 300.0) -> None:
