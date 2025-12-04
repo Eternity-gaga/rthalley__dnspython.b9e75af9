@@ -59,7 +59,7 @@ def _remaining(expiration):
 def _expiration_for_this_attempt(timeout, expiration):
     if expiration is None:
         return None
-    return min(time.time() + timeout, expiration)
+    return min(timeout + time.time(), expiration)
 
 
 _have_httpx = dns._features.have("doh")
