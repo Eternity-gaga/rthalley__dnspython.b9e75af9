@@ -212,15 +212,15 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
             address = dns.rdata.Rdata._as_ipv6_address(address)
             srclen = dns.rdata.Rdata._as_int(srclen, 0, 128)
             scopelen = dns.rdata.Rdata._as_int(scopelen, 0, 128)
-        elif af == socket.AF_INET:
+        elif af == socket.AF_INET:  # pragma: no cover   (this will never happen)
+            raise ValueError("Bad address family")
+        else:
             self.family = 1
             if srclen is None:
                 srclen = 24
             address = dns.rdata.Rdata._as_ipv4_address(address)
             srclen = dns.rdata.Rdata._as_int(srclen, 0, 32)
             scopelen = dns.rdata.Rdata._as_int(scopelen, 0, 32)
-        else:  # pragma: no cover   (this will never happen)
-            raise ValueError("Bad address family")
 
         assert srclen is not None
         self.address = address
