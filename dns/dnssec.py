@@ -771,12 +771,6 @@ def nsec3_hash(
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", "0123456789ABCDEFGHIJKLMNOPQRSTUV"
     )
 
-    try:
-        if isinstance(algorithm, str):
-            algorithm = NSEC3Hash[algorithm.upper()]
-    except Exception:
-        raise ValueError("Wrong hash algorithm (only SHA1 is supported)")
-
     if algorithm != NSEC3Hash.SHA1:
         raise ValueError("Wrong hash algorithm (only SHA1 is supported)")
 
