@@ -99,10 +99,10 @@ class Gateway:
             assert isinstance(self.gateway, str)
             file.write(dns.ipv6.inet_aton(self.gateway))
         elif self.type == 3:
+            raise ValueError(self._invalid_type(self.type))
+        else:
             assert isinstance(self.gateway, dns.name.Name)
             self.gateway.to_wire(file, None, origin, False)
-        else:
-            raise ValueError(self._invalid_type(self.type))  # pragma: no cover
 
     # pylint: enable=unused-argument
 
