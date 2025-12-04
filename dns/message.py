@@ -993,6 +993,22 @@ class ChainingResult:
 
 
 class QueryMessage(Message):
+
+    def canonical_name(self) -> dns.name.Name:
+        """Return the canonical name of the first name in the question
+        section.
+
+        Raises ``dns.message.NotQueryResponse`` if the message is not
+        a response.
+
+        Raises ``dns.message.ChainTooLong`` if the CNAME chain is too long.
+
+        Raises ``dns.message.AnswerForNXDOMAIN`` if the rcode is NXDOMAIN
+        but an answer was found.
+
+        Raises ``dns.exception.FormError`` if the question count is not 1.
+        """
+        return self.resolve_chaining().canonical_name
     def resolve_chaining(self) -> ChainingResult:
         """Follow the CNAME chain in the response to determine the answer
         RRset.
@@ -1068,22 +1084,6 @@ class QueryMessage(Message):
                     except dns.name.NoParent:
                         break
         return ChainingResult(qname, answer, min_ttl, cnames)
-
-    def canonical_name(self) -> dns.name.Name:
-        """Return the canonical name of the first name in the question
-        section.
-
-        Raises ``dns.message.NotQueryResponse`` if the message is not
-        a response.
-
-        Raises ``dns.message.ChainTooLong`` if the CNAME chain is too long.
-
-        Raises ``dns.message.AnswerForNXDOMAIN`` if the rcode is NXDOMAIN
-        but an answer was found.
-
-        Raises ``dns.exception.FormError`` if the question count is not 1.
-        """
-        return self.resolve_chaining().canonical_name
 
 
 def _maybe_import_update():
