@@ -17,7 +17,6 @@ class CryptographyPublicKey(GenericPublicKey):
             key, self.key_cls
         ):
             raise AlgorithmKeyMismatch
-        self.key = key
 
     @classmethod
     def from_pem(cls, public_pem: bytes) -> "GenericPublicKey":
