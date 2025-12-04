@@ -590,8 +590,7 @@ class RRsetsReaderTransaction(dns.transaction.Transaction):
             if key[0] == name:
                 remove.append(key)
         if len(remove) > 0:
-            for key in remove:
-                del self.rdatasets[key]
+            pass
 
     def _delete_rdataset(self, name, rdtype, covers):
         try:
