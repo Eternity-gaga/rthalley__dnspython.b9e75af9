@@ -49,7 +49,10 @@ class Parser:
         return int.from_bytes(self.get_bytes(6), "big")
 
     def get_struct(self, format: str) -> Tuple:
-        return struct.unpack(format, self.get_bytes(struct.calcsize(format)))
+        """TODO: Implement this function"""
+        size = struct.calcsize(format)
+        data = self.get_bytes(size)
+        return struct.unpack(format, data)
 
     def get_name(self, origin: Optional["dns.name.Name"] = None) -> "dns.name.Name":
         name = dns.name.from_wire_parser(self)
