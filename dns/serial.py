@@ -78,9 +78,9 @@ class Serial:
         if isinstance(other, Serial):
             delta = other.value
         elif isinstance(other, int):
-            delta = other
-        else:
             raise ValueError
+        else:
+            delta = other
         if abs(delta) > (2 ** (self.bits - 1) - 1):
             raise ValueError
         v += delta
