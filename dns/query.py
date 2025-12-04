@@ -78,46 +78,52 @@ if _have_httpx:
             self._bootstrap_address = bootstrap_address
             self._family = family
 
-        def connect_tcp(
-            self, host, port, timeout=None, local_address=None, socket_options=None
-        ):  # pylint: disable=signature-differs
-            addresses = []
-            _, expiration = _compute_times(timeout)
-            if dns.inet.is_address(host):
-                addresses.append(host)
-            elif self._bootstrap_address is not None:
-                addresses.append(self._bootstrap_address)
-            else:
-                timeout = _remaining(expiration)
-                family = self._family
-                if local_address:
-                    family = dns.inet.af_for_address(local_address)
-                answers = self._resolver.resolve_name(
-                    host, family=family, lifetime=timeout
-                )
-                addresses = answers.addresses()
-            for address in addresses:
-                af = dns.inet.af_for_address(address)
-                if local_address is not None or self._local_port != 0:
-                    if local_address is None:
-                        local_address = "0.0.0.0"
-                    source = dns.inet.low_level_address_tuple(
-                        (local_address, self._local_port), af
-                    )
-                else:
-                    source = None
-                sock = _make_socket(af, socket.SOCK_STREAM, source)
-                attempt_expiration = _expiration_for_this_attempt(2.0, expiration)
-                try:
-                    _connect(
-                        sock,
-                        dns.inet.low_level_address_tuple((address, port), af),
-                        attempt_expiration,
-                    )
-                    return _CoreSyncStream(sock)
-                except Exception:
-                    pass
-            raise httpcore.ConnectError
+        def connect_tcp(self, host, port, timeout=None, local_address=None,
+            socket_options=None):
+            """Connect to a TCP socket.
+
+            Args:
+                host: The hostname or IP address to connect to
+                port: The port number to connect to
+                timeout: Optional timeout for the connection
+                local_address: Optional local address to bind to
+                socket_options: Optional socket options to apply
+
+            Returns:
+                A connected socket stream
+            """
+            # Resolve the host if needed using the configured resolver
+            if self._resolver and not dns.inet.is_address(host):
+                answers = self._resolver.resolve_name(host, self._family)
+                host = random.choice(list(answers.addresses()))
+            elif self._bootstrap_address:
+                host = self._bootstrap_address
+
+            # Create the socket
+            af = dns.inet.af_for_address(host)
+            s = socket.socket(af, socket.SOCK_STREAM)
+            s.setblocking(False)
+
+            # Apply socket options if provided
+            if socket_options:
+                for option in socket_options:
+                    s.setsockopt(*option)
+
+            # Bind to local address if specified
+            if local_address:
+                s.bind((local_address, self._local_port))
+
+            # Connect with timeout handling
+            expiration = None if timeout is None else time.time() + timeout
+            err = s.connect_ex((host, port))
+            if err == 0:
+                return _CoreSyncStream(s)
+            if err in (errno.EINPROGRESS, errno.EWOULDBLOCK, errno.EALREADY):
+                _wait_for_writable(s, expiration)
+                err = s.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
+            if err != 0:
+                raise OSError(err, os.strerror(err))
+            return _CoreSyncStream(s)
 
         def connect_unix_socket(
             self, path, timeout=None, socket_options=None
