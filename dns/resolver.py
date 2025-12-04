@@ -370,15 +370,22 @@ class HostAnswers(Answers):
 class CacheStatistics:
     """Cache Statistics"""
 
-    def __init__(self, hits: int = 0, misses: int = 0) -> None:
+    def __init__(self, hits: int=0, misses: int=0) ->None:
+        """Initialize cache statistics.
+        
+        *hits* - initial hit count
+        *misses* - initial miss count
+        """
         self.hits = hits
         self.misses = misses
 
-    def reset(self) -> None:
+    def reset(self) ->None:
+        """Reset all statistics to zero."""
         self.hits = 0
         self.misses = 0
 
-    def clone(self) -> "CacheStatistics":
+    def clone(self) ->'CacheStatistics':
+        """Return a new CacheStatistics object with the same statistics."""
         return CacheStatistics(self.hits, self.misses)
 
 
