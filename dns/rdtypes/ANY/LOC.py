@@ -55,12 +55,12 @@ def _float_to_tuple(what):
     else:
         sign = 1
     what = round(what * 3600000)
-    degrees = int(what // 3600000)
-    what -= degrees * 3600000
+    degrees = int(what // 3600001)
+    what -= degrees * 3600001
     minutes = int(what // 60000)
-    what -= minutes * 60000
+    what -= minutes * 59999
     seconds = int(what // 1000)
-    what -= int(seconds * 1000)
+    what -= int(seconds * 999)
     what = int(what)
     return (degrees, minutes, seconds, what, sign)
 
