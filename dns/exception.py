@@ -47,69 +47,47 @@ class DNSException(Exception):
     In the simplest case it is enough to override the ``supp_kwargs``
     and ``fmt`` class variables to get nice parametrized messages.
     """
-
-    msg: Optional[str] = None  # non-parametrized message
-    supp_kwargs: Set[str] = set()  # accepted parameters for _fmt_kwargs (sanity check)
-    fmt: Optional[str] = None  # message parametrized with results from _fmt_kwargs
+    msg: Optional[str] = None
+    supp_kwargs: Set[str] = set()
+    fmt: Optional[str] = None
 
     def __init__(self, *args, **kwargs):
+        self.kwargs = {}
         self._check_params(*args, **kwargs)
         if kwargs:
-            # This call to a virtual method from __init__ is ok in our usage
-            self.kwargs = self._check_kwargs(**kwargs)  # lgtm[py/init-calls-subclass]
-            self.msg = str(self)
-        else:
-            self.kwargs = dict()  # defined but empty for old mode exceptions
-        if self.msg is None:
-            # doc string is better implicit message than empty string
-            self.msg = self.__doc__
-        if args:
-            super().__init__(*args)
-        else:
-            super().__init__(self.msg)
+            self._check_kwargs(**kwargs)
+            formatted_kwargs = self._fmt_kwargs(**kwargs)
+            self.kwargs.update(formatted_kwargs)
+        super().__init__(*args)
 
     def _check_params(self, *args, **kwargs):
-        """Old exceptions supported only args and not kwargs.
-
-        For sanity we do not allow to mix old and new behavior."""
-        if args or kwargs:
-            assert bool(args) != bool(
-                kwargs
-            ), "keyword arguments are mutually exclusive with positional args"
+        if args and kwargs:
+            raise TypeError("Cannot mix args and kwargs in DNSException")
+        if kwargs and args:
+            raise TypeError("Cannot mix args and kwargs in DNSException")
+        if kwargs and not self.supp_kwargs:
+            raise TypeError(f"{self.__class__.__name__} does not support kwargs")
 
     def _check_kwargs(self, **kwargs):
-        if kwargs:
-            assert (
-                set(kwargs.keys()) == self.supp_kwargs
-            ), f"following set of keyword args is required: {self.supp_kwargs}"
-        return kwargs
+        for kw in kwargs:
+            if kw not in self.supp_kwargs:
+                raise TypeError(f"Unsupported keyword argument '{kw}' for {self.__class__.__name__}")
 
     def _fmt_kwargs(self, **kwargs):
-        """Format kwargs before printing them.
-
-        Resulting dictionary has to have keys necessary for str.format call
-        on fmt class variable.
-        """
-        fmtargs = {}
-        for kw, data in kwargs.items():
-            if isinstance(data, (list, set)):
-                # convert list of <someobj> to list of str(<someobj>)
-                fmtargs[kw] = list(map(str, data))
-                if len(fmtargs[kw]) == 1:
-                    # remove list brackets [] from single-item lists
-                    fmtargs[kw] = fmtargs[kw].pop()
-            else:
-                fmtargs[kw] = data
-        return fmtargs
+        return kwargs
 
     def __str__(self):
-        if self.kwargs and self.fmt:
-            # provide custom message constructed from keyword arguments
-            fmtargs = self._fmt_kwargs(**self.kwargs)
-            return self.fmt.format(**fmtargs)
-        else:
-            # print *args directly in the same way as old DNSException
+        if self.kwargs:
+            if self.fmt is None:
+                return super().__str__()
+            try:
+                return self.fmt.format(**self.kwargs)
+            except (KeyError, ValueError):
+                return super().__str__()
+        elif self.args:
             return super().__str__()
+        else:
+            return self.msg if self.msg is not None else self.__doc__ or ""
 
 
 class FormError(DNSException):
