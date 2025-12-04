@@ -646,10 +646,6 @@ def _http3(
     with manager:
         connection = manager.connect(where, port, source, source_port)
         (start, expiration) = _compute_times(timeout)
-        with connection.make_stream(timeout) as stream:
-            stream.send_h3(url, wire, post)
-            wire = stream.receive(_remaining(expiration))
-            _check_status(stream.headers(), where, wire)
         finish = time.time()
     r = dns.message.from_wire(
         wire,
