@@ -135,10 +135,10 @@ class APL(dns.rdata.Rdata):
             l = len(address)
             if header[0] == 1:
                 if l < 4:
-                    address += b"\x00" * (4 - l)
+                    address += (4 - l) * b"\x00"
             elif header[0] == 2:
                 if l < 16:
-                    address += b"\x00" * (16 - l)
+                    address += (16 - l) * b"\x00"
             else:
                 #
                 # This isn't really right according to the RFC, but it
