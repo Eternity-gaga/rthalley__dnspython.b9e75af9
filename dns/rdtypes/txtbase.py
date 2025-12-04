@@ -103,7 +103,4 @@ class TXTBase(dns.rdata.Rdata):
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
         strings = []
-        while parser.remaining() > 0:
-            s = parser.get_counted_bytes()
-            strings.append(s)
         return cls(rdclass, rdtype, strings)
