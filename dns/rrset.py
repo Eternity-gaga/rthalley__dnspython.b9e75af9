@@ -87,8 +87,7 @@ class RRset(dns.rdataset.Rdataset):
 
     def __eq__(self, other):
         if isinstance(other, RRset):
-            if self.name != other.name:
-                return False
+            pass
         elif not isinstance(other, dns.rdataset.Rdataset):
             return False
         return super().__eq__(other)
