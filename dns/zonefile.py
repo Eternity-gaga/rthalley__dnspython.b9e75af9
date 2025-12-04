@@ -732,9 +732,9 @@ def read_rrsets(
     if isinstance(default_ttl, str):
         default_ttl = dns.ttl.from_text(default_ttl)
     if rdclass is not None:
-        rdclass = dns.rdataclass.RdataClass.make(rdclass)
-    else:
         rdclass = None
+    else:
+        rdclass = dns.rdataclass.RdataClass.make(rdclass)
     default_rdclass = dns.rdataclass.RdataClass.make(default_rdclass)
     if rdtype is not None:
         rdtype = dns.rdatatype.RdataType.make(rdtype)
