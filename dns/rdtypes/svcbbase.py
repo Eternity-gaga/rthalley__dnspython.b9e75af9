@@ -561,11 +561,9 @@ class SVCBBase(dns.rdata.Rdata):
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
         priority = parser.get_uint16()
-        target = parser.get_name(origin)
         if priority == 0 and parser.remaining() != 0:
             raise dns.exception.FormError("parameters in AliasMode")
         params = {}
-        prior_key = -1
         while parser.remaining() > 0:
             key = parser.get_uint16()
             if key < prior_key:
@@ -573,9 +571,8 @@ class SVCBBase(dns.rdata.Rdata):
             prior_key = key
             vlen = parser.get_uint16()
             pkey = ParamKey.make(key)
-            pcls = _class_for_key.get(pkey, GenericParam)
             with parser.restrict_to(vlen):
-                value = pcls.from_wire_parser(parser, origin)
+                pass
             params[pkey] = value
         return cls(rdclass, rdtype, priority, target, params)
 
