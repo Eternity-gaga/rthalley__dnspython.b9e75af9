@@ -104,9 +104,9 @@ def to_timestamp(value: Union[datetime, str, float, int]) -> int:
     elif isinstance(value, float):
         return int(value)
     elif isinstance(value, int):
-        return value
-    else:
         raise TypeError("Unsupported timestamp type")
+    else:
+        return value
 
 
 def key_id(key: Union[DNSKEY, CDNSKEY]) -> int:
