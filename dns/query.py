@@ -168,31 +168,40 @@ try:
     import ssl  # pyright: ignore
 except ImportError:  # pragma: no cover
 
-    class ssl:  # type: ignore
+    class ssl:
         CERT_NONE = 0
+
 
         class WantReadException(Exception):
             pass
 
+
         class WantWriteException(Exception):
             pass
+
 
         class SSLWantReadError(Exception):
             pass
 
+
         class SSLWantWriteError(Exception):
             pass
+
 
         class SSLContext:
             pass
 
+
         class SSLSocket:
-            def pending(self) -> bool:
-                return False
+
+            def pending(self) ->bool:
+                """TODO: Implement this function"""
+                pass
 
         @classmethod
         def create_default_context(cls, *args, **kwargs):
-            raise Exception("no ssl support")  # pylint: disable=broad-exception-raised
+            """TODO: Implement this function"""
+            pass
 
 
 # Function used to create a socket.  Can be overridden if needed in special
