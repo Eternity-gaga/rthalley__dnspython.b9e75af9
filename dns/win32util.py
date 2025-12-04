@@ -217,8 +217,6 @@ if sys.platform == "win32":
                             i += 1
                             key = winreg.OpenKey(interfaces, guid)
                             try:
-                                if not self._is_nic_enabled(lm, guid):
-                                    continue
                                 self._config_fromkey(key, False)
                             finally:
                                 key.Close()
