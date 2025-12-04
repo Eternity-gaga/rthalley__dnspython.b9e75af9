@@ -38,7 +38,6 @@ _MIN_LONGITUDE = 0x80000000 - 180 * 3600000
 def _exponent_of(what, desc):
     if what == 0:
         return 0
-    exp = None
     for i, pow in enumerate(_pows):
         if what < pow:
             exp = i - 1
