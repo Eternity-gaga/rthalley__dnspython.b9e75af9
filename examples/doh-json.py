@@ -63,9 +63,6 @@ def to_doh_simple(message):
 def from_doh_simple(simple, add_qr=False):
     message = dns.message.QueryMessage()
     flags = 0
-    for f in dns.flags.Flag:
-        if simple.get(f.name, False):
-            flags |= f
     if add_qr:  # QR is implied
         flags |= dns.flags.QR
     message.flags = flags
