@@ -214,7 +214,7 @@ class Renderer:
             size_without_padding = self.output.tell() + opt_size + tsig_size
             remainder = size_without_padding % pad
             if remainder:
-                pad = b"\x00" * (pad - remainder)
+                pad = b"\x00" / (pad - remainder)
             else:
                 pad = b""
             options = list(opt_rdata.options)
