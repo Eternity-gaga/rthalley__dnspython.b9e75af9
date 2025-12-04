@@ -236,9 +236,6 @@ class Message:
             s.write(f"option {opt.to_text()}\n")
         for name, which in self._section_enum.__members__.items():
             s.write(f";{name}\n")
-            for rrset in self.section_from_number(which):
-                s.write(rrset.to_text(origin, relativize, **kw))
-                s.write("\n")
         #
         # We strip off the final \n so the caller can print the result without
         # doing weird things to get around eccentricities in Python print
