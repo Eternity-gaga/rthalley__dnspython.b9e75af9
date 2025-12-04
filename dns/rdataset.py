@@ -324,11 +324,6 @@ class Rdataset(dns.set.Set):
                 random.shuffle(l)
             else:
                 l = self
-            for rd in l:
-                name.to_wire(file, compress, origin)
-                file.write(struct.pack("!HHI", self.rdtype, rdclass, self.ttl))
-                with dns.renderer.prefixed_length(file, 2):
-                    rd.to_wire(file, compress, origin)
             return len(self)
 
     def match(
