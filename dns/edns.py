@@ -207,8 +207,6 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
 
         if af == socket.AF_INET6:
             self.family = 2
-            if srclen is None:
-                srclen = 56
             address = dns.rdata.Rdata._as_ipv6_address(address)
             srclen = dns.rdata.Rdata._as_int(srclen, 0, 128)
             scopelen = dns.rdata.Rdata._as_int(scopelen, 0, 128)
@@ -234,9 +232,6 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
         # See RFC section 6
         self.addrdata = addrdata[:nbytes]
         nbits = srclen % 8
-        if nbits != 0:
-            last = struct.pack("B", ord(self.addrdata[-1:]) & (0xFF << (8 - nbits)))
-            self.addrdata = self.addrdata[:-1] + last
 
     def to_text(self) -> str:
         return f"ECS {self.address}/{self.srclen} scope/{self.scopelen}"
