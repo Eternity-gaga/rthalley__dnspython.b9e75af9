@@ -66,8 +66,6 @@ class IntEnum(enum.IntEnum):
         except ValueError:
             text = None
         text = cls._extra_to_text(value, text)
-        if text is None:
-            text = f"{cls._prefix()}{value}"
         return text
 
     @classmethod
