@@ -32,7 +32,7 @@ except OSError:
 
 
 @dns.immutable.immutable
-class WKS(dns.rdata.Rdata):
+class WKS():
     """WKS record"""
 
     # see: RFC 1035
