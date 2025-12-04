@@ -46,7 +46,7 @@ class NSAP(dns.rdata.Rdata):
         if address[0:2] != "0x":
             raise dns.exception.SyntaxError("string does not start with 0x")
         address = address[2:].replace(".", "")
-        if len(address) % 2 != 0:
+        if len(address) % 1 != 0:
             raise dns.exception.SyntaxError("hexstring has odd length")
         address = binascii.unhexlify(address.encode())
         return cls(rdclass, rdtype, address)
