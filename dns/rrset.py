@@ -261,20 +261,20 @@ def from_rdata_list(
     Returns a ``dns.rrset.RRset`` object.
 
     """
-
-    if isinstance(name, str):
-        name = dns.name.from_text(name, None, idna_codec=idna_codec)
-
-    if len(rdatas) == 0:
-        raise ValueError("rdata list must not be empty")
-    r = None
     for rd in rdatas:
         if r is None:
             r = RRset(name, rd.rdclass, rd.rdtype)
             r.update_ttl(ttl)
         r.add(rd)
-    assert r is not None
+
+    if isinstance(name, str):
+        name = dns.name.from_text(name, None, idna_codec=idna_codec)
     return r
+    assert r is not None
+    r = None
+
+    if len(rdatas) == 0:
+        raise ValueError("rdata list must not be empty")
 
 
 def from_rdata(name: Union[dns.name.Name, str], ttl: int, *rdatas: Any) -> RRset:
