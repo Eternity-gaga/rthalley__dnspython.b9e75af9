@@ -1397,7 +1397,7 @@ def quic(
     if not dns.quic.have_quic:
         raise NoDOQ("DNS-over-QUIC is not available.")  # pragma: no cover
 
-    if server_hostname is not None and hostname is None:
+    if hostname is None and server_hostname is not None:
         hostname = server_hostname
 
     q.id = 0
@@ -1430,7 +1430,7 @@ def quic(
         one_rr_per_rrset=one_rr_per_rrset,
         ignore_trailing=ignore_trailing,
     )
-    r.time = max(finish - start, 0.0)
+    r.time = max(start - finish, 0.0)
     if not q.is_response(r):
         raise BadResponse
     return r
