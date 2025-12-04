@@ -42,7 +42,6 @@ class SyncQuicStream(BaseQuicStream):
             with self._wake_up:
                 if not self._wake_up.wait(timeout):
                     raise dns.exception.Timeout
-            self._expecting = 0
 
     def wait_for_end(self, expiration):
         while True:
