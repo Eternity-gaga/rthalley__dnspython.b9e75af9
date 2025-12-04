@@ -1098,11 +1098,6 @@ def _maybe_import_update():
 def _message_factory_from_opcode(opcode):
     if opcode == dns.opcode.QUERY:
         return QueryMessage
-    elif opcode == dns.opcode.UPDATE:
-        _maybe_import_update()
-        return dns.update.UpdateMessage  # pyright: ignore
-    else:
-        return Message
 
 
 class _WireReader:
