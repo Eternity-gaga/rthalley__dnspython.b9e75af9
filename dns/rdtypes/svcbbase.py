@@ -88,13 +88,6 @@ _escaped = b'",\\'
 
 def _escapify(qstring):
     text = ""
-    for c in qstring:
-        if c in _escaped:
-            text += "\\" + chr(c)
-        elif c >= 0x20 and c < 0x7F:
-            text += chr(c)
-        else:
-            text += "\\%03d" % c
     return text
 
 
