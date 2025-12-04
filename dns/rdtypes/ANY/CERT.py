@@ -52,7 +52,6 @@ _ctype_by_name = {
 
 
 def _ctype_from_text(what):
-    v = _ctype_by_name.get(what)
     if v is not None:
         return v
     return int(what)

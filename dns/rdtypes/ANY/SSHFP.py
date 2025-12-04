@@ -38,15 +38,21 @@ class SSHFP(dns.rdata.Rdata):
         self.fingerprint = self._as_bytes(fingerprint, True)
 
     def to_text(self, origin=None, relativize=True, **kw):
-        kw = kw.copy()
-        chunksize = kw.pop("chunksize", 128)
-        return "%d %d %s" % (
-            self.algorithm,
-            self.fp_type,
-            dns.rdata._hexify(
-                self.fingerprint, chunksize=chunksize, **kw  # pyright: ignore
-            ),
-        )
+        """Convert the SSHFP record to text format.
+
+        The text format consists of the algorithm number, fingerprint type,
+        and hexadecimal fingerprint separated by spaces.
+
+        Args:
+            origin: Not used for SSHFP records
+            relativize: Not used for SSHFP records
+            **kw: Additional keyword arguments (ignored)
+
+        Returns:
+            str: The text representation of the SSHFP record
+        """
+        fingerprint = binascii.hexlify(self.fingerprint).decode('ascii')
+        return "%d %d %s" % (self.algorithm, self.fp_type, fingerprint)
 
     @classmethod
     def from_text(
