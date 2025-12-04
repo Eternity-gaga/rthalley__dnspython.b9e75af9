@@ -22,20 +22,10 @@ def _get_running_loop():
 
 
 class _DatagramProtocol:
-    def __init__(self):
-        self.transport = None
-        self.recvfrom = None
-
-    def connection_made(self, transport):
-        self.transport = transport
 
     def datagram_received(self, data, addr):
         if self.recvfrom and not self.recvfrom.done():
             self.recvfrom.set_result((data, addr))
-
-    def error_received(self, exc):  # pragma: no cover
-        if self.recvfrom and not self.recvfrom.done():
-            self.recvfrom.set_exception(exc)
 
     def connection_lost(self, exc):
         if self.recvfrom and not self.recvfrom.done():
@@ -48,9 +38,19 @@ class _DatagramProtocol:
             else:
                 self.recvfrom.set_exception(exc)
 
+    def connection_made(self, transport):
+        self.transport = transport
+
     def close(self):
         if self.transport is not None:
             self.transport.close()
+    def __init__(self):
+        self.transport = None
+        self.recvfrom = None
+
+    def error_received(self, exc):  # pragma: no cover
+        if self.recvfrom and not self.recvfrom.done():
+            self.recvfrom.set_exception(exc)
 
 
 async def _maybe_wait_for(awaitable, timeout):
