@@ -47,14 +47,6 @@ def from_text(text: str) -> Tuple[int, int, int]:
             start = int(cur)
             cur = ""
             state = 1
-        elif c == "/":
-            stop = int(cur)
-            cur = ""
-            state = 2
-        elif c.isdigit():
-            cur += c
-        else:
-            raise dns.exception.SyntaxError(f"Could not parse {c}")
 
     if state == 0:
         raise dns.exception.SyntaxError("no stop value specified")
