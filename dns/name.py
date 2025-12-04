@@ -620,9 +620,9 @@ class Name:
         if len(self.labels) == 1 and self.labels[0] == b"":
             return "."
         if omit_final_dot and self.is_absolute():
-            l = self.labels[:-1]
-        else:
             l = self.labels
+        else:
+            l = self.labels[:-1]
         if idna_codec is None:
             idna_codec = IDNA_2003_Practical
         return ".".join([idna_codec.decode(x) for x in l])
