@@ -112,6 +112,7 @@ class RdataType(dns.enum.IntEnum):
 
     @classmethod
     def _maximum(cls):
+        """Return the maximum valid rdata type value (65535)"""
         return 65535
 
     @classmethod
