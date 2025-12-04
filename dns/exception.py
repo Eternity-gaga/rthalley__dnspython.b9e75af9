@@ -52,31 +52,6 @@ class DNSException(Exception):
     supp_kwargs: Set[str] = set()  # accepted parameters for _fmt_kwargs (sanity check)
     fmt: Optional[str] = None  # message parametrized with results from _fmt_kwargs
 
-    def __init__(self, *args, **kwargs):
-        self._check_params(*args, **kwargs)
-        if kwargs:
-            # This call to a virtual method from __init__ is ok in our usage
-            self.kwargs = self._check_kwargs(**kwargs)  # lgtm[py/init-calls-subclass]
-            self.msg = str(self)
-        else:
-            self.kwargs = dict()  # defined but empty for old mode exceptions
-        if self.msg is None:
-            # doc string is better implicit message than empty string
-            self.msg = self.__doc__
-        if args:
-            super().__init__(*args)
-        else:
-            super().__init__(self.msg)
-
-    def _check_params(self, *args, **kwargs):
-        """Old exceptions supported only args and not kwargs.
-
-        For sanity we do not allow to mix old and new behavior."""
-        if args or kwargs:
-            assert bool(args) != bool(
-                kwargs
-            ), "keyword arguments are mutually exclusive with positional args"
-
     def _check_kwargs(self, **kwargs):
         if kwargs:
             assert (
@@ -110,6 +85,31 @@ class DNSException(Exception):
         else:
             # print *args directly in the same way as old DNSException
             return super().__str__()
+
+    def _check_params(self, *args, **kwargs):
+        """Old exceptions supported only args and not kwargs.
+
+        For sanity we do not allow to mix old and new behavior."""
+        if args or kwargs:
+            assert bool(args) != bool(
+                kwargs
+            ), "keyword arguments are mutually exclusive with positional args"
+
+    def __init__(self, *args, **kwargs):
+        self._check_params(*args, **kwargs)
+        if kwargs:
+            # This call to a virtual method from __init__ is ok in our usage
+            self.kwargs = self._check_kwargs(**kwargs)  # lgtm[py/init-calls-subclass]
+            self.msg = str(self)
+        else:
+            self.kwargs = dict()  # defined but empty for old mode exceptions
+        if self.msg is None:
+            # doc string is better implicit message than empty string
+            self.msg = self.__doc__
+        if args:
+            super().__init__(*args)
+        else:
+            super().__init__(self.msg)
 
 
 class FormError(DNSException):
