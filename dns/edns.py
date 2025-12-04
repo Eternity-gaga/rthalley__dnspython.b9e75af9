@@ -296,10 +296,14 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
             )
         return ECSOption(address, srclen, scope)
 
-    def to_wire(self, file: Optional[Any] = None) -> Optional[bytes]:
-        value = (
-            struct.pack("!HBB", self.family, self.srclen, self.scopelen) + self.addrdata
-        )
+    def to_wire(self, file: Optional[Any]=None) ->Optional[bytes]:
+        """Convert an ECS option to wire format.
+
+        Returns a ``bytes`` or ``None``.
+
+        """
+        value = struct.pack("!HBB", self.family, self.srclen, self.scopelen)
+        value += self.addrdata
         if file:
             file.write(value)
             return None
