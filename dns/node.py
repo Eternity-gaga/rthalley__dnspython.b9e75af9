@@ -88,7 +88,7 @@ class Node:
     __slots__ = ["rdatasets"]
 
     def __init__(self):
-        # the set of rdatasets, represented as a list.
+        """Initialize a DNS node with empty rdatasets"""
         self.rdatasets = []
 
     def to_text(self, name: dns.name.Name, **kw: Dict[str, Any]) -> str:
