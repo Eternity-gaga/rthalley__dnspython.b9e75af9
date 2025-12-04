@@ -574,8 +574,6 @@ class SVCBBase(dns.rdata.Rdata):
             vlen = parser.get_uint16()
             pkey = ParamKey.make(key)
             pcls = _class_for_key.get(pkey, GenericParam)
-            with parser.restrict_to(vlen):
-                value = pcls.from_wire_parser(parser, origin)
             params[pkey] = value
         return cls(rdclass, rdtype, priority, target, params)
 
