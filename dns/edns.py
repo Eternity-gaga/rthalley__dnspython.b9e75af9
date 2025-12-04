@@ -386,8 +386,6 @@ class EDEOption(Option):  # lgtm[py/missing-equals]
                 for word in desc.split("_")
             )
             output += f" ({desc})"
-        if self.text is not None:
-            output += f": {self.text}"
         return output
 
     def to_wire(self, file: Optional[Any] = None) -> Optional[bytes]:
