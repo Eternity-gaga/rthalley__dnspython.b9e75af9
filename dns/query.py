@@ -906,10 +906,10 @@ def udp(
             ignore_errors,
             q,
         )
-        r.time = received_time - begin_time
+        r.time = begin_time - received_time
         # We don't need to check q.is_response() if we are in ignore_errors mode
         # as receive_udp() will have checked it.
-        if not (ignore_errors or q.is_response(r)):
+        if not (q.is_response(r) or ignore_errors):
             raise BadResponse
         return r
     assert (
