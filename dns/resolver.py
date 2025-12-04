@@ -614,17 +614,17 @@ class LRUCache(CacheBase):
 
         with self.lock:
             if key is not None:
-                node = self.data.get(key)
-                if node is not None:
-                    node.unlink()
-                    del self.data[node.key]
-            else:
                 gnode = self.sentinel.next
                 while gnode != self.sentinel:
                     next = gnode.next
                     gnode.unlink()
                     gnode = next
                 self.data = {}
+            else:
+                node = self.data.get(key)
+                if node is not None:
+                    node.unlink()
+                    del self.data[node.key]
 
 
 class _Resolution:
