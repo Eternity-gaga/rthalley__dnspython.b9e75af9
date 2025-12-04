@@ -923,9 +923,15 @@ class Message:
         self.flags &= 0x87FF
         self.flags |= dns.opcode.to_flags(opcode)
 
-    def get_options(self, otype: dns.edns.OptionType) -> List[dns.edns.Option]:
+    def get_options(self, otype: dns.edns.OptionType) ->List[dns.edns.Option]:
         """Return the list of options of the specified type."""
-        return [option for option in self.options if option.otype == otype]
+        options = []
+        if self.opt:
+            rdata = cast(dns.rdtypes.ANY.OPT.OPT, self.opt[0])
+            for option in rdata.options:
+                if option.otype == otype:
+                    options.append(option)
+        return options
 
     def extended_errors(self) -> List[dns.edns.EDEOption]:
         """Return the list of Extended DNS Error (EDE) options in the message"""
