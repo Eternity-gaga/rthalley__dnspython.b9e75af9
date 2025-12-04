@@ -454,9 +454,6 @@ class Zone(dns.transaction.TransactionManager):
 
         *replacement*, a ``dns.rdataset.Rdataset``, the replacement rdataset.
         """
-
-        if replacement.rdclass != self.rdclass:
-            raise ValueError("replacement.rdclass != zone.rdclass")
         node = self.find_node(name, True)
         node.replace_rdataset(replacement)
 
