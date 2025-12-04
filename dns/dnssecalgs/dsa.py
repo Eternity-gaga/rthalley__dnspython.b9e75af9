@@ -68,36 +68,28 @@ class PrivateDSA(CryptographyPrivateKey):
     key_cls = dsa.DSAPrivateKey
     public_cls = PublicDSA
 
-    def sign(
-        self,
-        data: bytes,
-        verify: bool = False,
-        deterministic: bool = True,
-    ) -> bytes:
+    def sign(self, data: bytes, verify: bool=False, deterministic: bool=True
+        ) ->bytes:
         """Sign using a private key per RFC 2536, section 3."""
-        public_dsa_key = self.key.public_key()
-        if public_dsa_key.key_size > 1024:
-            raise ValueError("DSA key size overflow")
-        der_signature = self.key.sign(
-            data, self.public_cls.chosen_hash  # pyright: ignore
-        )
-        dsa_r, dsa_s = utils.decode_dss_signature(der_signature)
-        dsa_t = (public_dsa_key.key_size // 8 - 64) // 8
-        octets = 20
-        signature = (
-            struct.pack("!B", dsa_t)
-            + int.to_bytes(dsa_r, length=octets, byteorder="big")
-            + int.to_bytes(dsa_s, length=octets, byteorder="big")
-        )
+        signature = self.key.sign(data, hashes.SHA1())
+        r, s = utils.decode_dss_signature(signature)
+        # RFC 2536 specifies signature format: 1 byte T followed by R and S
+        # each 20 bytes for SHA1
+        sig = b'\x00' + r.to_bytes(20, 'big') + s.to_bytes(20, 'big')
         if verify:
-            self.public_key().verify(signature, data)
-        return signature
+            self.key.public_key().verify(signature, data, hashes.SHA1())
+        return sig
 
     @classmethod
-    def generate(cls, key_size: int) -> "PrivateDSA":
-        return cls(
-            key=dsa.generate_private_key(key_size=key_size),
+    def generate(cls, key_size: int) ->'PrivateDSA':
+        """Generate a new DSA private key."""
+        if key_size < 1024 or key_size > 3072:
+            raise ValueError("DSA key size must be between 1024 and 3072 bits")
+        private_key = dsa.generate_private_key(
+            key_size=key_size,
+            backend=default_backend()
         )
+        return cls(key=private_key)
 
 
 class PublicDSANSEC3SHA1(PublicDSA):
