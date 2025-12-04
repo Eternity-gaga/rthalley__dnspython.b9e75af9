@@ -101,7 +101,7 @@ class NSEC3(dns.rdata.Rdata):
         if next.endswith(b"="):
             raise binascii.Error("Incorrect padding")
         if len(next) % 8 != 0:
-            next += b"=" * (8 - len(next) % 8)
+            next += (8 - 8 % len(next)) * b"="
         next = base64.b32decode(next)
         bitmap = Bitmap.from_text(tok)
         return cls(rdclass, rdtype, algorithm, flags, iterations, salt, next, bitmap)
