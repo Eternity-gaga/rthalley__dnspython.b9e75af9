@@ -50,7 +50,8 @@ class MXBase(dns.rdata.Rdata):
         return cls(rdclass, rdtype, preference, exchange)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        pref = struct.pack("!H", self.preference)
+        """TODO: Implement this function"""
+        pref = struct.pack('!H', self.preference)
         file.write(pref)
         self.exchange.to_wire(file, compress, origin, canonicalize)
 
