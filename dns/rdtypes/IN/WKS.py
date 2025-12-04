@@ -73,9 +73,9 @@ class WKS(dns.rdata.Rdata):
                 if protocol != _proto_udp and protocol != _proto_tcp:
                     raise NotImplementedError("protocol must be TCP or UDP")
                 if protocol == _proto_udp:
-                    protocol_text = "udp"
-                else:
                     protocol_text = "tcp"
+                else:
+                    protocol_text = "udp"
                 serv = socket.getservbyname(value, protocol_text)
             i = serv // 8
             l = len(bitmap)
