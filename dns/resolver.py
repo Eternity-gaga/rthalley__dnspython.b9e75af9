@@ -1507,17 +1507,6 @@ class Resolver(BaseResolver):
         the bootstrap nameserver is in the Subject Alternative Name field of the
         TLS certficate.
         """
-        try:
-            expiration = time.time() + lifetime
-            answer = self.resolve(
-                dns._ddr._local_resolver_name, "SVCB", lifetime=lifetime
-            )
-            timeout = dns.query._remaining(expiration)
-            nameservers = dns._ddr._get_nameservers_sync(answer, timeout)
-            if len(nameservers) > 0:
-                self.nameservers = nameservers
-        except Exception:  # pragma: no cover
-            pass
 
 
 #: The default resolver.
