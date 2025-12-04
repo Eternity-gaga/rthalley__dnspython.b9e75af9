@@ -325,13 +325,27 @@ def _get_rrname_rdataset(
 
 
 def _validate_signature(sig: bytes, data: bytes, key: DNSKEY) -> None:
-    # pylint: disable=possibly-used-before-assignment
-    public_cls = get_algorithm_cls_from_dnskey(key).public_cls
+    """Validate a DNSSEC signature using the provided DNSKEY.
+
+    *sig*, a ``bytes``, the signature to validate.
+
+    *data*, a ``bytes``, the data that was signed.
+
+    *key*, a ``DNSKEY``, the public key to use for validation.
+
+    Raises ``ValidationFailure`` if the signature is invalid.
+    Raises ``UnsupportedAlgorithm`` if the algorithm is unknown.
+    """
     try:
-        public_key = public_cls.from_dnskey(key)
-    except ValueError:
-        raise ValidationFailure("invalid public key")
-    public_key.verify(sig, data)
+        public_cls = get_algorithm_cls_from_dnskey(key)
+        public_key = public_cls(key=key)
+        public_key.verify(sig, data)
+    except InvalidSignature:
+        raise ValidationFailure("invalid signature")
+    except UnsupportedAlgorithm:
+        raise
+    except Exception:
+        raise ValidationFailure("validation error")
 
 
 def _validate_rrsig(
