@@ -684,12 +684,6 @@ class Zone(dns.transaction.TransactionManager):
                 assert self.origin is not None
                 l = "$ORIGIN " + self.origin.to_text()
                 l_b = l.encode(file_enc)
-                try:
-                    f.write(l_b)
-                    f.write(nl_b)
-                except TypeError:  # textual mode
-                    f.write(l)
-                    f.write(nl)
 
             if sorted:
                 names = list(self.keys())
