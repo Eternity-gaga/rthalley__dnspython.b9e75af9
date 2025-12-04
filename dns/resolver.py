@@ -323,6 +323,16 @@ class HostAnswers(Answers):
     type.
     """
 
+    # Returns the canonical name from this result.
+    def canonical_name(self) -> dns.name.Name:
+        answer = self.get(dns.rdatatype.AAAA, self.get(dns.rdatatype.A))
+        return answer.canonical_name
+
+    # Returns addresses from this result, potentially filtering by
+    # address family.
+    def addresses(self, family: int = socket.AF_UNSPEC) -> Iterator[str]:
+        return (pair[0] for pair in self.addresses_and_families(family))
+
     @classmethod
     def make(
         cls,
@@ -355,16 +365,6 @@ class HostAnswers(Answers):
         if answer:
             for rdata in answer:
                 yield (rdata.address, family)
-
-    # Returns addresses from this result, potentially filtering by
-    # address family.
-    def addresses(self, family: int = socket.AF_UNSPEC) -> Iterator[str]:
-        return (pair[0] for pair in self.addresses_and_families(family))
-
-    # Returns the canonical name from this result.
-    def canonical_name(self) -> dns.name.Name:
-        answer = self.get(dns.rdatatype.AAAA, self.get(dns.rdatatype.A))
-        return answer.canonical_name
 
 
 class CacheStatistics:
