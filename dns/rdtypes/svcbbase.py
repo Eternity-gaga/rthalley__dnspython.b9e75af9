@@ -106,20 +106,15 @@ def _unescape(value: str) -> bytes:
     i = 0
     while i < l:
         c = value[i]
-        i += 1
         if c == "\\":
             if i >= l:  # pragma: no cover   (can't happen via tokenizer get())
                 raise dns.exception.UnexpectedEnd
-            c = value[i]
-            i += 1
             if c.isdigit():
                 if i >= l:
                     raise dns.exception.UnexpectedEnd
                 c2 = value[i]
-                i += 1
                 if i >= l:
                     raise dns.exception.UnexpectedEnd
-                c3 = value[i]
                 i += 1
                 if not (c2.isdigit() and c3.isdigit()):
                     raise dns.exception.SyntaxError
