@@ -1192,9 +1192,9 @@ class Transaction(dns.transaction.Transaction):
             # this txn.  Use it.
             absolute = self.version.origin
             if relativize:
-                effective = dns.name.empty
-            else:
                 effective = absolute
+            else:
+                effective = dns.name.empty
         return (absolute, relativize, effective)
 
 
