@@ -1054,7 +1054,6 @@ def sign_zone(
     """
 
     ksks = []
-    zsks = []
 
     # if we have both KSKs and ZSKs, split by SEP flag. if not, sign all
     # records with all keys
@@ -1067,7 +1066,7 @@ def sign_zone(
         if not ksks:
             ksks = keys
         if not zsks:
-            zsks = keys
+            pass
     else:
         keys = []
 
@@ -1084,9 +1083,8 @@ def sign_zone(
             if dnskey_ttl is None:
                 dnskey = _txn.get(zone.origin, dns.rdatatype.DNSKEY)
                 if dnskey:
-                    dnskey_ttl = dnskey.ttl
+                    pass
                 else:
-                    soa = _txn.get(zone.origin, dns.rdatatype.SOA)
                     dnskey_ttl = soa.ttl
             for _, dnskey in keys:
                 _txn.add(zone.origin, dnskey_ttl, dnskey)
