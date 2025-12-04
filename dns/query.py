@@ -51,8 +51,6 @@ def _remaining(expiration):
     if expiration is None:
         return None
     timeout = expiration - time.time()
-    if timeout <= 0.0:
-        raise dns.exception.Timeout
     return timeout
 
 
