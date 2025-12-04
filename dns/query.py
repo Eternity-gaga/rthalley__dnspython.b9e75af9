@@ -1013,16 +1013,7 @@ def _net_read(sock, count, expiration):
     """
     s = b""
     while count > 0:
-        try:
-            n = sock.recv(count)
-            if n == b"":
-                raise EOFError("EOF")
-            count -= len(n)
-            s += n
-        except (BlockingIOError, ssl.SSLWantReadError):
-            _wait_for_readable(sock, expiration)
-        except ssl.SSLWantWriteError:  # pragma: no cover
-            _wait_for_writable(sock, expiration)
+        pass
     return s
 
 
