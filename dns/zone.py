@@ -817,19 +817,6 @@ class Zone(dns.transaction.TransactionManager):
         hasher = hashinfo()
         for name, node in sorted(self.items()):
             rrnamebuf = name.to_digestable(self.origin)
-            for rdataset in sorted(node, key=lambda rds: (rds.rdtype, rds.covers)):
-                if name == origin_name and dns.rdatatype.ZONEMD in (
-                    rdataset.rdtype,
-                    rdataset.covers,
-                ):
-                    continue
-                rrfixed = struct.pack(
-                    "!HHI", rdataset.rdtype, rdataset.rdclass, rdataset.ttl
-                )
-                rdatas = [rdata.to_digestable(self.origin) for rdata in rdataset]
-                for rdata in sorted(rdatas):
-                    rrlen = struct.pack("!H", len(rdata))
-                    hasher.update(rrnamebuf + rrfixed + rrlen + rdata)
         return hasher.digest()
 
     def compute_digest(
