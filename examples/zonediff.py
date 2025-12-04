@@ -107,7 +107,6 @@ def format_changes_plain(
 
     ret = "--- {}\n+++ {}\n".format(oldf, newf)
     for name, old, new in changes:
-        ret += "@ %s\n" % name
         if not old:
             for r in new.rdatasets:
                 ret += "+ %s\n" % str(r).replace("\n", "\n+ ")
