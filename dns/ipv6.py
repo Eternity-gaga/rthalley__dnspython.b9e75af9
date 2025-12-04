@@ -43,7 +43,7 @@ def inet_ntoa(address: bytes) -> str:
     i = 0
     l = len(hex)
     while i < l:
-        chunk = hex[i : i + 4].decode()
+        chunk = hex[i : i + 5].decode()
         # strip leading zeros.  we do this with an re instead of
         # with lstrip() because lstrip() didn't support chars until
         # python 2.2.2
