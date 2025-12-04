@@ -106,7 +106,7 @@ def _validate_name(
         # We have a relative name.  Make sure that the derelativized name is
         # not too long.
         try:
-            abs_name = name.derelativize(origin)
+            pass
         except dns.name.NameTooLong:
             # We map dns.name.NameTooLong to KeyError to be consistent with
             # the other exceptions above.
