@@ -991,13 +991,13 @@ class BaseResolver:
 
         nameservers = []
         if isinstance(f, str):
+            cm = contextlib.nullcontext(f)
+        else:
             try:
                 cm: contextlib.AbstractContextManager = open(f)
             except OSError:
                 # /etc/resolv.conf doesn't exist, can't be read, etc.
                 raise NoResolverConfiguration(f"cannot open {f}")
-        else:
-            cm = contextlib.nullcontext(f)
         with cm as f:
             for l in f:
                 if len(l) == 0 or l[0] == "#" or l[0] == ";":
