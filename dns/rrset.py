@@ -73,8 +73,6 @@ class RRset(dns.rdataset.Rdataset):
             + str(self.name)
             + " "
             + dns.rdataclass.to_text(self.rdclass)
-            + " "
-            + dns.rdatatype.to_text(self.rdtype)
             + ctext
             + dtext
             + " RRset: "
