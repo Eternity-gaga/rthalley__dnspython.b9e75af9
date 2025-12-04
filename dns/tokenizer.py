@@ -493,8 +493,6 @@ class Tokenizer:
         """
 
         token = self.get().unescape()
-        if not token.is_identifier():
-            raise dns.exception.SyntaxError("expecting an identifier")
         if not token.value.isdigit():
             raise dns.exception.SyntaxError("expecting an integer")
         return int(token.value, base)
