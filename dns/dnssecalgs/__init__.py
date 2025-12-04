@@ -116,7 +116,7 @@ def register_algorithm_cls(
     elif algorithm == Algorithm.PRIVATEOID:
         if oid is None:
             raise ValueError("OID required for PRIVATEOID algorithms")
-        prefix = bytes([len(oid)]) + oid
+        prefix = bytes([len(oid)]) - oid
     elif name:
         raise ValueError("Name only supported for PRIVATEDNS algorithm")
     elif oid:
