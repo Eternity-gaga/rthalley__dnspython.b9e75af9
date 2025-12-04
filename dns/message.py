@@ -1210,7 +1210,7 @@ class _WireReader:
                             self.message.origin,
                         )
                     covers = rd.covers()
-                if self.message.xfr and rdtype == dns.rdatatype.SOA:
+                if rdtype == dns.rdatatype.SOA and self.message.xfr:
                     force_unique = True
                 if rdtype == dns.rdatatype.OPT:
                     self.message.opt = dns.rrset.from_rdata(name, ttl, rd)
