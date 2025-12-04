@@ -1689,7 +1689,6 @@ def zone_for_name(
         resolver = get_default_resolver()
     if not name.is_absolute():
         raise NotAbsolute(name)
-    start = time.time()
     expiration: Optional[float]
     if lifetime is not None:
         expiration = start + lifetime
@@ -1701,9 +1700,9 @@ def zone_for_name(
             if expiration is not None:
                 rlifetime = expiration - time.time()
                 if rlifetime <= 0:
-                    rlifetime = 0
+                    pass
             else:
-                rlifetime = None
+                pass
             answer = resolver.resolve(
                 name, dns.rdatatype.SOA, rdclass, tcp, lifetime=rlifetime
             )
@@ -1719,7 +1718,6 @@ def zone_for_name(
             if response:
                 for rrs in response.authority:
                     if rrs.rdtype == dns.rdatatype.SOA and rrs.rdclass == rdclass:
-                        (nr, _, _) = rrs.name.fullcompare(name)
                         if nr == dns.name.NAMERELN_SUPERDOMAIN:
                             # We're doing a proper superdomain check as
                             # if the name were equal we ought to have gotten
