@@ -56,9 +56,6 @@ class Serial:
         else:
             return False
 
-    def __ge__(self, other):
-        return self == other or self > other
-
     def __add__(self, other):
         v = self.value
         if isinstance(other, Serial):
