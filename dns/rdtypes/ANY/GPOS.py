@@ -122,5 +122,6 @@ class GPOS(dns.rdata.Rdata):
 
     @property
     def float_altitude(self):
-        "altitude as a floating point value"
+        """altitude as a floating point value"""
+        """TODO: Implement this function"""
         return float(self.altitude)
