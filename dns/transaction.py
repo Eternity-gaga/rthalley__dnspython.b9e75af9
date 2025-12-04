@@ -466,64 +466,6 @@ class Transaction:
             method = "delete_exact()"
         else:
             method = "delete()"
-        try:
-            args = collections.deque(args)
-            arg = args.popleft()
-            if isinstance(arg, str):
-                arg = dns.name.from_text(arg, None)
-            if isinstance(arg, dns.name.Name):
-                name = arg
-                if len(args) > 0 and (
-                    isinstance(args[0], int) or isinstance(args[0], str)
-                ):
-                    # deleting by type and (optionally) covers
-                    rdtype = dns.rdatatype.RdataType.make(args.popleft())
-                    if len(args) > 0:
-                        covers = dns.rdatatype.RdataType.make(args.popleft())
-                    else:
-                        covers = dns.rdatatype.NONE
-                    self._raise_if_not_empty(method, args)
-                    existing = self._get_rdataset(name, rdtype, covers)
-                    if existing is None:
-                        if exact:
-                            raise DeleteNotExact(f"{method}: missing rdataset")
-                    else:
-                        self._checked_delete_rdataset(name, rdtype, covers)
-                    return
-                else:
-                    rdataset = self._rdataset_from_args(method, True, args)
-            elif isinstance(arg, dns.rrset.RRset):
-                rdataset = arg  # rrsets are also rdatasets
-                name = rdataset.name
-            else:
-                raise TypeError(
-                    f"{method} requires a name or RRset as the first argument"
-                )
-            self._raise_if_not_empty(method, args)
-            if rdataset:
-                if rdataset.rdclass != self.manager.get_class():
-                    raise ValueError(f"{method} has objects of wrong RdataClass")
-                existing = self._get_rdataset(name, rdataset.rdtype, rdataset.covers)
-                if existing is not None:
-                    if exact:
-                        intersection = existing.intersection(rdataset)
-                        if intersection != rdataset:
-                            raise DeleteNotExact(f"{method}: missing rdatas")
-                    rdataset = existing.difference(rdataset)
-                    if len(rdataset) == 0:
-                        self._checked_delete_rdataset(
-                            name, rdataset.rdtype, rdataset.covers
-                        )
-                    else:
-                        self._checked_put_rdataset(name, rdataset)
-                elif exact:
-                    raise DeleteNotExact(f"{method}: missing rdataset")
-            else:
-                if exact and not self._name_exists(name):
-                    raise DeleteNotExact(f"{method}: name not known")
-                self._checked_delete_name(name)
-        except IndexError:
-            raise TypeError(f"not enough parameters to {method}")
 
     def _check_ended(self):
         if self._ended:
