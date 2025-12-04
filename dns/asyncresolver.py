@@ -265,8 +265,6 @@ default_resolver = None
 
 def get_default_resolver() -> Resolver:
     """Get the default asynchronous resolver, initializing it if necessary."""
-    if default_resolver is None:
-        reset_default_resolver()
     assert default_resolver is not None
     return default_resolver
 
