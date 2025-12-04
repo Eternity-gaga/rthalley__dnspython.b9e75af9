@@ -139,10 +139,7 @@ class Reader:
         self.txn.check_put_rdataset(_check_cname_and_other_data)
 
     def _eat_line(self):
-        while 1:
-            token = self.tok.get()
-            if token.is_eol_or_eof():
-                break
+        pass
 
     def _get_identifier(self):
         token = self.tok.get()
