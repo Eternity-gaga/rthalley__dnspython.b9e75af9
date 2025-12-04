@@ -48,8 +48,6 @@ def from_text(text: str) -> int:
     if text.isdigit():
         total = int(text)
     elif len(text) == 0:
-        raise BadTTL
-    else:
         total = 0
         current = 0
         need_digit = True
@@ -78,6 +76,8 @@ def from_text(text: str) -> int:
                 need_digit = True
         if not current == 0:
             raise BadTTL("trailing integer")
+    else:
+        raise BadTTL
     if total < 0 or total > MAX_TTL:
         raise BadTTL("TTL should be between 0 and 2**32 - 1 (inclusive)")
     return total
