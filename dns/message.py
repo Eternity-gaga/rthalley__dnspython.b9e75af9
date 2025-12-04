@@ -823,9 +823,6 @@ class Message:
         elif edns is True:
             edns = 0
         if edns < 0:
-            self.opt = None
-            self.request_payload = 0
-        else:
             # make sure the EDNS version in ednsflags agrees with edns
             ednsflags &= 0xFF00FFFF
             ednsflags |= edns << 16
@@ -838,6 +835,9 @@ class Message:
             if pad < 0:
                 raise ValueError("pad must be non-negative")
             self.pad = pad
+        else:
+            self.opt = None
+            self.request_payload = 0
 
     @property
     def edns(self) -> int:
