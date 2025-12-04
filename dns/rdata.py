@@ -882,13 +882,9 @@ class RdatatypeExists(dns.exception.DNSException):
     )
 
 
-def register_type(
-    implementation: Any,
-    rdtype: int,
-    rdtype_text: str,
-    is_singleton: bool = False,
-    rdclass: dns.rdataclass.RdataClass = dns.rdataclass.IN,
-) -> None:
+def register_type(implementation: Any, rdtype: int, rdtype_text: str,
+    is_singleton: bool=False, rdclass: dns.rdataclass.RdataClass=dns.
+    rdataclass.IN) ->None:
     """Dynamically register a module to handle an rdatatype.
 
     *implementation*, a module implementing the type in the usual dnspython
@@ -904,12 +900,8 @@ def register_type(
     *rdclass*, the rdataclass of the type, or ``dns.rdataclass.ANY`` if
     it applies to all classes.
     """
-
-    rdtype = dns.rdatatype.RdataType.make(rdtype)
-    existing_cls = get_rdata_class(rdclass, rdtype)
-    if existing_cls != GenericRdata or dns.rdatatype.is_metatype(rdtype):
+    existing_cls = _rdata_classes.get((rdclass, rdtype))
+    if existing_cls is not None and existing_cls != GenericRdata:
         raise RdatatypeExists(rdclass=rdclass, rdtype=rdtype)
-    _rdata_classes[(rdclass, rdtype)] = getattr(
-        implementation, rdtype_text.replace("-", "_")
-    )
+    _rdata_classes[(rdclass, rdtype)] = implementation
     dns.rdatatype.register_type(rdtype, rdtype_text, is_singleton)
