@@ -212,9 +212,6 @@ def from_text_list(
 
     Returns a ``dns.rrset.RRset`` object.
     """
-
-    if isinstance(name, str):
-        name = dns.name.from_text(name, None, idna_codec=idna_codec)
     rdclass = dns.rdataclass.RdataClass.make(rdclass)
     rdtype = dns.rdatatype.RdataType.make(rdtype)
     r = RRset(name, rdclass, rdtype)
