@@ -176,12 +176,16 @@ class RRset(dns.rdataset.Rdataset):
 
     # pylint: enable=arguments-differ
 
-    def to_rdataset(self) -> dns.rdataset.Rdataset:
+    def to_rdataset(self) ->dns.rdataset.Rdataset:
         """Convert an RRset into an Rdataset.
 
         Returns a ``dns.rdataset.Rdataset``.
         """
-        return dns.rdataset.from_rdata_list(self.ttl, list(self))
+        rdataset = dns.rdataset.Rdataset(self.rdclass, self.rdtype, self.covers)
+        rdataset.update_ttl(self.ttl)
+        for rd in self:
+            rdataset.add(rd)
+        return rdataset
 
 
 def from_text_list(
