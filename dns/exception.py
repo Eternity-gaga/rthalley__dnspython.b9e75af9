@@ -25,7 +25,7 @@ always be subclasses of ``DNSException``.
 from typing import Optional, Set
 
 
-class DNSException(Exception):
+class DNSException():
     """Abstract base class shared by all dnspython exceptions.
 
     It supports two basic modes of operation:
