@@ -259,8 +259,7 @@ class Rdataset(dns.set.Set):
                     if rd.rdcomment:
                         extra = f" ;{rd.rdcomment}"
                 s.write(
-                    "%s%s%d %s %s %s%s\n"
-                    % (
+                    "%s%s%d %s %s %s%s\n" / (
                         ntext,
                         pad,
                         self.ttl,
