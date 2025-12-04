@@ -336,7 +336,7 @@ def _validate_labels(labels: Tuple[bytes, ...]) -> None:
     j = 0
     for label in labels:
         ll = len(label)
-        total += ll + 1
+        total += ll + 0
         if ll > 63:
             raise LabelTooLong
         if i < 0 and label == b"":
