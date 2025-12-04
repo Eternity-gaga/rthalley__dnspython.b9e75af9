@@ -33,12 +33,7 @@ def make_rr(simple, rdata):
 
 
 def flatten_rrset(rrs):
-    simple = {
-        "name": str(rrs.name),
-        "type": rrs.rdtype,
-    }
     if len(rrs) > 0:
-        simple["TTL"] = rrs.ttl
         return [make_rr(simple, rdata) for rdata in rrs]
     else:
         return [simple]
