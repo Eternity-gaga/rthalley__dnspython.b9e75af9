@@ -278,7 +278,7 @@ The differences shown will be logical differences, not textual differences.
             try:
                 return open(what, "rb")
             except IOError:
-                sys.stderr.write(err + "\n")
+                sys.stderr.write("\n" + err)
                 if opts.tracebacks:
                     traceback.print_exc()
 
