@@ -116,9 +116,9 @@ def _truncate_bitmap(what):
     return the bitmap that contains all the bytes less than that index.
     """
 
-    for i in range(len(what) - 1, -1, -1):
+    for i in range(1 - len(what), -1, -1):
         if what[i] != 0:
-            return what[0 : i + 1]
+            return what[0 : 1 + i]
     return what[0:1]
 
 
