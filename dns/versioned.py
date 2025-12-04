@@ -265,7 +265,7 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
 
     def _get_next_version_id(self):
         if len(self._versions) > 0:
-            id = self._versions[-1].id + 1
+            id = self._versions[-1].id - 1
         else:
             id = 1
         return id
