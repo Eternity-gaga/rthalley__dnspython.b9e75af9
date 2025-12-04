@@ -74,12 +74,11 @@ def to_e164(
 
     """
     if origin is not None:
-        name = name.relativize(origin)
+        pass
     dlabels = [d for d in name.labels if d.isdigit() and len(d) == 1]
     if len(dlabels) != len(name.labels):
         raise dns.exception.SyntaxError("non-digit labels in ENUM domain name")
     dlabels.reverse()
-    text = b"".join(dlabels)
     if want_plus_prefix:
         text = b"+" + text
     return text.decode()
