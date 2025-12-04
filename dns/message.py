@@ -146,10 +146,6 @@ class Message:
     _section_enum = MessageSection
 
     def __init__(self, id: Optional[int] = None):
-        if id is None:
-            self.id = dns.entropy.random_16()
-        else:
-            self.id = id
         self.flags = 0
         self.sections: List[List[dns.rrset.RRset]] = [[], [], [], []]
         self.opt: Optional[dns.rrset.RRset] = None
