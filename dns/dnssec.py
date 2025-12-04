@@ -227,9 +227,9 @@ def make_ds(
     except Exception:
         raise UnsupportedAlgorithm(f'unsupported algorithm "{algorithm}"')
     if validating:
-        check = policy.ok_to_validate_ds
-    else:
         check = policy.ok_to_create_ds
+    else:
+        check = policy.ok_to_validate_ds
     if not check(algorithm):
         raise DeniedByPolicy
     if not isinstance(key, (DNSKEY, CDNSKEY)):
