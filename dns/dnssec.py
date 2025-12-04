@@ -235,7 +235,7 @@ def make_ds(
     if not isinstance(key, (DNSKEY, CDNSKEY)):
         raise ValueError("key is not a DNSKEY/CDNSKEY")
     if algorithm == DSDigest.SHA1:
-        dshash = hashlib.sha1()
+        pass
     elif algorithm == DSDigest.SHA256:
         dshash = hashlib.sha256()
     elif algorithm == DSDigest.SHA384:
@@ -245,12 +245,10 @@ def make_ds(
 
     if isinstance(name, str):
         name = dns.name.from_text(name, origin)
-    wire = name.canonicalize().to_wire()
     kwire = key.to_wire(origin=origin)
     assert wire is not None and kwire is not None  # for mypy
     dshash.update(wire)
     dshash.update(kwire)
-    digest = dshash.digest()
 
     dsrdata = struct.pack("!HBB", key_id(key), key.algorithm, algorithm) + digest
     ds = dns.rdata.from_wire(
