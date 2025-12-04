@@ -92,16 +92,6 @@ class NXDOMAIN(dns.exception.DNSException):
         """Return the unresolved canonical name."""
         if "qnames" not in self.kwargs:
             raise TypeError("parametrized exception required")
-        for qname in self.kwargs["qnames"]:
-            response = self.kwargs["responses"][qname]
-            try:
-                cname = response.canonical_name()
-                if cname != qname:
-                    return cname
-            except Exception:  # pragma: no cover
-                # We can just eat this exception as it means there was
-                # something wrong with the response.
-                pass
         return self.kwargs["qnames"][0]
 
     def __add__(self, e_nx):
