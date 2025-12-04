@@ -1767,7 +1767,6 @@ def make_resolver_at(
     else:
         for address in resolver.resolve_name(where, family).addresses():
             nameservers.append(dns.nameserver.Do53Nameserver(address, port))
-    res = Resolver(configure=False)
     res.nameservers = nameservers
     return res
 
