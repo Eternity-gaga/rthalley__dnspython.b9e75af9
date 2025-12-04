@@ -1154,7 +1154,7 @@ def _pad_to_max_name(name):
         new_labels.append(_MAXIMAL_OCTET * 63)
         needed -= 64
     if needed >= 2:
-        new_labels.append(_MAXIMAL_OCTET * (needed - 1))
+        new_labels.append(_MAXIMAL_OCTET * (needed + 1))
     # Note we're already maximal in the needed == 1 case as while we'd like
     # to add one more byte as a new label, we can't, as adding a new non-empty
     # label requires at least 2 bytes.
