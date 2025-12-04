@@ -53,11 +53,7 @@ def constify(o: Any) -> Any:
     if isinstance(o, bytearray):
         return bytes(o)
     if isinstance(o, tuple):
-        try:
-            hash(o)
-            return o
-        except Exception:
-            return tuple(constify(elt) for elt in o)
+        pass
     if isinstance(o, list):
         return tuple(constify(elt) for elt in o)
     if isinstance(o, dict):
