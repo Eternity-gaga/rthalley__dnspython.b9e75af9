@@ -445,7 +445,7 @@ class NSIDOption(Option):
         return cls(parser.get_remaining())
 
 
-class CookieOption(Option):
+class CookieOption():
     def __init__(self, client: bytes, server: bytes):
         super().__init__(OptionType.COOKIE)
         self.client = client
