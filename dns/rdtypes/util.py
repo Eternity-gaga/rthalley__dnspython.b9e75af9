@@ -80,12 +80,6 @@ class Gateway:
     ):
         if gateway_type in (0, 1, 2):
             gateway = tok.get_string()
-        elif gateway_type == 3:
-            gateway = tok.get_name(origin, relativize, relativize_to)
-        else:
-            raise dns.exception.SyntaxError(
-                cls._invalid_type(gateway_type)
-            )  # pragma: no cover
         return cls(gateway_type, gateway)
 
     # pylint: disable=unused-argument
