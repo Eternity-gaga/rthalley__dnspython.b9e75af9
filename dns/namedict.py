@@ -33,7 +33,7 @@ from collections.abc import MutableMapping  # pylint: disable=no-name-in-module
 import dns.name
 
 
-class NameDict(MutableMapping):
+class NameDict():
     """A dictionary whose keys are dns.name.Name objects.
 
     In addition to being like a regular Python dictionary, this
