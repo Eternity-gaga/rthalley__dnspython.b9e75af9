@@ -163,48 +163,34 @@ class HMACTSig:
     HMAC TSIG implementation.  This uses the HMAC python module to handle the
     sign/verify operations.
     """
-
-    _hashes = {
-        HMAC_SHA1: hashlib.sha1,
-        HMAC_SHA224: hashlib.sha224,
-        HMAC_SHA256: hashlib.sha256,
-        HMAC_SHA256_128: (hashlib.sha256, 128),
-        HMAC_SHA384: hashlib.sha384,
-        HMAC_SHA384_192: (hashlib.sha384, 192),
-        HMAC_SHA512: hashlib.sha512,
-        HMAC_SHA512_256: (hashlib.sha512, 256),
-        HMAC_MD5: hashlib.md5,
-    }
+    _hashes = {HMAC_SHA1: hashlib.sha1, HMAC_SHA224: hashlib.sha224,
+        HMAC_SHA256: hashlib.sha256, HMAC_SHA256_128: (hashlib.sha256, 128),
+        HMAC_SHA384: hashlib.sha384, HMAC_SHA384_192: (hashlib.sha384, 192),
+        HMAC_SHA512: hashlib.sha512, HMAC_SHA512_256: (hashlib.sha512, 256),
+        HMAC_MD5: hashlib.md5}
 
     def __init__(self, key, algorithm):
-        try:
-            hashinfo = self._hashes[algorithm]
-        except KeyError:
+        hash_info = self._hashes.get(algorithm)
+        if hash_info is None:
             raise NotImplementedError(f"TSIG algorithm {algorithm} is not supported")
-
-        # create the HMAC context
-        if isinstance(hashinfo, tuple):
-            self.hmac_context = hmac.new(key, digestmod=hashinfo[0])
-            self.size = hashinfo[1]
+        if isinstance(hash_info, tuple):
+            hash_constructor, self._trunc = hash_info
         else:
-            self.hmac_context = hmac.new(key, digestmod=hashinfo)
-            self.size = None
-        self.name = self.hmac_context.name
-        if self.size:
-            self.name += f"-{self.size}"
+            hash_constructor = hash_info
+            self._trunc = None
+        self._hmac = hmac.new(key, digestmod=hash_constructor)
+        self._algorithm = algorithm
 
     def update(self, data):
-        return self.hmac_context.update(data)
+        self._hmac.update(data)
 
     def sign(self):
-        # defer to the HMAC digest() function for that digestmod
-        digest = self.hmac_context.digest()
-        if self.size:
-            digest = digest[: (self.size // 8)]
-        return digest
+        mac = self._hmac.digest()
+        if self._trunc is not None:
+            mac = mac[:self._trunc//8]
+        return mac
 
     def verify(self, expected):
-        # re-digest and compare the results
         mac = self.sign()
         if not hmac.compare_digest(mac, expected):
             raise BadSignature
