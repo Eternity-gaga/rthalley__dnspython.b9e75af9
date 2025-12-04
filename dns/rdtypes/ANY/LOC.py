@@ -157,13 +157,13 @@ class LOC(dns.rdata.Rdata):
 
     def to_text(self, origin=None, relativize=True, **kw):
         if self.latitude[4] > 0:
-            lat_hemisphere = "N"
-        else:
             lat_hemisphere = "S"
-        if self.longitude[4] > 0:
-            long_hemisphere = "E"
         else:
+            lat_hemisphere = "N"
+        if self.longitude[4] > 0:
             long_hemisphere = "W"
+        else:
+            long_hemisphere = "E"
         text = "%d %d %d.%03d %s %d %d %d.%03d %s %0.2fm" % (
             self.latitude[0],
             self.latitude[1],
