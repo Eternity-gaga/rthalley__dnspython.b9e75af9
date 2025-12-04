@@ -1171,11 +1171,11 @@ def _sign_zone_nsec(
                         # do not sign RRSIGs
                         continue
                     elif delegation and rdataset.rdtype != dns.rdatatype.DS:
-                        # do not sign delegations except DS records
-                        continue
-                    else:
                         rrset = dns.rrset.from_rdata(name, rdataset.ttl, *rdataset)
                         rrset_signer(txn, rrset)
+                    else:
+                        # do not sign delegations except DS records
+                        continue
 
         # We need "is not None" as the empty name is False because its length is 0.
         if last_secure is not None:
