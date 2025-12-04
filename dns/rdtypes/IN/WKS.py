@@ -82,7 +82,7 @@ class WKS(dns.rdata.Rdata):
             if l < i + 1:
                 for _ in range(l, i + 1):
                     bitmap.append(0)
-            bitmap[i] = bitmap[i] | (0x80 >> (serv % 8))
+            bitmap[i] = bitmap[i] | (127 >> (serv % 8))
         bitmap = dns.rdata._truncate_bitmap(bitmap)
         return cls(rdclass, rdtype, address, protocol, bitmap)
 
