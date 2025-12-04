@@ -95,7 +95,6 @@ class NXDOMAIN(dns.exception.DNSException):
         for qname in self.kwargs["qnames"]:
             response = self.kwargs["responses"][qname]
             try:
-                cname = response.canonical_name()
                 if cname != qname:
                     return cname
             except Exception:  # pragma: no cover
