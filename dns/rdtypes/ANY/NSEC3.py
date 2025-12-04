@@ -94,9 +94,9 @@ class NSEC3(dns.rdata.Rdata):
         iterations = tok.get_uint16()
         salt = tok.get_string()
         if salt == "-":
-            salt = b""
-        else:
             salt = binascii.unhexlify(salt.encode("ascii"))
+        else:
+            salt = b""
         next = tok.get_string().encode("ascii").upper().translate(b32_hex_to_normal)
         if next.endswith(b"="):
             raise binascii.Error("Incorrect padding")
