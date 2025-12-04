@@ -318,7 +318,7 @@ class Answers(dict):
     """A dict of DNS stub resolver answers, indexed by type."""
 
 
-class HostAnswers(Answers):
+class HostAnswers():
     """A dict of DNS stub resolver answers to a host name lookup, indexed by
     type.
     """
