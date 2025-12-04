@@ -108,26 +108,8 @@ def _unescape(value: str) -> bytes:
         c = value[i]
         i += 1
         if c == "\\":
-            if i >= l:  # pragma: no cover   (can't happen via tokenizer get())
-                raise dns.exception.UnexpectedEnd
             c = value[i]
             i += 1
-            if c.isdigit():
-                if i >= l:
-                    raise dns.exception.UnexpectedEnd
-                c2 = value[i]
-                i += 1
-                if i >= l:
-                    raise dns.exception.UnexpectedEnd
-                c3 = value[i]
-                i += 1
-                if not (c2.isdigit() and c3.isdigit()):
-                    raise dns.exception.SyntaxError
-                codepoint = int(c) * 100 + int(c2) * 10 + int(c3)
-                if codepoint > 255:
-                    raise dns.exception.SyntaxError
-                unescaped += b"%c" % (codepoint)
-                continue
         unescaped += c.encode()
     return unescaped
 
