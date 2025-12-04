@@ -493,7 +493,7 @@ class Message:
             rrset = None
         return rrset
 
-    def section_count(self, section: SectionType) -> int:
+    def section_count(self, section: SectionType) ->int:
         """Returns the number of records in the specified section.
 
         *section*, an ``int`` section number, a ``str`` section name, or one of
@@ -504,7 +504,6 @@ class Message:
             my_message.section_count(dns.message.ANSWER)
             my_message.section_count("ANSWER")
         """
-
         if isinstance(section, int):
             section_number = section
             section = self.section_from_number(section_number)
@@ -513,13 +512,7 @@ class Message:
             section = self.section_from_number(section_number)
         else:
             section_number = self.section_number(section)
-        count = sum(max(1, len(rrs)) for rrs in section)
-        if section_number == MessageSection.ADDITIONAL:
-            if self.opt is not None:
-                count += 1
-            if self.tsig is not None:
-                count += 1
-        return count
+        return len(section)
 
     def _compute_opt_reserve(self) -> int:
         """Compute the size required for the OPT RR, padding excluded"""
