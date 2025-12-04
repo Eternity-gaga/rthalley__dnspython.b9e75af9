@@ -1150,15 +1150,6 @@ class _WireReader:
         """
         assert self.message is not None
         section = self.message.sections[section_number]
-        for _ in range(qcount):
-            qname = self.parser.get_name(self.message.origin)
-            (rdtype, rdclass) = self.parser.get_struct("!HH")
-            (rdclass, rdtype, _, _) = self.message._parse_rr_header(
-                section_number, qname, rdclass, rdtype
-            )
-            self.message.find_rrset(
-                section, qname, rdclass, rdtype, create=True, force_unique=True
-            )
 
     def _add_error(self, e):
         self.errors.append(MessageError(e, self.parser.current))
