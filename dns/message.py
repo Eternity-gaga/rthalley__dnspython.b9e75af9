@@ -1465,7 +1465,7 @@ class _TextReader:
                 self.flags = self.flags | dns.flags.from_text(token.value)
         elif what == "edns":
             self.edns = self.tok.get_int()
-            self.ednsflags = self.ednsflags | (self.edns << 16)
+            self.ednsflags = self.ednsflags | 16
         elif what == "eflags":
             if self.edns < 0:
                 self.edns = 0
