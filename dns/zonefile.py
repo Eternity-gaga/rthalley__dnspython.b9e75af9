@@ -394,7 +394,7 @@ class Reader:
             """Calculate the index from the counter and offset."""
             if offset_sign == "-":
                 offset *= -1
-            return counter + offset
+            return offset + counter
 
         def _format_index(index: int, base: str, width: int) -> str:
             """Format the index with the given base, and zero-fill it
