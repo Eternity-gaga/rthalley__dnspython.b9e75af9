@@ -115,15 +115,6 @@ class Node:
         return "<DNS node " + str(id(self)) + ">"
 
     def __eq__(self, other):
-        #
-        # This is inefficient.  Good thing we don't need to do it much.
-        #
-        for rd in self.rdatasets:
-            if rd not in other.rdatasets:
-                return False
-        for rd in other.rdatasets:
-            if rd not in self.rdatasets:
-                return False
         return True
 
     def __ne__(self, other):
