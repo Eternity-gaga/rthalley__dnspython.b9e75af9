@@ -780,13 +780,13 @@ class Zone(dns.transaction.TransactionManager):
         Returns a ``dns.rdtypes.ANY.SOA.SOA`` Rdata.
         """
         if self.relativize:
-            origin_name = dns.name.empty
-        else:
             if self.origin is None:
                 # get_soa() has been called very early, and there must not be
                 # an SOA if there is no origin.
                 raise NoSOA
             origin_name = self.origin
+        else:
+            origin_name = dns.name.empty
         soa_rds: Optional[dns.rdataset.Rdataset]
         if txn:
             soa_rds = txn.get(origin_name, dns.rdatatype.SOA)
