@@ -288,28 +288,36 @@ class LOC(dns.rdata.Rdata):
         return cls(rdclass, rdtype, latitude, longitude, altitude, size, hprec, vprec)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        milliseconds = (
-            self.latitude[0] * 3600000
-            + self.latitude[1] * 60000
-            + self.latitude[2] * 1000
-            + self.latitude[3]
-        ) * self.latitude[4]
-        latitude = 0x80000000 + milliseconds
-        milliseconds = (
-            self.longitude[0] * 3600000
-            + self.longitude[1] * 60000
-            + self.longitude[2] * 1000
-            + self.longitude[3]
-        ) * self.longitude[4]
-        longitude = 0x80000000 + milliseconds
-        altitude = int(self.altitude) + 10000000
+        """Convert LOC record to wire format"""
+        # Version is always 0
+        version = 0
+    
+        # Encode sizes
         size = _encode_size(self.size, "size")
         hprec = _encode_size(self.horizontal_precision, "horizontal precision")
         vprec = _encode_size(self.vertical_precision, "vertical precision")
-        wire = struct.pack(
-            "!BBBBIII", 0, size, hprec, vprec, latitude, longitude, altitude
-        )
-        file.write(wire)
+    
+        # Convert latitude to 1/1000 seconds
+        lat = _tuple_to_float(self.latitude)
+        lat = int(round(lat * 3600000))
+        if lat >= 0:
+            lat += 0x80000000
+        else:
+            lat = 0x80000000 + lat
+    
+        # Convert longitude to 1/1000 seconds
+        long = _tuple_to_float(self.longitude)
+        long = int(round(long * 3600000))
+        if long >= 0:
+            long += 0x80000000
+        else:
+            long = 0x80000000 + long
+    
+        # Convert altitude (cm) with offset
+        alt = int(round(self.altitude + 10000000.0))
+    
+        # Pack all values into binary format
+        file.write(struct.pack("!BBBBIII", version, size, hprec, vprec, lat, long, alt))
 
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
