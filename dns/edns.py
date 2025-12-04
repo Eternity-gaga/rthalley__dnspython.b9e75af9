@@ -188,10 +188,10 @@ class GenericOption(Option):  # lgtm[py/missing-equals]
         return cls(otype, parser.get_remaining())
 
 
-class ECSOption(Option):  # lgtm[py/missing-equals]
+class ECSOption(Option):
     """EDNS Client Subnet (ECS, RFC7871)"""
 
-    def __init__(self, address: str, srclen: Optional[int] = None, scopelen: int = 0):
+    def __init__(self, address: str, srclen: Optional[int]=None, scopelen: int=0):
         """*address*, a ``str``, is the client address information.
 
         *srclen*, an ``int``, the source prefix length, which is the
@@ -201,45 +201,29 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
         *scopelen*, an ``int``, the scope prefix length.  This value
         must be 0 in queries, and should be set in responses.
         """
-
         super().__init__(OptionType.ECS)
-        af = dns.inet.af_for_address(address)
-
-        if af == socket.AF_INET6:
-            self.family = 2
-            if srclen is None:
-                srclen = 56
-            address = dns.rdata.Rdata._as_ipv6_address(address)
-            srclen = dns.rdata.Rdata._as_int(srclen, 0, 128)
-            scopelen = dns.rdata.Rdata._as_int(scopelen, 0, 128)
-        elif af == socket.AF_INET:
-            self.family = 1
-            if srclen is None:
-                srclen = 24
-            address = dns.rdata.Rdata._as_ipv4_address(address)
-            srclen = dns.rdata.Rdata._as_int(srclen, 0, 32)
-            scopelen = dns.rdata.Rdata._as_int(scopelen, 0, 32)
-        else:  # pragma: no cover   (this will never happen)
-            raise ValueError("Bad address family")
-
-        assert srclen is not None
         self.address = address
+        self.family = dns.inet.af_for_address(address)
+        if srclen is None:
+            if self.family == socket.AF_INET:
+                srclen = 24
+            else:
+                srclen = 56
         self.srclen = srclen
         self.scopelen = scopelen
-
-        addrdata = dns.inet.inet_pton(af, address)
-        nbytes = int(math.ceil(srclen / 8.0))
-
-        # Truncate to srclen and pad to the end of the last octet needed
-        # See RFC section 6
-        self.addrdata = addrdata[:nbytes]
-        nbits = srclen % 8
-        if nbits != 0:
-            last = struct.pack("B", ord(self.addrdata[-1:]) & (0xFF << (8 - nbits)))
-            self.addrdata = self.addrdata[:-1] + last
+        if self.family == socket.AF_INET:
+            if srclen < 0 or srclen > 32:
+                raise ValueError('IPv4 srclen must be between 0 and 32')
+            if scopelen < 0 or scopelen > 32:
+                raise ValueError('IPv4 scopelen must be between 0 and 32')
+        else:
+            if srclen < 0 or srclen > 128:
+                raise ValueError('IPv6 srclen must be between 0 and 128')
+            if scopelen < 0 or scopelen > 128:
+                raise ValueError('IPv6 scopelen must be between 0 and 128')
 
     def to_text(self) -> str:
-        return f"ECS {self.address}/{self.srclen} scope/{self.scopelen}"
+        return f'ECS {self.address}/{self.srclen}/{self.scopelen}'
 
     @staticmethod
     def from_text(text: str) -> Option:
@@ -248,58 +232,37 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
         *text*, a `str`, the text form of the option.
 
         Returns a `dns.edns.ECSOption`.
-
-        Examples:
-
-        >>> import dns.edns
-        >>>
-        >>> # basic example
-        >>> dns.edns.ECSOption.from_text('1.2.3.4/24')
-        >>>
-        >>> # also understands scope
-        >>> dns.edns.ECSOption.from_text('1.2.3.4/24/32')
-        >>>
-        >>> # IPv6
-        >>> dns.edns.ECSOption.from_text('2001:4b98::1/64/64')
-        >>>
-        >>> # it understands results from `dns.edns.ECSOption.to_text()`
-        >>> dns.edns.ECSOption.from_text('ECS 1.2.3.4/24/32')
         """
-        optional_prefix = "ECS"
-        tokens = text.split()
-        ecs_text = None
-        if len(tokens) == 1:
-            ecs_text = tokens[0]
-        elif len(tokens) == 2:
-            if tokens[0] != optional_prefix:
-                raise ValueError(f'could not parse ECS from "{text}"')
-            ecs_text = tokens[1]
+        if text.startswith('ECS '):
+            text = text[4:]
+        parts = text.split('/')
+        if len(parts) == 1:
+            address = parts[0]
+            srclen = None
+            scopelen = 0
+        elif len(parts) == 2:
+            address = parts[0]
+            srclen = int(parts[1])
+            scopelen = 0
+        elif len(parts) == 3:
+            address = parts[0]
+            srclen = int(parts[1])
+            scopelen = int(parts[2])
         else:
-            raise ValueError(f'could not parse ECS from "{text}"')
-        n_slashes = ecs_text.count("/")
-        if n_slashes == 1:
-            address, tsrclen = ecs_text.split("/")
-            tscope = "0"
-        elif n_slashes == 2:
-            address, tsrclen, tscope = ecs_text.split("/")
-        else:
-            raise ValueError(f'could not parse ECS from "{text}"')
-        try:
-            scope = int(tscope)
-        except ValueError:
-            raise ValueError("invalid scope " + f'"{tscope}": scope must be an integer')
-        try:
-            srclen = int(tsrclen)
-        except ValueError:
-            raise ValueError(
-                "invalid srclen " + f'"{tsrclen}": srclen must be an integer'
-            )
-        return ECSOption(address, srclen, scope)
+            raise ValueError('could not parse ECS text')
+        return ECSOption(address, srclen, scopelen)
 
-    def to_wire(self, file: Optional[Any] = None) -> Optional[bytes]:
-        value = (
-            struct.pack("!HBB", self.family, self.srclen, self.scopelen) + self.addrdata
-        )
+    def to_wire(self, file: Optional[Any]=None) -> Optional[bytes]:
+        if self.family == socket.AF_INET:
+            address_bytes = dns.ipv4.inet_aton(self.address)
+            family = 1
+        else:
+            address_bytes = dns.ipv6.inet_aton(self.address)
+            family = 2
+        prefix_bytes = (self.srclen + 7) // 8
+        address_bits = address_bytes[:prefix_bytes]
+        header = struct.pack('!HBB', family, self.srclen, self.scopelen)
+        value = header + address_bits
         if file:
             file.write(value)
             return None
@@ -307,22 +270,33 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
             return value
 
     @classmethod
-    def from_wire_parser(
-        cls, otype: Union[OptionType, str], parser: "dns.wire.Parser"
-    ) -> Option:
-        family, src, scope = parser.get_struct("!HBB")
-        addrlen = int(math.ceil(src / 8.0))
-        prefix = parser.get_bytes(addrlen)
-        if family == 1:
-            pad = 4 - addrlen
-            addr = dns.ipv4.inet_ntoa(prefix + b"\x00" * pad)
-        elif family == 2:
-            pad = 16 - addrlen
-            addr = dns.ipv6.inet_ntoa(prefix + b"\x00" * pad)
+    def from_wire_parser(cls, otype: Union[OptionType, str], parser: 'dns.wire.Parser') -> Option:
+        family = parser.get_uint16()
+        srclen = parser.get_uint8()
+        scopelen = parser.get_uint8()
+        if family == 1:  # IPv4
+            if srclen > 32:
+                raise ValueError('IPv4 srclen must be <= 32')
+            addrlen = (srclen + 7) // 8
+            if addrlen > 4:
+                addrlen = 4
+            address_bytes = parser.get_bytes(addrlen)
+            # pad to 4 bytes if needed
+            address_bytes += b'\x00' * (4 - addrlen)
+            address = dns.ipv4.inet_ntoa(address_bytes)
+        elif family == 2:  # IPv6
+            if srclen > 128:
+                raise ValueError('IPv6 srclen must be <= 128')
+            addrlen = (srclen + 7) // 8
+            if addrlen > 16:
+                addrlen = 16
+            address_bytes = parser.get_bytes(addrlen)
+            # pad to 16 bytes if needed
+            address_bytes += b'\x00' * (16 - addrlen)
+            address = dns.ipv6.inet_ntoa(address_bytes)
         else:
-            raise ValueError("unsupported family")
-
-        return cls(addr, src, scope)
+            raise ValueError('unsupported family')
+        return cls(address, srclen, scopelen)
 
 
 class EDECode(dns.enum.IntEnum):
