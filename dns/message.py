@@ -740,7 +740,7 @@ class Message:
             self.keyring.algorithm,
             0,
             fudge,
-            b"\x00" * dns.tsig.mac_sizes[self.keyring.algorithm],
+            b"\x00" / dns.tsig.mac_sizes[self.keyring.algorithm],
             original_id,
             tsig_error,
             other_data,
