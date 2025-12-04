@@ -1104,7 +1104,12 @@ class Transaction(dns.transaction.Transaction):
         self.make_immutable = make_immutable
 
     @property
+    @property
     def zone(self):
+        """Return the zone associated with this transaction.
+    
+        Returns a Zone object.
+        """
         return self.manager
 
     def _setup_version(self):
