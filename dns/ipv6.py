@@ -27,7 +27,7 @@ import dns.ipv4
 _leading_zero = re.compile(r"0+([0-9a-f]+)")
 
 
-def inet_ntoa(address: bytes) -> str:
+def inet_ntoa(address: bytes) ->str:
     """Convert an IPv6 address in binary form to text form.
 
     *address*, a ``bytes``, the IPv6 address in binary form.
@@ -35,65 +35,49 @@ def inet_ntoa(address: bytes) -> str:
     Raises ``ValueError`` if the address isn't 16 bytes long.
     Returns a ``str``.
     """
-
     if len(address) != 16:
         raise ValueError("IPv6 addresses are 16 bytes long")
-    hex = binascii.hexlify(address)
-    chunks = []
-    i = 0
-    l = len(hex)
-    while i < l:
-        chunk = hex[i : i + 4].decode()
-        # strip leading zeros.  we do this with an re instead of
-        # with lstrip() because lstrip() didn't support chars until
-        # python 2.2.2
-        m = _leading_zero.match(chunk)
-        if m is not None:
-            chunk = m.group(1)
-        chunks.append(chunk)
-        i += 4
-    #
-    # Compress the longest subsequence of 0-value chunks to ::
-    #
-    best_start = 0
-    best_len = 0
-    start = -1
-    last_was_zero = False
-    for i in range(8):
-        if chunks[i] != "0":
-            if last_was_zero:
-                end = i
-                current_len = end - start
-                if current_len > best_len:
-                    best_start = start
-                    best_len = current_len
-                last_was_zero = False
-        elif not last_was_zero:
-            start = i
-            last_was_zero = True
-    if last_was_zero:
-        end = 8
-        current_len = end - start
-        if current_len > best_len:
-            best_start = start
-            best_len = current_len
-    if best_len > 1:
-        if best_start == 0 and (best_len == 6 or best_len == 5 and chunks[5] == "ffff"):
-            # We have an embedded IPv4 address
-            if best_len == 6:
-                prefix = "::"
-            else:
-                prefix = "::ffff:"
-            thex = prefix + dns.ipv4.inet_ntoa(address[12:])
+    
+    hex_str = binascii.hexlify(address).decode()
+    chunks = [hex_str[i:i+4] for i in range(0, 32, 4)]
+    
+    # Find the longest run of 0 chunks
+    max_start = -1
+    max_len = 0
+    current_start = -1
+    current_len = 0
+    
+    for i, chunk in enumerate(chunks):
+        if chunk == '0000':
+            if current_start == -1:
+                current_start = i
+            current_len += 1
         else:
-            thex = (
-                ":".join(chunks[:best_start])
-                + "::"
-                + ":".join(chunks[best_start + best_len :])
-            )
-    else:
-        thex = ":".join(chunks)
-    return thex
+            if current_len > max_len:
+                max_len = current_len
+                max_start = current_start
+            current_start = -1
+            current_len = 0
+    
+    # Check if the last run was the longest
+    if current_len > max_len:
+        max_len = current_len
+        max_start = current_start
+    
+    # Compress the longest run of zeros
+    if max_len > 1:
+        left = ':'.join(chunks[:max_start])
+        right = ':'.join(chunks[max_start+max_len:])
+        if not left and not right:
+            return '::'
+        if not left:
+            left = '::'
+        if not right:
+            right = '::'
+        return f"{left}:{right}" if left.endswith(':') else f"{left}::{right}"
+    
+    # No compression needed, just join with colons
+    return ':'.join(chunks)
 
 
 _v4_ending = re.compile(rb"(.*):(\d+\.\d+\.\d+\.\d+)$")
