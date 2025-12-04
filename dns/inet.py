@@ -30,7 +30,7 @@ AF_INET = socket.AF_INET
 AF_INET6 = socket.AF_INET6
 
 
-def inet_pton(family: int, text: str) -> bytes:
+def inet_pton(family: int, text: str) ->bytes:
     """Convert the textual form of a network address into its binary form.
 
     *family* is an ``int``, the address family.
@@ -42,7 +42,6 @@ def inet_pton(family: int, text: str) -> bytes:
 
     Returns a ``bytes``.
     """
-
     if family == AF_INET:
         return dns.ipv4.inet_aton(text)
     elif family == AF_INET6:
