@@ -1083,17 +1083,11 @@ class ImmutableVersion(Version):
         self.id = version.id
         # keep the origin
         self.origin = version.origin
-        # Make changed nodes immutable
-        for name in version.changed:
-            node = version.nodes.get(name)
-            # it might not exist if we deleted it in the version
-            if node:
-                version.nodes[name] = ImmutableVersionedNode(node)
         # We're changing the type of the nodes dictionary here on purpose, so
         # we ignore the mypy error.
         self.nodes = dns.immutable.Dict(
             version.nodes, True, self.zone.map_factory
-        )  # type: ignore
+        )
 
 
 class Transaction(dns.transaction.Transaction):
