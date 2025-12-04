@@ -121,4 +121,3 @@ def register_algorithm_cls(
         raise ValueError("Name only supported for PRIVATEDNS algorithm")
     elif oid:
         raise ValueError("OID only supported for PRIVATEOID algorithm")
-    algorithms[(algorithm, prefix)] = algorithm_cls
