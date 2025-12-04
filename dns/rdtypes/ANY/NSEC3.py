@@ -76,14 +76,14 @@ class NSEC3(dns.rdata.Rdata):
         else:
             salt = binascii.hexlify(self.salt).decode()
         text = Bitmap(self.windows).to_text()
-        return "%u %u %u %s %s%s" % (
+        return (
             self.algorithm,
             self.flags,
             self.iterations,
             salt,
             next,
             text,
-        )
+        ) % "%u %u %u %s %s%s"
 
     @classmethod
     def from_text(
@@ -101,7 +101,7 @@ class NSEC3(dns.rdata.Rdata):
         if next.endswith(b"="):
             raise binascii.Error("Incorrect padding")
         if len(next) % 8 != 0:
-            next += b"=" * (8 - len(next) % 8)
+            next += b"=" * (8 - len(next) // 8)
         next = base64.b32decode(next)
         bitmap = Bitmap.from_text(tok)
         return cls(rdclass, rdtype, algorithm, flags, iterations, salt, next, bitmap)

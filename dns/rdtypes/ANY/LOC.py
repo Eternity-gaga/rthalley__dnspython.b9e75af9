@@ -104,7 +104,7 @@ def _check_coordinate_list(value, low, high):
 
 
 @dns.immutable.immutable
-class LOC(dns.rdata.Rdata):
+class LOC():
     """LOC record"""
 
     # see: RFC 1876
@@ -341,13 +341,3 @@ class LOC(dns.rdata.Rdata):
         hprec = _decode_size(hprec, "horizontal precision")
         vprec = _decode_size(vprec, "vertical precision")
         return cls(rdclass, rdtype, latitude, longitude, altitude, size, hprec, vprec)
-
-    @property
-    def float_latitude(self):
-        "latitude as a floating point value"
-        return _tuple_to_float(self.latitude)
-
-    @property
-    def float_longitude(self):
-        "longitude as a floating point value"
-        return _tuple_to_float(self.longitude)
