@@ -42,9 +42,19 @@ class NSEC(dns.rdata.Rdata):
         self.windows = tuple(windows.windows)
 
     def to_text(self, origin=None, relativize=True, **kw):
-        next = self.next.choose_relativity(origin, relativize)
-        text = Bitmap(self.windows).to_text()
-        return f"{next}{text}"
+        """Convert the NSEC record to text format.
+    
+        Args:
+            origin: The origin domain name to relativize against
+            relativize: Whether to relativize names
+            **kw: Additional keyword arguments (ignored)
+    
+        Returns:
+            str: The text representation of the NSEC record
+        """
+        next_text = self.next.to_text(origin, relativize)
+        bitmap_text = Bitmap(self.windows).to_text()
+        return f"{next_text} {bitmap_text}"
 
     @classmethod
     def from_text(

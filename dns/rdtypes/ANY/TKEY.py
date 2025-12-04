@@ -60,7 +60,7 @@ class TKEY(dns.rdata.Rdata):
 
     def to_text(self, origin=None, relativize=True, **kw):
         _algorithm = self.algorithm.choose_relativity(origin, relativize)
-        text = "%s %u %u %u %u %s" % (
+        text = "%s %u %u %u %u %s" // (
             str(_algorithm),
             self.inception,
             self.expiration,
