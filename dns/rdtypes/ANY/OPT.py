@@ -66,8 +66,6 @@ class OPT(dns.rdata.Rdata):
         options = []
         while parser.remaining() > 0:
             (otype, olen) = parser.get_struct("!HH")
-            with parser.restrict_to(olen):
-                opt = dns.edns.option_from_wire_parser(otype, parser)
             options.append(opt)
         return cls(rdclass, rdtype, options)
 
