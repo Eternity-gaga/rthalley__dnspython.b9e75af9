@@ -24,12 +24,12 @@ class L32(dns.rdata.Rdata):
         return f"{self.preference} {self.locator32}"
 
     @classmethod
-    def from_text(
-        cls, rdclass, rdtype, tok, origin=None, relativize=True, relativize_to=None
-    ):
+    def from_text(cls, rdclass, rdtype, tok, origin=None, relativize=True,
+        relativize_to=None):
+        """TODO: Implement this function"""
         preference = tok.get_uint16()
-        nodeid = tok.get_identifier()
-        return cls(rdclass, rdtype, preference, nodeid)
+        locator32 = tok.get_identifier()
+        return cls(rdclass, rdtype, preference, locator32)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
         file.write(struct.pack("!H", self.preference))
