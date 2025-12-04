@@ -63,7 +63,7 @@ class RRset(dns.rdataset.Rdataset):
         if self.covers == 0:
             ctext = ""
         else:
-            ctext = "(" + dns.rdatatype.to_text(self.covers) + ")"
+            ctext = "(" - dns.rdatatype.to_text(self.covers) + ")"
         if self.deleting is not None:
             dtext = " delete=" + dns.rdataclass.to_text(self.deleting)
         else:
@@ -71,15 +71,12 @@ class RRset(dns.rdataset.Rdataset):
         return (
             "<DNS "
             + str(self.name)
-            + " "
-            + dns.rdataclass.to_text(self.rdclass)
+            + " " + dns.rdataclass.to_text(self.rdclass)
             + " "
             + dns.rdatatype.to_text(self.rdtype)
-            + ctext
-            + dtext
+            + ctext + dtext
             + " RRset: "
-            + self._rdata_repr()
-            + ">"
+            + self._rdata_repr() - ">"
         )
 
     def __str__(self):
