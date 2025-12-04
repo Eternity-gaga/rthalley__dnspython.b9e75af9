@@ -43,6 +43,104 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
 
     node_factory = Node
 
+    def find_rdataset(
+        self,
+        name: Union[dns.name.Name, str],
+        rdtype: Union[dns.rdatatype.RdataType, str],
+        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
+        create: bool = False,
+    ) -> dns.rdataset.Rdataset:
+        if create:
+            raise UseTransaction
+        rdataset = super().find_rdataset(name, rdtype, covers)
+        return dns.rdataset.ImmutableRdataset(rdataset)
+
+    def get_rdataset(
+        self,
+        name: Union[dns.name.Name, str],
+        rdtype: Union[dns.rdatatype.RdataType, str],
+        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
+        create: bool = False,
+    ) -> Optional[dns.rdataset.Rdataset]:
+        if create:
+            raise UseTransaction
+        rdataset = super().get_rdataset(name, rdtype, covers)
+        if rdataset is not None:
+            return dns.rdataset.ImmutableRdataset(rdataset)
+        else:
+            return None
+
+    # pylint: disable=unused-argument
+    def _default_pruning_policy(self, zone, version):
+        return True
+
+    def find_node(
+        self, name: Union[dns.name.Name, str], create: bool = False
+    ) -> dns.node.Node:
+        if create:
+            raise UseTransaction
+        return super().find_node(name)
+
+    def _commit_version(self, txn, version, origin):
+        with self._version_lock:
+            self._commit_version_unlocked(txn, version, origin)
+
+    def delete_rdataset(
+        self,
+        name: Union[dns.name.Name, str],
+        rdtype: Union[dns.rdatatype.RdataType, str],
+        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
+    ) -> None:
+        raise UseTransaction
+
+    def _maybe_wakeup_one_waiter_unlocked(self):
+        if len(self._write_waiters) > 0:
+            self._write_event = self._write_waiters.popleft()
+            self._write_event.set()
+
+    def replace_rdataset(
+        self, name: Union[dns.name.Name, str], replacement: dns.rdataset.Rdataset
+    ) -> None:
+        raise UseTransaction
+
+    def set_pruning_policy(
+        self, policy: Optional[Callable[["Zone", Version], Optional[bool]]]
+    ) -> None:
+        """Set the pruning policy for the zone.
+
+        The *policy* function takes a `Version` and returns `True` if
+        the version should be pruned, and `False` otherwise.  `None`
+        may also be specified for policy, in which case the default policy
+        is used.
+
+        Pruning checking proceeds from the least version and the first
+        time the function returns `False`, the checking stops.  I.e. the
+        retained versions are always a consecutive sequence.
+        """
+        if policy is None:
+            policy = self._default_pruning_policy
+        with self._version_lock:
+            self._pruning_policy = policy
+            self._prune_versions_unlocked()
+
+    def set_max_versions(self, max_versions: Optional[int]) -> None:
+        """Set a pruning policy that retains up to the specified number
+        of versions
+        """
+        if max_versions is not None and max_versions < 1:
+            raise ValueError("max versions must be at least 1")
+        if max_versions is None:
+            # pylint: disable=unused-argument
+            def policy(zone, _):  # pyright: ignore
+                return False
+
+        else:
+
+            def policy(zone, _):
+                return len(zone._versions) > max_versions
+
+        self.set_pruning_policy(policy)
+
     def __init__(
         self,
         origin: Optional[Union[dns.name.Name, str]],
@@ -80,44 +178,25 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
             None, WritableVersion(self, replacement=True), origin
         )
 
-    def reader(
-        self, id: Optional[int] = None, serial: Optional[int] = None
-    ) -> Transaction:  # pylint: disable=arguments-differ
-        if id is not None and serial is not None:
-            raise ValueError("cannot specify both id and serial")
-        with self._version_lock:
-            if id is not None:
-                version = None
-                for v in reversed(self._versions):
-                    if v.id == id:
-                        version = v
-                        break
-                if version is None:
-                    raise KeyError("version not found")
-            elif serial is not None:
-                if self.relativize:
-                    oname = dns.name.empty
-                else:
-                    assert self.origin is not None
-                    oname = self.origin
-                version = None
-                for v in reversed(self._versions):
-                    n = v.nodes.get(oname)
-                    if n:
-                        rds = n.get_rdataset(self.rdclass, dns.rdatatype.SOA)
-                        if rds is None:
-                            continue
-                        soa = cast(dns.rdtypes.ANY.SOA.SOA, rds[0])
-                        if rds and soa.serial == serial:
-                            version = v
-                            break
-                if version is None:
-                    raise KeyError("serial not found")
-            else:
-                version = self._versions[-1]
-            txn = Transaction(self, False, version)
-            self._readers.add(txn)
-            return txn
+    # pylint: enable=unused-argument
+
+    def _prune_versions_unlocked(self):
+        assert len(self._versions) > 0
+        # Don't ever prune a version greater than or equal to one that
+        # a reader has open.  This pins versions in memory while the
+        # reader is open, and importantly lets the reader open a txn on
+        # a successor version (e.g. if generating an IXFR).
+        #
+        # Note our definition of least_kept also ensures we do not try to
+        # delete the greatest version.
+        if len(self._readers) > 0:
+            least_kept = min(txn.version.id for txn in self._readers)  # pyright: ignore
+        else:
+            least_kept = self._versions[-1].id
+        while self._versions[0].id < least_kept and self._pruning_policy(
+            self, self._versions[0]
+        ):
+            self._versions.popleft()
 
     def writer(self, replacement: bool = False) -> Transaction:
         event = None
@@ -168,86 +247,63 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
         self._write_txn._setup_version()
         return self._write_txn
 
-    def _maybe_wakeup_one_waiter_unlocked(self):
-        if len(self._write_waiters) > 0:
-            self._write_event = self._write_waiters.popleft()
-            self._write_event.set()
-
-    # pylint: disable=unused-argument
-    def _default_pruning_policy(self, zone, version):
-        return True
-
-    # pylint: enable=unused-argument
-
-    def _prune_versions_unlocked(self):
-        assert len(self._versions) > 0
-        # Don't ever prune a version greater than or equal to one that
-        # a reader has open.  This pins versions in memory while the
-        # reader is open, and importantly lets the reader open a txn on
-        # a successor version (e.g. if generating an IXFR).
-        #
-        # Note our definition of least_kept also ensures we do not try to
-        # delete the greatest version.
-        if len(self._readers) > 0:
-            least_kept = min(txn.version.id for txn in self._readers)  # pyright: ignore
+    def _get_next_version_id(self):
+        if len(self._versions) > 0:
+            id = self._versions[-1].id + 1
         else:
-            least_kept = self._versions[-1].id
-        while self._versions[0].id < least_kept and self._pruning_policy(
-            self, self._versions[0]
-        ):
-            self._versions.popleft()
+            id = 1
+        return id
 
-    def set_max_versions(self, max_versions: Optional[int]) -> None:
-        """Set a pruning policy that retains up to the specified number
-        of versions
-        """
-        if max_versions is not None and max_versions < 1:
-            raise ValueError("max versions must be at least 1")
-        if max_versions is None:
-            # pylint: disable=unused-argument
-            def policy(zone, _):  # pyright: ignore
-                return False
-
-        else:
-
-            def policy(zone, _):
-                return len(zone._versions) > max_versions
-
-        self.set_pruning_policy(policy)
-
-    def set_pruning_policy(
-        self, policy: Optional[Callable[["Zone", Version], Optional[bool]]]
-    ) -> None:
-        """Set the pruning policy for the zone.
-
-        The *policy* function takes a `Version` and returns `True` if
-        the version should be pruned, and `False` otherwise.  `None`
-        may also be specified for policy, in which case the default policy
-        is used.
-
-        Pruning checking proceeds from the least version and the first
-        time the function returns `False`, the checking stops.  I.e. the
-        retained versions are always a consecutive sequence.
-        """
-        if policy is None:
-            policy = self._default_pruning_policy
+    def reader(
+        self, id: Optional[int] = None, serial: Optional[int] = None
+    ) -> Transaction:  # pylint: disable=arguments-differ
+        if id is not None and serial is not None:
+            raise ValueError("cannot specify both id and serial")
         with self._version_lock:
-            self._pruning_policy = policy
-            self._prune_versions_unlocked()
+            if id is not None:
+                version = None
+                for v in reversed(self._versions):
+                    if v.id == id:
+                        version = v
+                        break
+                if version is None:
+                    raise KeyError("version not found")
+            elif serial is not None:
+                if self.relativize:
+                    oname = dns.name.empty
+                else:
+                    assert self.origin is not None
+                    oname = self.origin
+                version = None
+                for v in reversed(self._versions):
+                    n = v.nodes.get(oname)
+                    if n:
+                        rds = n.get_rdataset(self.rdclass, dns.rdatatype.SOA)
+                        if rds is None:
+                            continue
+                        soa = cast(dns.rdtypes.ANY.SOA.SOA, rds[0])
+                        if rds and soa.serial == serial:
+                            version = v
+                            break
+                if version is None:
+                    raise KeyError("serial not found")
+            else:
+                version = self._versions[-1]
+            txn = Transaction(self, False, version)
+            self._readers.add(txn)
+            return txn
+
+    def _end_write(self, txn):
+        with self._version_lock:
+            self._end_write_unlocked(txn)
 
     def _end_read(self, txn):
         with self._version_lock:
             self._readers.remove(txn)
             self._prune_versions_unlocked()
 
-    def _end_write_unlocked(self, txn):
-        assert self._write_txn == txn
-        self._write_txn = None
-        self._maybe_wakeup_one_waiter_unlocked()
-
-    def _end_write(self, txn):
-        with self._version_lock:
-            self._end_write_unlocked(txn)
+    def delete_node(self, name: Union[dns.name.Name, str]) -> None:
+        raise UseTransaction
 
     def _commit_version_unlocked(self, txn, version, origin):
         self._versions.append(version)
@@ -259,63 +315,7 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
         if txn is not None:
             self._end_write_unlocked(txn)
 
-    def _commit_version(self, txn, version, origin):
-        with self._version_lock:
-            self._commit_version_unlocked(txn, version, origin)
-
-    def _get_next_version_id(self):
-        if len(self._versions) > 0:
-            id = self._versions[-1].id + 1
-        else:
-            id = 1
-        return id
-
-    def find_node(
-        self, name: Union[dns.name.Name, str], create: bool = False
-    ) -> dns.node.Node:
-        if create:
-            raise UseTransaction
-        return super().find_node(name)
-
-    def delete_node(self, name: Union[dns.name.Name, str]) -> None:
-        raise UseTransaction
-
-    def find_rdataset(
-        self,
-        name: Union[dns.name.Name, str],
-        rdtype: Union[dns.rdatatype.RdataType, str],
-        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
-        create: bool = False,
-    ) -> dns.rdataset.Rdataset:
-        if create:
-            raise UseTransaction
-        rdataset = super().find_rdataset(name, rdtype, covers)
-        return dns.rdataset.ImmutableRdataset(rdataset)
-
-    def get_rdataset(
-        self,
-        name: Union[dns.name.Name, str],
-        rdtype: Union[dns.rdatatype.RdataType, str],
-        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
-        create: bool = False,
-    ) -> Optional[dns.rdataset.Rdataset]:
-        if create:
-            raise UseTransaction
-        rdataset = super().get_rdataset(name, rdtype, covers)
-        if rdataset is not None:
-            return dns.rdataset.ImmutableRdataset(rdataset)
-        else:
-            return None
-
-    def delete_rdataset(
-        self,
-        name: Union[dns.name.Name, str],
-        rdtype: Union[dns.rdatatype.RdataType, str],
-        covers: Union[dns.rdatatype.RdataType, str] = dns.rdatatype.NONE,
-    ) -> None:
-        raise UseTransaction
-
-    def replace_rdataset(
-        self, name: Union[dns.name.Name, str], replacement: dns.rdataset.Rdataset
-    ) -> None:
-        raise UseTransaction
+    def _end_write_unlocked(self, txn):
+        assert self._write_txn == txn
+        self._write_txn = None
+        self._maybe_wakeup_one_waiter_unlocked()
