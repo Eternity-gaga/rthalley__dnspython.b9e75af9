@@ -82,6 +82,10 @@ class DSBase(dns.rdata.Rdata):
 
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
+        """Read the DS record fields from a DNS wire format parser"""
         header = parser.get_struct("!HBB")
+        key_tag = header[0]
+        algorithm = header[1]
+        digest_type = header[2]
         digest = parser.get_remaining()
-        return cls(rdclass, rdtype, header[0], header[1], header[2], digest)
+        return cls(rdclass, rdtype, key_tag, algorithm, digest_type, digest)
