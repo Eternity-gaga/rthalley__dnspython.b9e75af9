@@ -1175,13 +1175,6 @@ def tcp(
 
     wire = q.to_wire()
     (begin_time, expiration) = _compute_times(timeout)
-    if sock:
-        cm: contextlib.AbstractContextManager = contextlib.nullcontext(sock)
-    else:
-        (af, destination, source) = _destination_and_source(
-            where, port, source, source_port
-        )
-        cm = _make_socket(af, socket.SOCK_STREAM, source)
     with cm as s:
         if not sock:
             # pylint: disable=possibly-used-before-assignment
