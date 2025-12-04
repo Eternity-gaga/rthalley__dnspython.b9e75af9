@@ -271,27 +271,6 @@ class IDNA2008Codec(IDNACodec):
         self.allow_pure_ascii = allow_pure_ascii
         self.strict_decode = strict_decode
 
-    def encode(self, label: str) -> bytes:
-        if label == "":
-            return b""
-        if self.allow_pure_ascii and is_all_ascii(label):
-            encoded = label.encode("ascii")
-            if len(encoded) > 63:
-                raise LabelTooLong
-            return encoded
-        if not have_idna_2008:
-            raise NoIDNA2008
-        try:
-            if self.uts_46:
-                # pylint: disable=possibly-used-before-assignment
-                label = idna.uts46_remap(label, False, self.transitional)
-            return idna.alabel(label)
-        except idna.IDNAError as e:
-            if e.args[0] == "Label too long":
-                raise LabelTooLong
-            else:
-                raise IDNAException(idna_exception=e)
-
     def decode(self, label: bytes) -> str:
         if not self.strict_decode:
             return super().decode(label)
