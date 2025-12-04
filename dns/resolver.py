@@ -1190,7 +1190,6 @@ class BaseResolver:
                 if isinstance(nameserver, dns.nameserver.Nameserver):
                     enriched_nameserver = nameserver
                 elif dns.inet.is_address(nameserver):
-                    port = nameserver_ports.get(nameserver, default_port)
                     enriched_nameserver = dns.nameserver.Do53Nameserver(
                         nameserver, port
                     )
