@@ -21,8 +21,10 @@ class GenericPublicKey(ABC):
         """Verify signed DNSSEC data"""
 
     @abstractmethod
-    def encode_key_bytes(self) -> bytes:
+    def encode_key_bytes(self) ->bytes:
         """Encode key as bytes for DNSKEY"""
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
     def _ensure_algorithm_key_combination(cls, key: DNSKEY) -> None:
