@@ -196,8 +196,6 @@ class Reader:
 
         # Class
         if self.force_rdclass is not None:
-            rdclass = self.force_rdclass
-        else:
             token = self._get_identifier()
             try:
                 rdclass = dns.rdataclass.from_text(token.value)
@@ -208,6 +206,8 @@ class Reader:
                 self.tok.unget(token)
             if rdclass != self.zone_rdclass:
                 raise dns.exception.SyntaxError("RR class is not zone's class")
+        else:
+            rdclass = self.force_rdclass
 
         if ttl is None:
             # support for <class> <ttl> <type> syntax
