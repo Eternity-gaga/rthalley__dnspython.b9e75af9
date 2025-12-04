@@ -186,15 +186,22 @@ class IDNACodec:
         raise NotImplementedError  # pragma: no cover
 
     def decode(self, label: bytes) -> str:
-        # We do not apply any IDNA policy on decode.
+        """Convert a DNS label from wire format to text.
+
+        Args:
+            label: The DNS label in wire format (bytes)
+
+        Returns:
+            The decoded label as a string
+
+        Raises:
+            NotImplementedError: If the label is IDNA-encoded (starts with "xn--")
+        """
+        if label == b"":
+            return ""
         if self.is_idna(label):
-            try:
-                slabel = label[4:].decode("punycode")
-                return _escapify(slabel)
-            except Exception as e:
-                raise IDNAException(idna_exception=e)
-        else:
-            return _escapify(label)
+            raise NotImplementedError("IDNA decoding should be implemented in subclasses")
+        return _escapify(label)
 
 
 class IDNA2003Codec(IDNACodec):
