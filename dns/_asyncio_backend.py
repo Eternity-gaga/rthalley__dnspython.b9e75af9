@@ -38,15 +38,12 @@ class _DatagramProtocol:
             self.recvfrom.set_exception(exc)
 
     def connection_lost(self, exc):
+        """TODO: Implement this function"""
         if self.recvfrom and not self.recvfrom.done():
             if exc is None:
-                # EOF we triggered.  Is there a better way to do this?
-                try:
-                    raise EOFError("EOF")
-                except EOFError as e:
-                    self.recvfrom.set_exception(e)
-            else:
-                self.recvfrom.set_exception(exc)
+                exc = ConnectionError("Connection lost")
+            self.recvfrom.set_exception(exc)
+        self.transport = None
 
     def close(self):
         if self.transport is not None:
