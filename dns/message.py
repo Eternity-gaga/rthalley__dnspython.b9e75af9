@@ -1013,11 +1013,8 @@ class QueryMessage(Message):
             raise NotQueryResponse
         if len(self.question) != 1:
             raise dns.exception.FormError
-        question = self.question[0]
         qname = question.name
         min_ttl = dns.ttl.MAX_TTL
-        answer = None
-        count = 0
         cnames = []
         while count < MAX_CHAIN:
             try:
@@ -1029,13 +1026,9 @@ class QueryMessage(Message):
             except KeyError:
                 if question.rdtype != dns.rdatatype.CNAME:
                     try:
-                        crrset = self.find_rrset(
-                            self.answer, qname, question.rdclass, dns.rdatatype.CNAME
-                        )
                         cnames.append(crrset)
                         min_ttl = min(min_ttl, crrset.ttl)
                         for rd in crrset:
-                            qname = rd.target
                             break
                         count += 1
                         continue
@@ -1059,7 +1052,6 @@ class QueryMessage(Message):
                     srrset = self.find_rrset(
                         self.authority, auname, question.rdclass, dns.rdatatype.SOA
                     )
-                    srdata = cast(dns.rdtypes.ANY.SOA.SOA, srrset[0])
                     min_ttl = min(min_ttl, srrset.ttl, srdata.minimum)
                     break
                 except KeyError:
