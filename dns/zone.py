@@ -874,12 +874,17 @@ class Zone(dns.transaction.TransactionManager):
         txn._setup_version()
         return txn
 
-    def origin_information(
-        self,
-    ) -> Tuple[Optional[dns.name.Name], bool, Optional[dns.name.Name]]:
-        effective: Optional[dns.name.Name]
+    def origin_information(self) -> Tuple[Optional[dns.name.Name], bool,
+                                         Optional[dns.name.Name]]:
+        """Return the zone's origin information.
+
+        Returns a tuple of (absolute origin, relativize flag, effective origin).
+        The effective origin is the absolute origin if relativize is False,
+        or the empty name if relativize is True. If the absolute origin is
+        None, then the effective origin will also be None.
+        """
         if self.relativize:
-            effective = dns.name.empty
+            effective = dns.name.empty if self.origin is not None else None
         else:
             effective = self.origin
         return (self.origin, self.relativize, effective)
