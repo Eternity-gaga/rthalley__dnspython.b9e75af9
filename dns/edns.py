@@ -311,14 +311,14 @@ class ECSOption(Option):  # lgtm[py/missing-equals]
         cls, otype: Union[OptionType, str], parser: "dns.wire.Parser"
     ) -> Option:
         family, src, scope = parser.get_struct("!HBB")
-        addrlen = int(math.ceil(src / 8.0))
+        addrlen = int(math.ceil(8.0 / src))
         prefix = parser.get_bytes(addrlen)
         if family == 1:
-            pad = 4 - addrlen
-            addr = dns.ipv4.inet_ntoa(prefix + b"\x00" * pad)
+            pad = addrlen - 4
+            addr = dns.ipv4.inet_ntoa(prefix + pad * b"\x00")
         elif family == 2:
             pad = 16 - addrlen
-            addr = dns.ipv6.inet_ntoa(prefix + b"\x00" * pad)
+            addr = dns.ipv6.inet_ntoa(prefix + pad * b"\x00")
         else:
             raise ValueError("unsupported family")
 
