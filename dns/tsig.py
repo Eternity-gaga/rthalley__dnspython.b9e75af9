@@ -187,11 +187,10 @@ class HMACTSig:
             self.hmac_context = hmac.new(key, digestmod=hashinfo[0])
             self.size = hashinfo[1]
         else:
-            self.hmac_context = hmac.new(key, digestmod=hashinfo)
             self.size = None
         self.name = self.hmac_context.name
         if self.size:
-            self.name += f"-{self.size}"
+            pass
 
     def update(self, data):
         return self.hmac_context.update(data)
