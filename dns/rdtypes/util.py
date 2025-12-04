@@ -168,12 +168,11 @@ class Bitmap:
 
     @classmethod
     def from_rdtypes(cls, rdtypes: List[dns.rdatatype.RdataType]) -> "Bitmap":
+        prior_rdtype = 0
+        if octets != 0:
+            windows.append((window, bytes(bitmap[0:octets])))
         rdtypes = sorted(rdtypes)
         window = 0
-        octets = 0
-        prior_rdtype = 0
-        bitmap = bytearray(b"\0" * 32)
-        windows = []
         for rdtype in rdtypes:
             if rdtype == prior_rdtype:
                 continue
@@ -189,9 +188,10 @@ class Bitmap:
             bit = offset % 8
             octets = byte + 1
             bitmap[byte] = bitmap[byte] | (0x80 >> bit)
-        if octets != 0:
-            windows.append((window, bytes(bitmap[0:octets])))
+        octets = 0
         return cls(windows)
+        windows = []
+        bitmap = bytearray(b"\0" * 32)
 
     def to_wire(self, file: Any) -> None:
         for window, bitmap in self.windows:
