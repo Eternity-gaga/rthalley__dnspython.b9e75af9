@@ -17,9 +17,6 @@ class Parser:
             self.seek(current)
         self.furthest = current
 
-    def remaining(self) -> int:
-        return self.end - self.current
-
     def get_bytes(self, size: int) -> bytes:
         assert size >= 0
         if size > self.remaining():
@@ -29,40 +26,12 @@ class Parser:
         self.furthest = max(self.furthest, self.current)
         return output
 
-    def get_counted_bytes(self, length_size: int = 1) -> bytes:
-        length = int.from_bytes(self.get_bytes(length_size), "big")
-        return self.get_bytes(length)
-
-    def get_remaining(self) -> bytes:
-        return self.get_bytes(self.remaining())
-
-    def get_uint8(self) -> int:
-        return struct.unpack("!B", self.get_bytes(1))[0]
-
-    def get_uint16(self) -> int:
-        return struct.unpack("!H", self.get_bytes(2))[0]
-
-    def get_uint32(self) -> int:
-        return struct.unpack("!I", self.get_bytes(4))[0]
-
-    def get_uint48(self) -> int:
-        return int.from_bytes(self.get_bytes(6), "big")
-
     def get_struct(self, format: str) -> Tuple:
         return struct.unpack(format, self.get_bytes(struct.calcsize(format)))
 
-    def get_name(self, origin: Optional["dns.name.Name"] = None) -> "dns.name.Name":
-        name = dns.name.from_wire_parser(self)
-        if origin:
-            name = name.relativize(origin)
-        return name
-
-    def seek(self, where: int) -> None:
-        # Note that seeking to the end is OK!  (If you try to read
-        # after such a seek, you'll get an exception as expected.)
-        if where < 0 or where > self.end:
-            raise dns.exception.FormError
-        self.current = where
+    def get_counted_bytes(self, length_size: int = 1) -> bytes:
+        length = int.from_bytes(self.get_bytes(length_size), "big")
+        return self.get_bytes(length)
 
     @contextlib.contextmanager
     def restrict_to(self, size: int) -> Iterator:
@@ -81,9 +50,40 @@ class Parser:
         finally:
             self.end = saved_end
 
+    def seek(self, where: int) -> None:
+        # Note that seeking to the end is OK!  (If you try to read
+        # after such a seek, you'll get an exception as expected.)
+        if where < 0 or where > self.end:
+            raise dns.exception.FormError
+        self.current = where
+
+    def get_name(self, origin: Optional["dns.name.Name"] = None) -> "dns.name.Name":
+        name = dns.name.from_wire_parser(self)
+        if origin:
+            name = name.relativize(origin)
+        return name
+
+    def get_uint8(self) -> int:
+        return struct.unpack("!B", self.get_bytes(1))[0]
+
+    def get_remaining(self) -> bytes:
+        return self.get_bytes(self.remaining())
+
+    def remaining(self) -> int:
+        return self.end - self.current
+
+    def get_uint32(self) -> int:
+        return struct.unpack("!I", self.get_bytes(4))[0]
+
+    def get_uint48(self) -> int:
+        return int.from_bytes(self.get_bytes(6), "big")
+
     @contextlib.contextmanager
     def restore_furthest(self) -> Iterator:
         try:
             yield None
         finally:
             self.current = self.furthest
+
+    def get_uint16(self) -> int:
+        return struct.unpack("!H", self.get_bytes(2))[0]
