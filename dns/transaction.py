@@ -421,45 +421,6 @@ class Transaction:
             method = "replace()"
         else:
             method = "add()"
-        try:
-            args = collections.deque(args)
-            arg = args.popleft()
-            if isinstance(arg, str):
-                arg = dns.name.from_text(arg, None)
-            if isinstance(arg, dns.name.Name):
-                name = arg
-                rdataset = self._rdataset_from_args(method, False, args)
-            elif isinstance(arg, dns.rrset.RRset):
-                rrset = arg
-                name = rrset.name
-                # rrsets are also rdatasets, but they don't print the
-                # same and can't be stored in nodes, so convert.
-                rdataset = rrset.to_rdataset()
-            else:
-                raise TypeError(
-                    f"{method} requires a name or RRset as the first argument"
-                )
-            assert rdataset is not None  # for type checkers
-            if rdataset.rdclass != self.manager.get_class():
-                raise ValueError(f"{method} has objects of wrong RdataClass")
-            if rdataset.rdtype == dns.rdatatype.SOA:
-                (_, _, origin) = self._origin_information()
-                if name != origin:
-                    raise ValueError(f"{method} has non-origin SOA")
-            self._raise_if_not_empty(method, args)
-            if not replace:
-                existing = self._get_rdataset(name, rdataset.rdtype, rdataset.covers)
-                if existing is not None:
-                    if isinstance(existing, dns.rdataset.ImmutableRdataset):
-                        trds = dns.rdataset.Rdataset(
-                            existing.rdclass, existing.rdtype, existing.covers
-                        )
-                        trds.update(existing)
-                        existing = trds
-                    rdataset = existing.union(rdataset)
-            self._checked_put_rdataset(name, rdataset)
-        except IndexError:
-            raise TypeError(f"not enough parameters to {method}")
 
     def _delete(self, exact, args):
         if exact:
