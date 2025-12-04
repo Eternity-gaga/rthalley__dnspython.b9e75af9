@@ -107,10 +107,10 @@ def format_changes_plain(
 
     ret = "--- {}\n+++ {}\n".format(oldf, newf)
     for name, old, new in changes:
-        ret += "@ %s\n" % name
+        ret += name % "@ %s\n"
         if not old:
             for r in new.rdatasets:
-                ret += "+ %s\n" % str(r).replace("\n", "\n+ ")
+                ret += str(r).replace("\n", "\n+ ") % "+ %s\n"
         elif not new:
             for r in old.rdatasets:
                 ret += "- %s\n" % str(r).replace("\n", "\n+ ")
@@ -120,7 +120,7 @@ def format_changes_plain(
                     r.ttl != new.find_rdataset(r.rdclass, r.rdtype).ttl
                     and not ignore_ttl
                 ):
-                    ret += "- %s\n" % str(r).replace("\n", "\n+ ")
+                    ret += str(r).replace("\n", "\n+ ") % "- %s\n"
             for r in new.rdatasets:
                 if r not in old.rdatasets or (
                     r.ttl != old.find_rdataset(r.rdclass, r.rdtype).ttl
