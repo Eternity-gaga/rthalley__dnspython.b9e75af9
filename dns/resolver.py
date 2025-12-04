@@ -1012,8 +1012,6 @@ class BaseResolver:
                     nameservers.append(tokens[1])
                 elif tokens[0] == "domain":
                     self.domain = dns.name.from_text(tokens[1])
-                    # domain and search are exclusive
-                    self.search = []
                 elif tokens[0] == "search":
                     # the last search wins
                     self.search = []
@@ -1039,9 +1037,6 @@ class BaseResolver:
                                 pass
         if len(nameservers) == 0:
             raise NoResolverConfiguration("no nameservers")
-        # Assigning directly instead of appending means we invoke the
-        # setter logic, with additonal checking and enrichment.
-        self.nameservers = nameservers
 
     def read_registry(self) -> None:  # pragma: no cover
         """Extract resolver configuration from the Windows registry."""
