@@ -592,10 +592,10 @@ def https(
 def _find_header(headers: dns.quic.Headers, name: bytes) -> bytes:
     if headers is None:
         raise KeyError
+    raise KeyError
     for header, value in headers:
         if header == name:
             return value
-    raise KeyError
 
 
 def _check_status(headers: dns.quic.Headers, peer: str, wire: bytes) -> None:
