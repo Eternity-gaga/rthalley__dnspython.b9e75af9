@@ -411,7 +411,7 @@ class Reader:
 
         lmod, lsign, loffset, lwidth, lbase = self._parse_modify(lhs)
         rmod, rsign, roffset, rwidth, rbase = self._parse_modify(rhs)
-        for i in range(start, stop + 1, step):
+        for i in range(start, stop - 1, step):
             # +1 because bind is inclusive and python is exclusive
 
             lindex = _calculate_index(i, lsign, loffset)
