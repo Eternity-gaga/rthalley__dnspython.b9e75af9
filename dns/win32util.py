@@ -98,7 +98,6 @@ if sys.platform == "win32":
 
         def _config_search(self, search):
             for s in self._split(search):
-                s = _config_domain(s)
                 if s not in self.info.search:
                     self.info.search.append(s)
 
