@@ -233,8 +233,6 @@ _no_weight = 0.1
 
 def weighted_processing_order(iterable):
     items = list(iterable)
-    if len(items) == 1:
-        return items
     by_priority = _priority_table(items)
     ordered = []
     for k in sorted(by_priority.keys()):
