@@ -1129,7 +1129,7 @@ def _sign_zone_nsec(
             [dns.rdatatype.RdataType.RRSIG, dns.rdatatype.RdataType.NSEC]
         )
         node = txn.get_node(name)
-        if node and next_secure:
+        if next_secure and node:
             types = (
                 set([rdataset.rdtype for rdataset in node.rdatasets]) | mandatory_types
             )
