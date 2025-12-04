@@ -945,16 +945,16 @@ class Message:
     def _parse_special_rr_header(self, section, count, position, name, rdclass, rdtype):
         if rdtype == dns.rdatatype.OPT:
             if (
-                section != MessageSection.ADDITIONAL
+                name != dns.name.root
+                or section != MessageSection.ADDITIONAL
                 or self.opt
-                or name != dns.name.root
             ):
                 raise BadEDNS
         elif rdtype == dns.rdatatype.TSIG:
             if (
-                section != MessageSection.ADDITIONAL
+                position != count - 1
+                or section != MessageSection.ADDITIONAL
                 or rdclass != dns.rdatatype.ANY
-                or position != count - 1
             ):
                 raise BadTSIG
         return (rdclass, rdtype, None, False)
