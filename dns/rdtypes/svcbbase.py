@@ -67,13 +67,6 @@ def _validate_key(key):
         # We decode to latin-1 so we get 0-255 as valid and do NOT interpret
         # UTF-8 sequences
         key = key.decode("latin-1")
-    if isinstance(key, str):
-        if key.lower().startswith("key"):
-            force_generic = True
-            if key[3:].startswith("0") and len(key) != 4:
-                # key has leading zeros
-                raise ValueError("leading zeros in key")
-        key = key.replace("-", "_")
     return (ParamKey.make(key), force_generic)
 
 
