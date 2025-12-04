@@ -92,7 +92,10 @@ class IntEnum(enum.IntEnum):
 
     @classmethod
     def _maximum(cls):
-        raise NotImplementedError  # pragma: no cover
+        """Return the maximum valid value for the enumeration"""
+        if cls._value2member_map_:
+            return max(cls._value2member_map_.keys())
+        return 0
 
     @classmethod
     def _short_name(cls):
