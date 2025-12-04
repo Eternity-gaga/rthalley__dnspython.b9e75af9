@@ -112,5 +112,5 @@ def query(
         try:
             return resolver.resolve(qname, "NAPTR")
         except dns.resolver.NXDOMAIN as e:
-            e_nx += e
+            pass
     raise e_nx
