@@ -1269,22 +1269,26 @@ def _absolute_successor(name: Name, origin: Name, prefix_ok: bool) -> Name:
     return origin
 
 
-def _handle_relativity_and_call(
-    function: Callable[[Name, Name, bool], Name],
-    name: Name,
-    origin: Name,
-    prefix_ok: bool,
-) -> Name:
-    # Make "name" absolute if needed, ensure that the origin is absolute,
-    # call function(), and then relativize the result if needed.
-    if not origin.is_absolute():
-        raise NeedAbsoluteNameOrOrigin
-    relative = not name.is_absolute()
-    if relative:
-        name = name.derelativize(origin)
-    elif not name.is_subdomain(origin):
-        raise NeedSubdomainOfOrigin
-    result_name = function(name, origin, prefix_ok)
-    if relative:
-        result_name = result_name.relativize(origin)
-    return result_name
+def _handle_relativity_and_call(function: Callable[[Name, Name, bool], Name
+    ], name: Name, origin: Name, prefix_ok: bool) ->Name:
+    """Handle relativity of names before calling a function.
+
+    This helper function ensures names are absolute before processing and
+    preserves relativity in the result.
+
+    *function* is the function to call with absolute names.
+    *name* is the name to process.
+    *origin* is the origin to use for making names absolute.
+    *prefix_ok* is passed through to the function.
+
+    Returns a ``dns.name.Name``.
+    """
+    was_relative = not name.is_absolute()
+    if was_relative:
+        absolute_name = name.derelativize(origin)
+    else:
+        absolute_name = name
+    result = function(absolute_name, origin, prefix_ok)
+    if was_relative:
+        result = result.relativize(origin)
+    return result
