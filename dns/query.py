@@ -71,12 +71,6 @@ if _have_httpx:
     _CoreSyncStream = httpcore._backends.sync.SyncStream
 
     class _NetworkBackend(_CoreNetworkBackend):
-        def __init__(self, resolver, local_port, bootstrap_address, family):
-            super().__init__()
-            self._local_port = local_port
-            self._resolver = resolver
-            self._bootstrap_address = bootstrap_address
-            self._family = family
 
         def connect_tcp(
             self, host, port, timeout=None, local_address=None, socket_options=None
@@ -123,6 +117,12 @@ if _have_httpx:
             self, path, timeout=None, socket_options=None
         ):  # pylint: disable=signature-differs
             raise NotImplementedError
+        def __init__(self, resolver, local_port, bootstrap_address, family):
+            super().__init__()
+            self._local_port = local_port
+            self._resolver = resolver
+            self._bootstrap_address = bootstrap_address
+            self._family = family
 
     class _HTTPTransport(httpx.HTTPTransport):  # pyright: ignore
         def __init__(
