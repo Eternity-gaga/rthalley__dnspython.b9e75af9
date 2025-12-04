@@ -69,30 +69,39 @@ def diff_zones(
     return changes
 
 
-def _nodes_differ(
-    n1,  # type: dns.node.Node
-    n2,  # type: dns.node.Node
-    ignore_ttl,  # type: bool
-    ignore_soa,  # type: bool
-):  # type: (...) -> bool
-    if ignore_soa or not ignore_ttl:
-        # Compare datasets directly
-        for r in n1.rdatasets:
-            if ignore_soa and r.rdtype == dns.rdatatype.SOA:
-                continue
-            if r not in n2.rdatasets:
+def _nodes_differ(n1, n2, ignore_ttl, ignore_soa):
+    """Compare two DNS nodes and return True if they differ, considering the ignore flags"""
+    # Get all record types from both nodes
+    n1_rdtypes = {r.rdtype for r in n1.rdatasets}
+    n2_rdtypes = {r.rdtype for r in n2.rdatasets}
+    
+    # If sets of record types differ, nodes are different
+    if n1_rdtypes != n2_rdtypes:
+        return True
+    
+    # Compare each record type
+    for rdtype in n1_rdtypes:
+        # Skip SOA records if ignore_soa is True
+        if ignore_soa and rdtype == dns.rdatatype.SOA:
+            continue
+            
+        # Get the rdatasets for this type
+        r1 = n1.find_rdataset(dns.rdataclass.IN, rdtype)
+        r2 = n2.find_rdataset(dns.rdataclass.IN, rdtype)
+        
+        # If ignore_ttl is True, compare without TTLs
+        if ignore_ttl:
+            if len(r1) != len(r2):
                 return True
-            if not ignore_ttl:
-                return r.ttl != n2.find_rdataset(r.rdclass, r.rdtype).ttl
-
-        for r in n2.rdatasets:
-            if ignore_soa and r.rdtype == dns.rdatatype.SOA:
-                continue
-            if r not in n1.rdatasets:
+            for rr1, rr2 in zip(r1, r2):
+                if rr1.to_text() != rr2.to_text():
+                    return True
+        else:
+            # Compare including TTLs
+            if r1 != r2:
                 return True
-        assert False
-    else:
-        return n1 != n2
+                
+    return False
 
 
 def format_changes_plain(
