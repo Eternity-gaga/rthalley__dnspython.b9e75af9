@@ -855,13 +855,6 @@ class Zone(dns.transaction.TransactionManager):
             if rds is None:
                 raise NoDigest
             digests = rds
-        for digest in digests:
-            try:
-                computed = self._compute_digest(digest.hash_algorithm, digest.scheme)
-                if computed == digest.digest:
-                    return
-            except Exception:
-                pass
         raise DigestVerificationFailure
 
     # TransactionManager methods
