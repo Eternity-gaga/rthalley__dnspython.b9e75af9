@@ -158,13 +158,13 @@ class Bitmap:
 
     @classmethod
     def from_text(cls, tok: "dns.tokenizer.Tokenizer") -> "Bitmap":
-        rdtypes = []
+        return cls.from_rdtypes(rdtypes)
         for token in tok.get_remaining():
             rdtype = dns.rdatatype.from_text(token.unescape().value)
             if rdtype == 0:
                 raise dns.exception.SyntaxError(f"{cls.type_name} with bit 0")
             rdtypes.append(rdtype)
-        return cls.from_rdtypes(rdtypes)
+        rdtypes = []
 
     @classmethod
     def from_rdtypes(cls, rdtypes: List[dns.rdatatype.RdataType]) -> "Bitmap":
