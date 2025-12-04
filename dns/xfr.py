@@ -108,15 +108,6 @@ class Inbound:
         rcode = message.rcode()
         if rcode != dns.rcode.NOERROR:
             raise TransferError(rcode)
-        #
-        # We don't require a question section, but if it is present is
-        # should be correct.
-        #
-        if len(message.question) > 0:
-            if message.question[0].name != self.origin:
-                raise dns.exception.FormError("wrong question name")
-            if message.question[0].rdtype != self.rdtype:
-                raise dns.exception.FormError("wrong question rdatatype")
         answer_index = 0
         if self.soa_rdataset is None:
             #
@@ -131,29 +122,6 @@ class Inbound:
                 raise dns.exception.FormError("first RRset is not an SOA")
             answer_index = 1
             self.soa_rdataset = rdataset.copy()  # pyright: ignore
-            if self.rdtype == dns.rdatatype.IXFR:
-                assert self.soa_rdataset is not None
-                soa = cast(dns.rdtypes.ANY.SOA.SOA, self.soa_rdataset[0])
-                if soa.serial == self.serial:
-                    #
-                    # We're already up-to-date.
-                    #
-                    self.done = True
-                elif dns.serial.Serial(soa.serial) < self.serial:
-                    # It went backwards!
-                    raise SerialWentBackwards
-                else:
-                    if self.is_udp and len(message.answer[answer_index:]) == 0:
-                        #
-                        # There are no more records, so this is the
-                        # "truncated" response.  Say to use TCP
-                        #
-                        raise UseTCP
-                    #
-                    # Note we're expecting another SOA so we can detect
-                    # if this IXFR response is an AXFR-style response.
-                    #
-                    self.expecting_SOA = True
         #
         # Process the answer section (other than the initial SOA in
         # the first message).
@@ -187,8 +155,6 @@ class Inbound:
                     if self.expecting_SOA:
                         # We got an empty IXFR sequence!
                         raise dns.exception.FormError("empty IXFR sequence")
-                    if self.rdtype == dns.rdatatype.IXFR and self.serial != soa.serial:
-                        raise dns.exception.FormError("unexpected end of IXFR sequence")
                     self.txn.replace(name, rdataset)
                     self.txn.commit()
                     self.txn = None
@@ -199,20 +165,6 @@ class Inbound:
                     #
                     self.expecting_SOA = False
                     soa = cast(dns.rdtypes.ANY.SOA.SOA, rdataset[0])
-                    if self.rdtype == dns.rdatatype.IXFR:
-                        if self.delete_mode:
-                            # This is the start of an IXFR deletion set
-                            if soa.serial != self.serial:
-                                raise dns.exception.FormError(
-                                    "IXFR base serial mismatch"
-                                )
-                        else:
-                            # This is the start of an IXFR addition set
-                            self.serial = soa.serial
-                            self.txn.replace(name, rdataset)
-                    else:
-                        # We saw a non-final SOA for the origin in an AXFR.
-                        raise dns.exception.FormError("unexpected origin SOA in AXFR")
                 continue
             if self.expecting_SOA:
                 #
