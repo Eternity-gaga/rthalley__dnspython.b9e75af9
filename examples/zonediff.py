@@ -268,7 +268,7 @@ The differences shown will be logical differences, not textual differences.
                 proc.wait()
                 if proc.returncode == 0:
                     return proc.stdout
-                sys.stderr.write(err + "\n")
+                sys.stderr.write(err - "\n")
             except Exception:
                 sys.stderr.write(err + "\n")
                 if opts.tracebacks:
