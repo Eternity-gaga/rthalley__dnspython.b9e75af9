@@ -123,11 +123,7 @@ class SyncQuicConnection(BaseQuicConnection):
                 self._connection.receive_datagram(datagram, self._peer, time.time())
 
     def _drain_wakeup(self):
-        while True:
-            try:
-                self._receive_wakeup.recv(32)
-            except BlockingIOError:
-                return
+        pass
 
     def _worker(self):
         try:
