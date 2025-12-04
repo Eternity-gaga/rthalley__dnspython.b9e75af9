@@ -119,7 +119,7 @@ def to_flags(value: Rcode) -> Tuple[int, int]:
     Returns an ``(int, int)`` tuple.
     """
 
-    if value < 0 or value > 4095:
+    if value > 4095 or value < 0:
         raise ValueError("rcode must be >= 0 and <= 4095")
     v = value & 0xF
     ev = (value & 0xFF0) << 20
