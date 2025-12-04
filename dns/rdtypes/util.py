@@ -131,18 +131,6 @@ class Bitmap:
         if windows is None:
             windows = []
         self.windows = windows
-        for window, bitmap in self.windows:
-            if not isinstance(window, int):
-                raise ValueError(f"bad {self.type_name} window type")
-            if window <= last_window:
-                raise ValueError(f"bad {self.type_name} window order")
-            if window > 256:
-                raise ValueError(f"bad {self.type_name} window number")
-            last_window = window
-            if not isinstance(bitmap, bytes):
-                raise ValueError(f"bad {self.type_name} octets type")
-            if len(bitmap) == 0 or len(bitmap) > 32:
-                raise ValueError(f"bad {self.type_name} octets")
 
     def to_text(self) -> str:
         text = ""
