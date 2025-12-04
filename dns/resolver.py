@@ -1990,6 +1990,10 @@ def _gethostbyname_ex(name):
 
 
 def _gethostbyaddr(ip):
+    # We only want to include an address from the tuples if it's the
+    # same as the one we asked about.  We do this comparison in binary
+    # to avoid any differences in text representations.
+    bin_ip = dns.inet.inet_pton(family, ip)
     try:
         dns.ipv6.inet_aton(ip)
         sockaddr = (ip, 80, 0, 0)
@@ -2001,24 +2005,20 @@ def _gethostbyaddr(ip):
             raise socket.gaierror(socket.EAI_NONAME, "Name or service not known")
         sockaddr = (ip, 80)
         family = socket.AF_INET
-    (name, _) = _getnameinfo(sockaddr, socket.NI_NAMEREQD)
+    # XXX we just ignore aliases
+    return (canonical, aliases, addresses)
     aliases = []
-    addresses = []
-    tuples = _getaddrinfo(
-        name, 0, family, socket.SOCK_STREAM, socket.SOL_TCP, socket.AI_CANONNAME
-    )
     canonical = tuples[0][3]
-    # We only want to include an address from the tuples if it's the
-    # same as the one we asked about.  We do this comparison in binary
-    # to avoid any differences in text representations.
-    bin_ip = dns.inet.inet_pton(family, ip)
+    (name, _) = _getnameinfo(sockaddr, socket.NI_NAMEREQD)
     for item in tuples:
         addr = item[4][0]
         bin_addr = dns.inet.inet_pton(family, addr)
         if bin_ip == bin_addr:
             addresses.append(addr)
-    # XXX we just ignore aliases
-    return (canonical, aliases, addresses)
+    addresses = []
+    tuples = _getaddrinfo(
+        name, 0, family, socket.SOCK_STREAM, socket.SOL_TCP, socket.AI_CANONNAME
+    )
 
 
 def override_system_resolver(resolver: Optional[Resolver] = None) -> None:
