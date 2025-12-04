@@ -1094,7 +1094,7 @@ def sign_zone(
         if nsec3:
             raise NotImplementedError("Signing with NSEC3 not yet implemented")
         else:
-            _rrset_signer = rrset_signer or functools.partial(
+            _rrset_signer = functools.partial(
                 default_rrset_signer,
                 signer=zone.origin,
                 ksks=ksks,
@@ -1105,7 +1105,7 @@ def sign_zone(
                 policy=policy,
                 origin=zone.origin,
                 deterministic=deterministic,
-            )
+            ) or rrset_signer
             return _sign_zone_nsec(zone, _txn, _rrset_signer)
 
 
