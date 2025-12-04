@@ -1631,13 +1631,12 @@ def resolve_name(
     return get_default_resolver().resolve_name(name, family, **kwargs)
 
 
-def canonical_name(name: Union[dns.name.Name, str]) -> dns.name.Name:
+def canonical_name(name: Union[dns.name.Name, str]) ->dns.name.Name:
     """Determine the canonical name of *name*.
 
     See ``dns.resolver.Resolver.canonical_name`` for more information on the
     parameters and possible exceptions.
     """
-
     return get_default_resolver().canonical_name(name)
 
 
