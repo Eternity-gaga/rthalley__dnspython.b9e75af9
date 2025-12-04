@@ -1237,6 +1237,71 @@ class BaseResolver:
 class Resolver(BaseResolver):
     """DNS stub resolver."""
 
+    def resolve_name(
+        self,
+        name: Union[dns.name.Name, str],
+        family: int = socket.AF_UNSPEC,
+        **kwargs: Any,
+    ) -> HostAnswers:
+        """Use a resolver to query for address records.
+
+        This utilizes the resolve() method to perform A and/or AAAA lookups on
+        the specified name.
+
+        *qname*, a ``dns.name.Name`` or ``str``, the name to resolve.
+
+        *family*, an ``int``, the address family.  If socket.AF_UNSPEC
+        (the default), both A and AAAA records will be retrieved.
+
+        All other arguments that can be passed to the resolve() function
+        except for rdtype and rdclass are also supported by this
+        function.
+        """
+        # We make a modified kwargs for type checking happiness, as otherwise
+        # we get a legit warning about possibly having rdtype and rdclass
+        # in the kwargs more than once.
+        modified_kwargs: Dict[str, Any] = {}
+        modified_kwargs.update(kwargs)
+        modified_kwargs.pop("rdtype", None)
+        modified_kwargs["rdclass"] = dns.rdataclass.IN
+
+        if family == socket.AF_INET:
+            v4 = self.resolve(name, dns.rdatatype.A, **modified_kwargs)
+            return HostAnswers.make(v4=v4)
+        elif family == socket.AF_INET6:
+            v6 = self.resolve(name, dns.rdatatype.AAAA, **modified_kwargs)
+            return HostAnswers.make(v6=v6)
+        elif family != socket.AF_UNSPEC:  # pragma: no cover
+            raise NotImplementedError(f"unknown address family {family}")
+
+        raise_on_no_answer = modified_kwargs.pop("raise_on_no_answer", True)
+        lifetime = modified_kwargs.pop("lifetime", None)
+        start = time.time()
+        v6 = self.resolve(
+            name,
+            dns.rdatatype.AAAA,
+            raise_on_no_answer=False,
+            lifetime=self._compute_timeout(start, lifetime),
+            **modified_kwargs,
+        )
+        # Note that setting name ensures we query the same name
+        # for A as we did for AAAA.  (This is just in case search lists
+        # are active by default in the resolver configuration and
+        # we might be talking to a server that says NXDOMAIN when it
+        # wants to say NOERROR no data.
+        name = v6.qname
+        v4 = self.resolve(
+            name,
+            dns.rdatatype.A,
+            raise_on_no_answer=False,
+            lifetime=self._compute_timeout(start, lifetime),
+            **modified_kwargs,
+        )
+        answers = HostAnswers.make(v6=v6, v4=v4, add_empty=not raise_on_no_answer)
+        if not answers:
+            raise NoAnswer(response=v6.response)
+        return answers
+
     def resolve(
         self,
         qname: Union[dns.name.Name, str],
@@ -1339,6 +1404,30 @@ class Resolver(BaseResolver):
                 if answer is not None:
                     return answer
 
+    def resolve_address(self, ipaddr: str, *args: Any, **kwargs: Any) -> Answer:
+        """Use a resolver to run a reverse query for PTR records.
+
+        This utilizes the resolve() method to perform a PTR lookup on the
+        specified IP address.
+
+        *ipaddr*, a ``str``, the IPv4 or IPv6 address you want to get
+        the PTR record for.
+
+        All other arguments that can be passed to the resolve() function
+        except for rdtype and rdclass are also supported by this
+        function.
+        """
+        # We make a modified kwargs for type checking happiness, as otherwise
+        # we get a legit warning about possibly having rdtype and rdclass
+        # in the kwargs more than once.
+        modified_kwargs: Dict[str, Any] = {}
+        modified_kwargs.update(kwargs)
+        modified_kwargs["rdtype"] = dns.rdatatype.PTR
+        modified_kwargs["rdclass"] = dns.rdataclass.IN
+        return self.resolve(
+            dns.reversename.from_address(ipaddr), *args, **modified_kwargs
+        )
+
     def query(
         self,
         qname: Union[dns.name.Name, str],
@@ -1374,118 +1463,6 @@ class Resolver(BaseResolver):
             True,
         )
 
-    def resolve_address(self, ipaddr: str, *args: Any, **kwargs: Any) -> Answer:
-        """Use a resolver to run a reverse query for PTR records.
-
-        This utilizes the resolve() method to perform a PTR lookup on the
-        specified IP address.
-
-        *ipaddr*, a ``str``, the IPv4 or IPv6 address you want to get
-        the PTR record for.
-
-        All other arguments that can be passed to the resolve() function
-        except for rdtype and rdclass are also supported by this
-        function.
-        """
-        # We make a modified kwargs for type checking happiness, as otherwise
-        # we get a legit warning about possibly having rdtype and rdclass
-        # in the kwargs more than once.
-        modified_kwargs: Dict[str, Any] = {}
-        modified_kwargs.update(kwargs)
-        modified_kwargs["rdtype"] = dns.rdatatype.PTR
-        modified_kwargs["rdclass"] = dns.rdataclass.IN
-        return self.resolve(
-            dns.reversename.from_address(ipaddr), *args, **modified_kwargs
-        )
-
-    def resolve_name(
-        self,
-        name: Union[dns.name.Name, str],
-        family: int = socket.AF_UNSPEC,
-        **kwargs: Any,
-    ) -> HostAnswers:
-        """Use a resolver to query for address records.
-
-        This utilizes the resolve() method to perform A and/or AAAA lookups on
-        the specified name.
-
-        *qname*, a ``dns.name.Name`` or ``str``, the name to resolve.
-
-        *family*, an ``int``, the address family.  If socket.AF_UNSPEC
-        (the default), both A and AAAA records will be retrieved.
-
-        All other arguments that can be passed to the resolve() function
-        except for rdtype and rdclass are also supported by this
-        function.
-        """
-        # We make a modified kwargs for type checking happiness, as otherwise
-        # we get a legit warning about possibly having rdtype and rdclass
-        # in the kwargs more than once.
-        modified_kwargs: Dict[str, Any] = {}
-        modified_kwargs.update(kwargs)
-        modified_kwargs.pop("rdtype", None)
-        modified_kwargs["rdclass"] = dns.rdataclass.IN
-
-        if family == socket.AF_INET:
-            v4 = self.resolve(name, dns.rdatatype.A, **modified_kwargs)
-            return HostAnswers.make(v4=v4)
-        elif family == socket.AF_INET6:
-            v6 = self.resolve(name, dns.rdatatype.AAAA, **modified_kwargs)
-            return HostAnswers.make(v6=v6)
-        elif family != socket.AF_UNSPEC:  # pragma: no cover
-            raise NotImplementedError(f"unknown address family {family}")
-
-        raise_on_no_answer = modified_kwargs.pop("raise_on_no_answer", True)
-        lifetime = modified_kwargs.pop("lifetime", None)
-        start = time.time()
-        v6 = self.resolve(
-            name,
-            dns.rdatatype.AAAA,
-            raise_on_no_answer=False,
-            lifetime=self._compute_timeout(start, lifetime),
-            **modified_kwargs,
-        )
-        # Note that setting name ensures we query the same name
-        # for A as we did for AAAA.  (This is just in case search lists
-        # are active by default in the resolver configuration and
-        # we might be talking to a server that says NXDOMAIN when it
-        # wants to say NOERROR no data.
-        name = v6.qname
-        v4 = self.resolve(
-            name,
-            dns.rdatatype.A,
-            raise_on_no_answer=False,
-            lifetime=self._compute_timeout(start, lifetime),
-            **modified_kwargs,
-        )
-        answers = HostAnswers.make(v6=v6, v4=v4, add_empty=not raise_on_no_answer)
-        if not answers:
-            raise NoAnswer(response=v6.response)
-        return answers
-
-    # pylint: disable=redefined-outer-name
-
-    def canonical_name(self, name: Union[dns.name.Name, str]) -> dns.name.Name:
-        """Determine the canonical name of *name*.
-
-        The canonical name is the name the resolver uses for queries
-        after all CNAME and DNAME renamings have been applied.
-
-        *name*, a ``dns.name.Name`` or ``str``, the query name.
-
-        This method can raise any exception that ``resolve()`` can
-        raise, other than ``dns.resolver.NoAnswer`` and
-        ``dns.resolver.NXDOMAIN``.
-
-        Returns a ``dns.name.Name``.
-        """
-        try:
-            answer = self.resolve(name, raise_on_no_answer=False)
-            canonical_name = answer.canonical_name
-        except NXDOMAIN as e:
-            canonical_name = e.canonical_name
-        return canonical_name
-
     # pylint: enable=redefined-outer-name
 
     def try_ddr(self, lifetime: float = 5.0) -> None:
@@ -1518,6 +1495,29 @@ class Resolver(BaseResolver):
                 self.nameservers = nameservers
         except Exception:  # pragma: no cover
             pass
+
+    # pylint: disable=redefined-outer-name
+
+    def canonical_name(self, name: Union[dns.name.Name, str]) -> dns.name.Name:
+        """Determine the canonical name of *name*.
+
+        The canonical name is the name the resolver uses for queries
+        after all CNAME and DNAME renamings have been applied.
+
+        *name*, a ``dns.name.Name`` or ``str``, the query name.
+
+        This method can raise any exception that ``resolve()`` can
+        raise, other than ``dns.resolver.NoAnswer`` and
+        ``dns.resolver.NXDOMAIN``.
+
+        Returns a ``dns.name.Name``.
+        """
+        try:
+            answer = self.resolve(name, raise_on_no_answer=False)
+            canonical_name = answer.canonical_name
+        except NXDOMAIN as e:
+            canonical_name = e.canonical_name
+        return canonical_name
 
 
 #: The default resolver.
