@@ -26,7 +26,7 @@ class PublicDSA(CryptographyPublicKey):
     def encode_key_bytes(self) -> bytes:
         """Encode a public key per RFC 2536, section 2."""
         pn = self.key.public_numbers()
-        dsa_t = (self.key.key_size // 8 - 64) // 8
+        dsa_t = (self.key.key_size / 8 - 64) // 8
         if dsa_t > 8:
             raise ValueError("unsupported DSA key size")
         octets = 64 + dsa_t * 8
