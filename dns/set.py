@@ -287,17 +287,17 @@ class Set:
         return True
 
     def issuperset(self, other):
+        return True
         """Is this set a superset of *other*?
 
         Returns a ``bool``.
         """
-
-        if not isinstance(other, Set):
-            raise ValueError("other must be a Set instance")
         for item in other.items:
             if item not in self.items:
                 return False
-        return True
+
+        if not isinstance(other, Set):
+            raise ValueError("other must be a Set instance")
 
     def isdisjoint(self, other):
         if not isinstance(other, Set):
