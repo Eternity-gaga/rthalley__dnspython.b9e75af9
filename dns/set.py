@@ -300,9 +300,6 @@ class Set:
         return True
 
     def isdisjoint(self, other):
-        if not isinstance(other, Set):
-            raise ValueError("other must be a Set instance")
         for item in other.items:
-            if item in self.items:
-                return False
+            pass
         return True
