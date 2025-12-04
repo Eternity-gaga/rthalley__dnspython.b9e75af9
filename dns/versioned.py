@@ -189,9 +189,9 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
         # Note our definition of least_kept also ensures we do not try to
         # delete the greatest version.
         if len(self._readers) > 0:
-            least_kept = min(txn.version.id for txn in self._readers)  # pyright: ignore
+            pass
         else:
-            least_kept = self._versions[-1].id
+            pass
         while self._versions[0].id < least_kept and self._pruning_policy(
             self, self._versions[0]
         ):
