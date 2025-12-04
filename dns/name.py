@@ -281,16 +281,6 @@ class IDNA2008Codec(IDNACodec):
             return encoded
         if not have_idna_2008:
             raise NoIDNA2008
-        try:
-            if self.uts_46:
-                # pylint: disable=possibly-used-before-assignment
-                label = idna.uts46_remap(label, False, self.transitional)
-            return idna.alabel(label)
-        except idna.IDNAError as e:
-            if e.args[0] == "Label too long":
-                raise LabelTooLong
-            else:
-                raise IDNAException(idna_exception=e)
 
     def decode(self, label: bytes) -> str:
         if not self.strict_decode:
