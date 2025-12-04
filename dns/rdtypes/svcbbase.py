@@ -238,28 +238,64 @@ class MandatoryParam(Param):
 
 @dns.immutable.immutable
 class ALPNParam(Param):
+
     def __init__(self, ids):
-        self.ids = dns.rdata.Rdata._as_tuple(
-            ids, lambda x: dns.rdata.Rdata._as_bytes(x, True, 255, False)
-        )
+        """Initialize an ALPN parameter with protocol identifiers.
+        
+        Args:
+            ids: A sequence of protocol identifiers (bytes)
+        """
+        self.ids = dns.rdata.Rdata._as_tuple(ids, dns.rdata.Rdata._as_bytes)
 
     @classmethod
     def from_value(cls, value):
-        return cls(_split(_unescape(value)))
+        """Create an ALPNParam from a text value.
+        
+        Args:
+            value: A string containing comma-separated protocol identifiers
+        Returns:
+            An ALPNParam instance
+        """
+        if value is None or value == "":
+            return None
+        ids = _split(_unescape(value))
+        return cls(ids)
 
     def to_text(self):
-        value = ",".join([_escapify(id) for id in self.ids])
-        return '"' + dns.rdata._escapify(value.encode()) + '"'
+        """Convert the ALPN parameter to text format.
+        
+        Returns:
+            A string representation of the ALPN parameter
+        """
+        escaped = []
+        for id in self.ids:
+            escaped.append(_escapify(id))
+        return '"' + ",".join(escaped) + '"'
 
     @classmethod
-    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+    def from_wire_parser(cls, parser, origin=None):
+        """Create an ALPNParam from wire format.
+        
+        Args:
+            parser: A wire format parser
+            origin: The origin domain name (unused)
+        Returns:
+            An ALPNParam instance
+        """
         ids = []
         while parser.remaining() > 0:
-            id = parser.get_counted_bytes()
+            length = parser.get_uint8()
+            id = parser.get_bytes(length)
             ids.append(id)
         return cls(ids)
 
-    def to_wire(self, file, origin=None):  # pylint: disable=W0613
+    def to_wire(self, file, origin=None):
+        """Convert the ALPN parameter to wire format.
+        
+        Args:
+            file: A file-like object to write to
+            origin: The origin domain name (unused)
+        """
         for id in self.ids:
             file.write(struct.pack("!B", len(id)))
             file.write(id)
