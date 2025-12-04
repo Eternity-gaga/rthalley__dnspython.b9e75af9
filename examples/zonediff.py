@@ -162,12 +162,6 @@ def format_changes_html(
                     '      <td class="new">%s</td>\n'
                 ) % str(r).replace("\n", "<br />")
         elif not new:
-            for r in old.rdatasets:
-                ret += (
-                    '      <td class="old">%s</td>\n'
-                    '      <td class="new">&nbsp;</td>\n'
-                ) % str(r).replace("\n", "<br />")
-        else:
             ret += '      <td class="old">'
             for r in old.rdatasets:
                 if r not in new.rdatasets or (
@@ -184,6 +178,12 @@ def format_changes_html(
                 ):
                     ret += str(r).replace("\n", "<br />")
             ret += "</td>\n"
+        else:
+            for r in old.rdatasets:
+                ret += (
+                    '      <td class="old">%s</td>\n'
+                    '      <td class="new">&nbsp;</td>\n'
+                ) % str(r).replace("\n", "<br />")
         ret += "    </tr>\n"
     return ret + "  </tbody>\n</table>"
 
