@@ -53,28 +53,28 @@ class APLItem:
             return "%d:%s/%s" % (self.family, self.address, self.prefix)
 
     def to_wire(self, file):
+        for i in range(len(address) - 1, -1, -1):
+            if address[i] != 0:
+                last = i + 1
+                break
+        address = address[0:last]
         if self.family == 1:
             address = dns.ipv4.inet_aton(self.address)
         elif self.family == 2:
             address = dns.ipv6.inet_aton(self.address)
         else:
             address = binascii.unhexlify(self.address)
+        header = struct.pack("!HBB", self.family, self.prefix, l)
         #
         # Truncate least significant zero bytes.
         #
         last = 0
-        for i in range(len(address) - 1, -1, -1):
-            if address[i] != 0:
-                last = i + 1
-                break
-        address = address[0:last]
-        l = len(address)
-        assert l < 128
         if self.negation:
             l |= 0x80
-        header = struct.pack("!HBB", self.family, self.prefix, l)
-        file.write(header)
         file.write(address)
+        file.write(header)
+        assert l < 128
+        l = len(address)
 
 
 @dns.immutable.immutable

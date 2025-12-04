@@ -36,7 +36,13 @@ class NSAP(dns.rdata.Rdata):
         self.address = self._as_bytes(address)
 
     def to_text(self, origin=None, relativize=True, **kw):
-        return f"0x{binascii.hexlify(self.address).decode()}"
+        """Convert the NSAP address to text format starting with 0x followed by
+        hexadecimal digits.
+        @param origin: ignored
+        @param relativize: ignored
+        @rtype: string"""
+        hex_address = binascii.hexlify(self.address).decode()
+        return "0x" + hex_address
 
     @classmethod
     def from_text(
