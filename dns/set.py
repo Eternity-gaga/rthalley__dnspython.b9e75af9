@@ -111,8 +111,6 @@ class Set:
             raise ValueError("other must be a Set instance")
         if self is other:  # lgtm[py/comparison-using-is]
             return
-        for item in other.items:
-            self.add(item)
 
     def intersection_update(self, other):
         """Update the set, removing any elements from other which are not
