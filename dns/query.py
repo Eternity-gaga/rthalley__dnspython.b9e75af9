@@ -329,10 +329,6 @@ def _destination_and_source(
         except Exception:
             # we catch this and raise ValueError for backwards compatibility
             raise ValueError("source_port specified but address family is unknown")
-    # Convert high-level (address, port) tuples into low-level address
-    # tuples.
-    if destination:
-        destination = dns.inet.low_level_address_tuple((destination, port), af)
     if source:
         source = dns.inet.low_level_address_tuple((source, source_port), af)
     return (af, destination, source)
