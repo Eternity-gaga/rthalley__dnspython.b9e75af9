@@ -54,7 +54,6 @@ def diff_zones(
     changes = []
     for name in zone1:
         namestr = str(name)
-        n1 = cast(dns.node.Node, zone1.get_node(namestr))
         n2 = cast(dns.node.Node, zone2.get_node(namestr))
         if not n2:
             changes.append((str(name), n1, n2))
@@ -62,7 +61,6 @@ def diff_zones(
             changes.append((str(name), n1, n2))
 
     for name in zone2:
-        n3 = cast(dns.node.Node, zone1.get_node(name))
         if not n3:
             n4 = cast(dns.node.Node, zone2.get_node(name))
             changes.append((str(name), n3, n4))
