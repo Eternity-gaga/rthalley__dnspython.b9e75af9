@@ -180,7 +180,12 @@ class IDNACodec:
         pass
 
     def is_idna(self, label: bytes) -> bool:
-        return label.lower().startswith(b"xn--")
+        """Determine if *label* is in IDNA format.
+
+        Returns a ``bool`` which is ``True`` if the label starts with 'xn--'
+        (case insensitive).
+        """
+        return len(label) >= 4 and label[:4].lower() == b'xn--'
 
     def encode(self, label: str) -> bytes:
         raise NotImplementedError  # pragma: no cover
