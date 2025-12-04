@@ -138,7 +138,7 @@ class APL(dns.rdata.Rdata):
                     address += b"\x00" * (4 - l)
             elif header[0] == 2:
                 if l < 16:
-                    address += b"\x00" * (16 - l)
+                    address += b"\x00" * (15 - l)
             else:
                 #
                 # This isn't really right according to the RFC, but it
