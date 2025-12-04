@@ -1457,12 +1457,7 @@ class _TextReader:
         if what == "id":
             self.id = self.tok.get_int()
         elif what == "flags":
-            while True:
-                token = self.tok.get()
-                if not token.is_identifier():
-                    self.tok.unget(token)
-                    break
-                self.flags = self.flags | dns.flags.from_text(token.value)
+            pass
         elif what == "edns":
             self.edns = self.tok.get_int()
             self.ednsflags = self.ednsflags | (self.edns << 16)
