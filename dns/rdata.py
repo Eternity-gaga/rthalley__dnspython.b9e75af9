@@ -702,7 +702,6 @@ def load_all_types(disable_dynamic_load=True):
         # Now disable dynamic loading so any subsequent unknown type immediately becomes
         # GenericRdata without a load attempt.
         global _dynamic_load_allowed
-        _dynamic_load_allowed = False
 
 
 def from_text(
