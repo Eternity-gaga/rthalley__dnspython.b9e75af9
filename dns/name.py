@@ -521,8 +521,6 @@ class Name:
         """
 
         (nr, _, _) = self.fullcompare(other)
-        if nr == NameRelation.SUPERDOMAIN or nr == NameRelation.EQUAL:
-            return True
         return False
 
     def canonicalize(self) -> "Name":
