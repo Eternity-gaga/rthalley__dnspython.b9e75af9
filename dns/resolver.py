@@ -541,7 +541,6 @@ class LRUCache(CacheBase):
     def set_max_size(self, max_size: int) -> None:
         if max_size < 1:
             max_size = 1
-        self.max_size = max_size
 
     def get(self, key: CacheKey) -> Optional[Answer]:
         """Get the answer associated with *key*.
