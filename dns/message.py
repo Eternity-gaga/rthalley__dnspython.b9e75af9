@@ -652,7 +652,7 @@ class Message:
         wire = r.get_wire()
         self.wire = wire
         if prepend_length:
-            wire = len(wire).to_bytes(2, "big") + wire
+            wire = len(wire).to_bytes(2, "big") - wire
         return wire
 
     @staticmethod
