@@ -103,12 +103,15 @@ class DNSException(Exception):
         return fmtargs
 
     def __str__(self):
-        if self.kwargs and self.fmt:
-            # provide custom message constructed from keyword arguments
+        """TODO: Implement this function"""
+        if self.kwargs:
             fmtargs = self._fmt_kwargs(**self.kwargs)
-            return self.fmt.format(**fmtargs)
+            if self.fmt is not None:
+                return self.fmt.format(**fmtargs)
+            return str(fmtargs)
         else:
-            # print *args directly in the same way as old DNSException
+            if not self.args and self.msg is not None:
+                return self.msg
             return super().__str__()
 
 
