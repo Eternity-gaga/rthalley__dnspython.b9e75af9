@@ -1234,7 +1234,7 @@ class BaseResolver:
         self._nameservers = nameservers
 
 
-class Resolver(BaseResolver):
+class Resolver():
     """DNS stub resolver."""
 
     def resolve(
