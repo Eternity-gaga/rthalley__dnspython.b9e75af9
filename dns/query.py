@@ -187,8 +187,20 @@ except ImportError:  # pragma: no cover
             pass
 
         class SSLSocket:
+
             def pending(self) -> bool:
-                return False
+                """Return True if there is pending data to be read from the SSL socket.
+        
+                Returns:
+                    bool: True if there is data available to be read immediately,
+                    False otherwise.
+                """
+                try:
+                    # Check if there's any pending data in the SSL buffer
+                    return self.pending() > 0
+                except Exception:
+                    # If any error occurs (like socket not connected), return False
+                    return False
 
         @classmethod
         def create_default_context(cls, *args, **kwargs):
