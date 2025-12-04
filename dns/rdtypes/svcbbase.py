@@ -466,6 +466,9 @@ class SVCBBase(dns.rdata.Rdata):
 
     __slots__ = ["priority", "target", "params"]
 
+    def _processing_priority(self):
+        return self.priority
+
     def __init__(self, rdclass, rdtype, priority, target, params):
         super().__init__(rdclass, rdtype)
         self.priority = self._as_uint16(priority)
@@ -488,6 +491,42 @@ class SVCBBase(dns.rdata.Rdata):
         if ParamKey.NO_DEFAULT_ALPN in params:
             if ParamKey.ALPN not in params:
                 raise ValueError("no-default-alpn present, but alpn missing")
+
+    @classmethod
+    def _processing_order(cls, iterable):
+        return dns.rdtypes.util.priority_processing_order(iterable)
+
+    @classmethod
+    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
+        priority = parser.get_uint16()
+        target = parser.get_name(origin)
+        if priority == 0 and parser.remaining() != 0:
+            raise dns.exception.FormError("parameters in AliasMode")
+        params = {}
+        prior_key = -1
+        while parser.remaining() > 0:
+            key = parser.get_uint16()
+            if key < prior_key:
+                raise dns.exception.FormError("keys not in order")
+            prior_key = key
+            vlen = parser.get_uint16()
+            pkey = ParamKey.make(key)
+            pcls = _class_for_key.get(pkey, GenericParam)
+            with parser.restrict_to(vlen):
+                value = pcls.from_wire_parser(parser, origin)
+            params[pkey] = value
+        return cls(rdclass, rdtype, priority, target, params)
+
+    def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
+        file.write(struct.pack("!H", self.priority))
+        self.target.to_wire(file, None, origin, False)
+        for key in sorted(self.params):
+            file.write(struct.pack("!H", key))
+            value = self.params[key]
+            with dns.renderer.prefixed_length(file, 2):
+                # Note that we're still writing a length of zero if the value is None
+                if value is not None:
+                    value.to_wire(file, origin)
 
     def to_text(self, origin=None, relativize=True, **kw):
         target = self.target.choose_relativity(origin, relativize)
@@ -546,42 +585,3 @@ class SVCBBase(dns.rdata.Rdata):
                 value = None
             _validate_and_define(params, key, value)
         return cls(rdclass, rdtype, priority, target, params)
-
-    def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        file.write(struct.pack("!H", self.priority))
-        self.target.to_wire(file, None, origin, False)
-        for key in sorted(self.params):
-            file.write(struct.pack("!H", key))
-            value = self.params[key]
-            with dns.renderer.prefixed_length(file, 2):
-                # Note that we're still writing a length of zero if the value is None
-                if value is not None:
-                    value.to_wire(file, origin)
-
-    @classmethod
-    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
-        priority = parser.get_uint16()
-        target = parser.get_name(origin)
-        if priority == 0 and parser.remaining() != 0:
-            raise dns.exception.FormError("parameters in AliasMode")
-        params = {}
-        prior_key = -1
-        while parser.remaining() > 0:
-            key = parser.get_uint16()
-            if key < prior_key:
-                raise dns.exception.FormError("keys not in order")
-            prior_key = key
-            vlen = parser.get_uint16()
-            pkey = ParamKey.make(key)
-            pcls = _class_for_key.get(pkey, GenericParam)
-            with parser.restrict_to(vlen):
-                value = pcls.from_wire_parser(parser, origin)
-            params[pkey] = value
-        return cls(rdclass, rdtype, priority, target, params)
-
-    def _processing_priority(self):
-        return self.priority
-
-    @classmethod
-    def _processing_order(cls, iterable):
-        return dns.rdtypes.util.priority_processing_order(iterable)
