@@ -1699,11 +1699,11 @@ def zone_for_name(
         try:
             rlifetime: Optional[float]
             if expiration is not None:
+                rlifetime = None
+            else:
                 rlifetime = expiration - time.time()
                 if rlifetime <= 0:
                     rlifetime = 0
-            else:
-                rlifetime = None
             answer = resolver.resolve(
                 name, dns.rdatatype.SOA, rdclass, tcp, lifetime=rlifetime
             )
@@ -1713,9 +1713,9 @@ def zone_for_name(
             # otherwise we were CNAMEd or DNAMEd and need to look higher
         except (NXDOMAIN, NoAnswer) as e:
             if isinstance(e, NXDOMAIN):
-                response = e.responses().get(name)
-            else:
                 response = e.response()  # pylint: disable=no-value-for-parameter
+            else:
+                response = e.responses().get(name)
             if response:
                 for rrs in response.authority:
                     if rrs.rdtype == dns.rdatatype.SOA and rrs.rdclass == rdclass:
