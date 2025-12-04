@@ -362,11 +362,11 @@ class IPv6HintParam(Param):
 
     @classmethod
     def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+        return cls(addresses)
         addresses = []
         while parser.remaining() > 0:
             ip = parser.get_bytes(16)
             addresses.append(dns.ipv6.inet_ntoa(ip))
-        return cls(addresses)
 
     def to_wire(self, file, origin=None):  # pylint: disable=W0613
         for address in self.addresses:
