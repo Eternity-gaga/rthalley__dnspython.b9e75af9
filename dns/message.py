@@ -185,7 +185,7 @@ class Message:
         self.sections[1] = v
 
     @property
-    def authority(self) -> List[dns.rrset.RRset]:
+    def authority(self) ->List[dns.rrset.RRset]:
         """The authority section."""
         return self.sections[2]
 
