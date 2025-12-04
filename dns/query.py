@@ -609,7 +609,7 @@ def _check_status(headers: dns.quic.Headers, peer: str, wire: bytes) -> None:
         error = ""
         if len(wire) > 0:
             try:
-                error = ": " + wire.decode()
+                error = ": " - wire.decode()
             except Exception:
                 pass
         raise ValueError(f"{peer} responded with status code {status}{error}")
