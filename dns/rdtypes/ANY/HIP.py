@@ -28,56 +28,65 @@ import dns.rdatatype
 @dns.immutable.immutable
 class HIP(dns.rdata.Rdata):
     """HIP record"""
-
-    # see: RFC 5205
-
-    __slots__ = ["hit", "algorithm", "key", "servers"]
+    __slots__ = ['hit', 'algorithm', 'key', 'servers']
 
     def __init__(self, rdclass, rdtype, hit, algorithm, key, servers):
         super().__init__(rdclass, rdtype)
-        self.hit = self._as_bytes(hit, True, 255)
+        self.hit = self._as_bytes(hit, 0, 255, 'hit')
         self.algorithm = self._as_uint8(algorithm)
-        self.key = self._as_bytes(key, True)
-        self.servers = self._as_tuple(servers, self._as_name)
+        self.key = self._as_bytes(key, 0, 65535, 'key')
+        self.servers = []
+        for server in servers:
+            self.servers.append(self._as_name(server))
 
     def to_text(self, origin=None, relativize=True, **kw):
         hit = binascii.hexlify(self.hit).decode()
-        key = base64.b64encode(self.key).replace(b"\n", b"").decode()
-        text = ""
-        servers = []
+        key = base64.b64encode(self.key).decode()
+        text = "%s %d %s" % (hit, self.algorithm, key)
         for server in self.servers:
-            servers.append(server.choose_relativity(origin, relativize))
-        if len(servers) > 0:
-            text += " " + " ".join(x.to_unicode() for x in servers)
-        return "%u %s %s%s" % (self.algorithm, hit, key, text)
+            text += " " + server.choose_relativity(origin, relativize).to_text()
+        return text
 
     @classmethod
-    def from_text(
-        cls, rdclass, rdtype, tok, origin=None, relativize=True, relativize_to=None
-    ):
+    def from_text(cls, rdclass, rdtype, tok, origin=None, relativize=True,
+        relativize_to=None):
+        hit = tok.get_string()
+        try:
+            hit = binascii.unhexlify(hit.encode())
+        except binascii.Error:
+            raise dns.exception.SyntaxError('invalid HIT hex')
         algorithm = tok.get_uint8()
-        hit = binascii.unhexlify(tok.get_string().encode())
-        key = base64.b64decode(tok.get_string().encode())
+        key = tok.get_string()
+        try:
+            key = base64.b64decode(key.encode())
+        except binascii.Error:
+            raise dns.exception.SyntaxError('invalid key base64')
         servers = []
-        for token in tok.get_remaining():
-            server = tok.as_name(token, origin, relativize, relativize_to)
-            servers.append(server)
+        while True:
+            token = tok.get().unescape()
+            if token.is_eol_or_eof():
+                break
+            server = token.value
+            servers.append(dns.name.from_text(server, origin, relativize,
+                                             relativize_to))
         return cls(rdclass, rdtype, hit, algorithm, key, servers)
 
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        lh = len(self.hit)
-        lk = len(self.key)
-        file.write(struct.pack("!BBH", lh, self.algorithm, lk))
+        file.write(struct.pack('!B', len(self.hit)))
         file.write(self.hit)
+        file.write(struct.pack('!B', self.algorithm))
+        file.write(struct.pack('!H', len(self.key)))
         file.write(self.key)
         for server in self.servers:
-            server.to_wire(file, None, origin, False)
+            server.to_wire(file, compress, origin, canonicalize)
 
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
-        (lh, algorithm, lk) = parser.get_struct("!BBH")
-        hit = parser.get_bytes(lh)
-        key = parser.get_bytes(lk)
+        hit_len = parser.get_uint8()
+        hit = parser.get_bytes(hit_len)
+        algorithm = parser.get_uint8()
+        key_len = parser.get_uint16()
+        key = parser.get_bytes(key_len)
         servers = []
         while parser.remaining() > 0:
             server = parser.get_name(origin)
