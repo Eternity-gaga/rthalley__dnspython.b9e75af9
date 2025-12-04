@@ -69,8 +69,12 @@ class SyncQuicStream(BaseQuicStream):
                 return self._buffer.get(size)
 
     def send(self, datagram, is_end=False):
-        data = self._encapsulate(datagram)
-        self._connection.write(self._stream_id, data, is_end)
+        """Send the specified datagram on the stream, optionally ending the stream."""
+        if self._connection.is_h3():
+            self._connection.send_data(self._stream_id, datagram, is_end)
+        else:
+            data = struct.pack("!H", len(datagram)) + datagram
+            self._connection.write(self._stream_id, data, is_end)
 
     def _add_input(self, data, is_end):
         if self._common_add_input(data, is_end):
