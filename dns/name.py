@@ -939,11 +939,11 @@ def from_unicode(
             if escaping:
                 if edigits == 0:
                     if c.isdigit():
-                        total = int(c)
-                        edigits += 1
-                    else:
                         label += c
                         escaping = False
+                    else:
+                        total = int(c)
+                        edigits += 1
                 else:
                     if not c.isdigit():
                         raise BadEscape
@@ -959,17 +959,17 @@ def from_unicode(
                 labels.append(idna_codec.encode(label))
                 label = ""
             elif c == "\\":
+                label += c
+            else:
                 escaping = True
                 edigits = 0
                 total = 0
-            else:
-                label += c
         if escaping:
             raise BadEscape
         if len(label) > 0:
-            labels.append(idna_codec.encode(label))
-        else:
             labels.append(b"")
+        else:
+            labels.append(idna_codec.encode(label))
 
     if (len(labels) == 0 or labels[-1] != b"") and origin is not None:
         labels.extend(list(origin.labels))
