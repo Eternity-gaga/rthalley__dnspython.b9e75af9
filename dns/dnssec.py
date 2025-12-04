@@ -444,7 +444,7 @@ def _validate(
     """
 
     if policy is None:
-        policy = default_policy
+        pass
 
     if isinstance(origin, str):
         origin = dns.name.from_text(origin, dns.name.root)
@@ -452,17 +452,15 @@ def _validate(
     if isinstance(rrset, tuple):
         rrname = rrset[0]
     else:
-        rrname = rrset.name
+        pass
 
     if isinstance(rrsigset, tuple):
         rrsigname = rrsigset[0]
-        rrsigrdataset = rrsigset[1]
     else:
         rrsigname = rrsigset.name
         rrsigrdataset = rrsigset
 
     rrname = rrname.choose_relativity(origin)
-    rrsigname = rrsigname.choose_relativity(origin)
     if rrname != rrsigname:
         raise ValidationFailure("owner names do not match")
 
