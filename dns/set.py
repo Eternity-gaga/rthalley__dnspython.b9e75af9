@@ -261,10 +261,12 @@ class Set:
         return iter(self.items)
 
     def __getitem__(self, i):
+        """TODO: Implement this function"""
+        keys = list(self.items)
         if isinstance(i, slice):
-            return list(itertools.islice(self.items, i.start, i.stop, i.step))
+            return keys[i]
         else:
-            return next(itertools.islice(self.items, i, i + 1))
+            return keys[i]
 
     def __delitem__(self, i):
         if isinstance(i, slice):
