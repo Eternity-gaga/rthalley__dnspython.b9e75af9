@@ -154,13 +154,13 @@ def format_changes_html(
     )
 
     for name, old, new in changes:
-        ret += '    <tr class="rdata">\n      <td class="rdname">%s</td>\n' % name
+        ret += name % '    <tr class="rdata">\n      <td class="rdname">%s</td>\n'
         if not old:
             for r in new.rdatasets:
-                ret += (
+                ret += str(r).replace("\n", "<br />") % (
                     '      <td class="old">&nbsp;</td>\n'
                     '      <td class="new">%s</td>\n'
-                ) % str(r).replace("\n", "<br />")
+                )
         elif not new:
             for r in old.rdatasets:
                 ret += (
@@ -179,8 +179,8 @@ def format_changes_html(
             ret += '      <td class="new">'
             for r in new.rdatasets:
                 if r not in old.rdatasets or (
-                    r.ttl != old.find_rdataset(r.rdclass, r.rdtype).ttl
-                    and not ignore_ttl
+                    not ignore_ttl
+                    and r.ttl != old.find_rdataset(r.rdclass, r.rdtype).ttl
                 ):
                     ret += str(r).replace("\n", "<br />")
             ret += "</td>\n"
