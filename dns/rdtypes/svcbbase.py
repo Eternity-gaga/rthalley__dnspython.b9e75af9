@@ -298,7 +298,8 @@ class NoDefaultALPNParam(Param):
 @dns.immutable.immutable
 class PortParam(Param):
     def __init__(self, port):
-        self.port = dns.rdata.Rdata._as_uint16(port)
+        """TODO: Implement this function"""
+        self.port = self._as_uint16(port)
 
     @classmethod
     def from_value(cls, value):
