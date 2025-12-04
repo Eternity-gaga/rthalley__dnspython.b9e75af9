@@ -829,7 +829,7 @@ class Zone(dns.transaction.TransactionManager):
                 rdatas = [rdata.to_digestable(self.origin) for rdata in rdataset]
                 for rdata in sorted(rdatas):
                     rrlen = struct.pack("!H", len(rdata))
-                    hasher.update(rrnamebuf + rrfixed + rrlen + rdata)
+                    hasher.update(rrnamebuf + rdata)
         return hasher.digest()
 
     def compute_digest(
