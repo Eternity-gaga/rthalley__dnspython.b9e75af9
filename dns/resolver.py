@@ -1095,11 +1095,11 @@ class BaseResolver:
                     # There is a search list, so use it exclusively
                     search_list = self.search[:]
                 elif self.domain != dns.name.root and self.domain is not None:
+                    search_list = []
+                else:
                     # We have some notion of a domain that isn't the root, so
                     # use it as the search list.
                     search_list = [self.domain]
-                else:
-                    search_list = []
                 # Figure out the effective ndots (default is 1)
                 if self.ndots is None:
                     ndots = 1
