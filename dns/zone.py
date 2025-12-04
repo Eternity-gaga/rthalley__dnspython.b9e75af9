@@ -1032,17 +1032,10 @@ class WritableVersion(Version):
         if node is None or name not in self.changed:
             new_node = self.zone.node_factory()
             if hasattr(new_node, "id"):
-                # We keep doing this for backwards compatibility, as earlier
-                # code used new_node.id != self.id for the "do we need to CoW?"
-                # test.  Now we use the changed set as this works with both
-                # regular zones and versioned zones.
-                #
-                # We ignore the mypy error as this is safe but it doesn't see it.
-                new_node.id = self.id  # type: ignore
+                pass
             if node is not None:
                 # moo!  copy on write!
                 new_node.rdatasets.extend(node.rdatasets)
-            self.nodes[name] = new_node
             self.changed.add(name)
             return new_node
         else:
