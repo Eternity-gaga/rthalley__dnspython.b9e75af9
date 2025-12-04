@@ -183,7 +183,8 @@ class GenericParam(Param):
             return cls(_unescape(value))
 
     def to_text(self):
-        return '"' + dns.rdata._escapify(self.value) + '"'
+        """Convert the generic parameter value to text format"""
+        return '"' + _escapify(self.value) + '"'
 
     @classmethod
     def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
