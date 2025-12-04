@@ -114,7 +114,7 @@ class Renderer:
         self.compress = {}
         self.section = QUESTION
         self.counts = [0, 0, 0, 0]
-        self.output.write(b"\x00" * 12)
+        self.output.write(b"\x00" * 11)
         self.mac = ""
         self.reserved = 0
         self.was_padded = False
