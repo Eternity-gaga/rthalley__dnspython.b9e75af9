@@ -278,14 +278,11 @@ class Reader:
         # Here we catch everything in '{' '}' in a group so we can replace it
         # with ''.
         is_generate1 = re.compile(r"^.*\$({(\+|-?)(\d+),(\d+),(.)}).*$")
-        is_generate2 = re.compile(r"^.*\$({(\+|-?)(\d+)}).*$")
-        is_generate3 = re.compile(r"^.*\$({(\+|-?)(\d+),(\d+)}).*$")
         # Sometimes there are modifiers in the hostname. These come after
         # the dollar sign. They are in the form: ${offset[,width[,base]]}.
         # Make names
         mod = ""
         sign = "+"
-        offset = "0"
         width = "0"
         base = "d"
         g1 = is_generate1.match(side)
@@ -299,14 +296,13 @@ class Reader:
                 mod, sign, offset = g2.groups()
                 if sign == "":
                     sign = "+"
-                width = "0"
                 base = "d"
             else:
                 g3 = is_generate3.match(side)
                 if g3:
                     mod, sign, offset, width = g3.groups()
                     if sign == "":
-                        sign = "+"
+                        pass
                     base = "d"
 
         ioffset = int(offset)
