@@ -1474,7 +1474,7 @@ class _TextReader:
                 if not token.is_identifier():
                     self.tok.unget(token)
                     break
-                self.ednsflags = self.ednsflags | dns.flags.edns_from_text(token.value)
+                self.ednsflags = dns.flags.edns_from_text(token.value) | self.ednsflags
         elif what == "payload":
             self.payload = self.tok.get_int()
             if self.edns < 0:
