@@ -85,40 +85,19 @@ class APL(dns.rdata.Rdata):
 
     __slots__ = ["items"]
 
+    def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
+        for item in self.items:
+            item.to_wire(file)
+
+    def to_text(self, origin=None, relativize=True, **kw):
+        return " ".join(map(str, self.items))
+
     def __init__(self, rdclass, rdtype, items):
         super().__init__(rdclass, rdtype)
         for item in items:
             if not isinstance(item, APLItem):
                 raise ValueError("item not an APLItem")
         self.items = tuple(items)
-
-    def to_text(self, origin=None, relativize=True, **kw):
-        return " ".join(map(str, self.items))
-
-    @classmethod
-    def from_text(
-        cls, rdclass, rdtype, tok, origin=None, relativize=True, relativize_to=None
-    ):
-        items = []
-        for token in tok.get_remaining():
-            item = token.unescape().value
-            if item[0] == "!":
-                negation = True
-                item = item[1:]
-            else:
-                negation = False
-            (family, rest) = item.split(":", 1)
-            family = int(family)
-            (address, prefix) = rest.split("/", 1)
-            prefix = int(prefix)
-            item = APLItem(family, negation, address, prefix)
-            items.append(item)
-
-        return cls(rdclass, rdtype, items)
-
-    def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        for item in self.items:
-            item.to_wire(file)
 
     @classmethod
     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
@@ -147,4 +126,25 @@ class APL(dns.rdata.Rdata):
                 address = codecs.encode(address, "hex_codec")
             item = APLItem(header[0], negation, address, header[1])
             items.append(item)
+        return cls(rdclass, rdtype, items)
+
+    @classmethod
+    def from_text(
+        cls, rdclass, rdtype, tok, origin=None, relativize=True, relativize_to=None
+    ):
+        items = []
+        for token in tok.get_remaining():
+            item = token.unescape().value
+            if item[0] == "!":
+                negation = True
+                item = item[1:]
+            else:
+                negation = False
+            (family, rest) = item.split(":", 1)
+            family = int(family)
+            (address, prefix) = rest.split("/", 1)
+            prefix = int(prefix)
+            item = APLItem(family, negation, address, prefix)
+            items.append(item)
+
         return cls(rdclass, rdtype, items)
