@@ -213,8 +213,20 @@ else:
 
 
 class Backend(dns._asyncbackend.Backend):
+
+    def datagram_connection_required(self):
+        return False
     def name(self):
         return "asyncio"
+
+    async def sleep(self, interval):
+        await asyncio.sleep(interval)
+
+    def get_transport_class(self):
+        return _HTTPTransport
+
+    async def wait_for(self, awaitable, timeout):
+        return await _maybe_wait_for(awaitable, timeout)
 
     async def make_socket(
         self,
@@ -262,15 +274,3 @@ class Backend(dns._asyncbackend.Backend):
         raise NotImplementedError(
             "unsupported socket " + f"type {socktype}"
         )  # pragma: no cover
-
-    async def sleep(self, interval):
-        await asyncio.sleep(interval)
-
-    def datagram_connection_required(self):
-        return False
-
-    def get_transport_class(self):
-        return _HTTPTransport
-
-    async def wait_for(self, awaitable, timeout):
-        return await _maybe_wait_for(awaitable, timeout)
