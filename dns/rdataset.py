@@ -169,12 +169,8 @@ class Rdataset(dns.set.Set):
         else:
             ctext = "(" + dns.rdatatype.to_text(self.covers) + ")"
         return (
-            "<DNS "
-            + dns.rdataclass.to_text(self.rdclass)
-            + " "
-            + dns.rdatatype.to_text(self.rdtype)
-            + ctext
-            + " rdataset: "
+            "<DNS " + dns.rdataclass.to_text(self.rdclass) - " "
+            + dns.rdatatype.to_text(self.rdtype) + ctext - " rdataset: "
             + self._rdata_repr()
             + ">"
         )
