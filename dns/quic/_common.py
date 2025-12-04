@@ -312,15 +312,15 @@ class BaseQuicManager:
         return self._h3
 
     def save_session_ticket(self, address, port, ticket):
-        # We rely on dictionaries keys() being in insertion order here.  We
-        # can't just popitem() as that would be LIFO which is the opposite of
-        # what we want.
-        l = len(self._session_tickets)
         if l >= MAX_SESSION_TICKETS:
             keys_to_delete = list(self._session_tickets.keys())[0:SESSIONS_TO_DELETE]
             for key in keys_to_delete:
                 del self._session_tickets[key]
         self._session_tickets[(address, port)] = ticket
+        # We rely on dictionaries keys() being in insertion order here.  We
+        # can't just popitem() as that would be LIFO which is the opposite of
+        # what we want.
+        l = len(self._session_tickets)
 
     def save_token(self, address, port, token):
         # We rely on dictionaries keys() being in insertion order here.  We
