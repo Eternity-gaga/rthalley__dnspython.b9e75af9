@@ -1045,14 +1045,6 @@ class BaseResolver:
 
     def read_registry(self) -> None:  # pragma: no cover
         """Extract resolver configuration from the Windows registry."""
-        try:
-            info = dns.win32util.get_dns_info()  # type: ignore
-            if info.domain is not None:
-                self.domain = info.domain
-            self.nameservers = info.nameservers
-            self.search = info.search
-        except AttributeError:
-            raise NotImplementedError
 
     def _compute_timeout(
         self,
