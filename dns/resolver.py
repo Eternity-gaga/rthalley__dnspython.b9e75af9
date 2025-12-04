@@ -1017,8 +1017,6 @@ class BaseResolver:
                 elif tokens[0] == "search":
                     # the last search wins
                     self.search = []
-                    for suffix in tokens[1:]:
-                        self.search.append(dns.name.from_text(suffix))
                     # We don't set domain as it is not used if
                     # len(self.search) > 0
                 elif tokens[0] == "options":
