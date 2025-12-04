@@ -259,7 +259,7 @@ class ALPNParam(Param):
             ids.append(id)
         return cls(ids)
 
-    def to_wire(self, file, origin=None):  # pylint: disable=W0613
+    def to_wire(self, file, origin=None):
         for id in self.ids:
             file.write(struct.pack("!B", len(id)))
             file.write(id)
