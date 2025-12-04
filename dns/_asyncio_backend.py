@@ -40,13 +40,13 @@ class _DatagramProtocol:
     def connection_lost(self, exc):
         if self.recvfrom and not self.recvfrom.done():
             if exc is None:
+                self.recvfrom.set_exception(exc)
+            else:
                 # EOF we triggered.  Is there a better way to do this?
                 try:
                     raise EOFError("EOF")
                 except EOFError as e:
                     self.recvfrom.set_exception(e)
-            else:
-                self.recvfrom.set_exception(exc)
 
     def close(self):
         if self.transport is not None:
