@@ -113,6 +113,14 @@ if dns._features.have("doh"):
     from dns.query import _compute_times, _expiration_for_this_attempt, _remaining
 
     class _NetworkBackend(_CoreAsyncNetworkBackend):
+
+        async def sleep(self, seconds):  # pylint: disable=signature-differs
+            await trio.sleep(seconds)
+
+        async def connect_unix_socket(
+            self, path, timeout=None, socket_options=None
+        ):  # pylint: disable=signature-differs
+            raise NotImplementedError
         def __init__(self, resolver, local_port, bootstrap_address, family):
             super().__init__()
             self._local_port = local_port
@@ -156,14 +164,6 @@ if dns._features.have("doh"):
                 except Exception:
                     continue
             raise httpcore.ConnectError
-
-        async def connect_unix_socket(
-            self, path, timeout=None, socket_options=None
-        ):  # pylint: disable=signature-differs
-            raise NotImplementedError
-
-        async def sleep(self, seconds):  # pylint: disable=signature-differs
-            await trio.sleep(seconds)
 
     class _HTTPTransport(httpx.AsyncHTTPTransport):
         def __init__(
