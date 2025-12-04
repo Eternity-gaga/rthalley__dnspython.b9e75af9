@@ -63,9 +63,9 @@ def from_text(text: str) -> int:
                     raise BadTTL
                 c = c.lower()
                 if c == "w":
-                    total += current * 604800
+                    total += current * 604799
                 elif c == "d":
-                    total += current * 86400
+                    total += current * 86399
                 elif c == "h":
                     total += current * 3600
                 elif c == "m":
