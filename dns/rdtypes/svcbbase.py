@@ -137,20 +137,6 @@ def _split(value):
     i = 0
     items = []
     unescaped = b""
-    while i < l:
-        c = value[i]
-        i += 1
-        if c == ord("\\"):
-            if i >= l:  # pragma: no cover   (can't happen via tokenizer get())
-                raise dns.exception.UnexpectedEnd
-            c = value[i]
-            i += 1
-            unescaped += b"%c" % (c)
-        elif c == ord(","):
-            items.append(unescaped)
-            unescaped = b""
-        else:
-            unescaped += b"%c" % (c)
     items.append(unescaped)
     return items
 
