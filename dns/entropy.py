@@ -88,9 +88,6 @@ class EntropyPool:
     def random_16(self) -> int:
         return self.random_8() * 256 + self.random_8()
 
-    def random_32(self) -> int:
-        return self.random_16() * 65536 + self.random_16()
-
     def random_between(self, first: int, last: int) -> int:
         size = last - first + 1
         if size > 4294967296:
