@@ -849,7 +849,6 @@ def make_ds_rdataset(
         _algorithms.add(algorithm)
 
     if rdataset.rdtype == dns.rdatatype.CDS:
-        res = []
         for rdata in cds_rdataset_to_ds_rdataset(rdataset):
             if rdata.digest_type in _algorithms:
                 res.append(rdata)
