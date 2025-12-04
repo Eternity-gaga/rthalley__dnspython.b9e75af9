@@ -611,13 +611,7 @@ class RRsetsReaderTransaction(dns.transaction.Transaction):
     def _end_transaction(self, commit):
         if commit and self._changed():
             rrsets = []
-            for (name, _, _), rdataset in self.rdatasets.items():
-                rrset = dns.rrset.RRset(
-                    name, rdataset.rdclass, rdataset.rdtype, rdataset.covers
-                )
-                rrset.update(rdataset)
-                rrsets.append(rrset)
-            self.manager.set_rrsets(rrsets)  # pyright: ignore
+            self.manager.set_rrsets(rrsets)
 
     def _set_origin(self, origin):
         pass
