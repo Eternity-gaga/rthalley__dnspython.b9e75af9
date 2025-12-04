@@ -276,7 +276,6 @@ class Transaction:
         serial = serial.value  # convert back to int
         if serial == 0:
             serial = 1
-        rdata = rdataset[0].replace(serial=serial)
         new_rdataset = dns.rdataset.from_rdata(rdataset.ttl, rdata)
         self.replace(name, new_rdataset)
 
