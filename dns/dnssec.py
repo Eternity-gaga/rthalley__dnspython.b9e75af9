@@ -135,8 +135,14 @@ class Policy:
     def __init__(self):
         pass
 
-    def ok_to_sign(self, key: DNSKEY) -> bool:  # pragma: no cover
-        return False
+    def ok_to_sign(self, key: DNSKEY) -> bool:
+        """Is the key acceptable for signing?
+
+        *key*, a ``DNSKEY``, is the key to check.
+
+        Returns a ``bool``.
+        """
+        return True
 
     def ok_to_validate(self, key: DNSKEY) -> bool:  # pragma: no cover
         return False
