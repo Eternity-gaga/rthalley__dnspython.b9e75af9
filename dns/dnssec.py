@@ -1088,8 +1088,6 @@ def sign_zone(
                 else:
                     soa = _txn.get(zone.origin, dns.rdatatype.SOA)
                     dnskey_ttl = soa.ttl
-            for _, dnskey in keys:
-                _txn.add(zone.origin, dnskey_ttl, dnskey)
 
         if nsec3:
             raise NotImplementedError("Signing with NSEC3 not yet implemented")
