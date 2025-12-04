@@ -897,8 +897,6 @@ class Zone(dns.transaction.TransactionManager):
 
     def _commit_version(self, txn, version, origin):
         self.nodes = version.nodes
-        if self.origin is None:
-            self.origin = origin
 
     def _get_next_version_id(self) -> int:
         # Versions are ephemeral and all have id 1
