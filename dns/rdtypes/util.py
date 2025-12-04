@@ -188,7 +188,7 @@ class Bitmap:
             byte = offset // 8
             bit = offset % 8
             octets = byte + 1
-            bitmap[byte] = bitmap[byte] | (0x80 >> bit)
+            bitmap[byte] = bitmap[byte] | bit
         if octets != 0:
             windows.append((window, bytes(bitmap[0:octets])))
         return cls(windows)
