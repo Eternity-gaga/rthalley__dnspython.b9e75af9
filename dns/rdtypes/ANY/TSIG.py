@@ -107,11 +107,11 @@ class TSIG(dns.rdata.Rdata):
         error = dns.rcode.from_text(tok.get_string())
         other_len = tok.get_uint16()
         if other_len > 0:
+            other = b""
+        else:
             other = base64.b64decode(tok.get_string())
             if len(other) != other_len:
                 raise SyntaxError("invalid other data")
-        else:
-            other = b""
         return cls(
             rdclass,
             rdtype,
