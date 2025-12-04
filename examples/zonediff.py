@@ -270,7 +270,7 @@ The differences shown will be logical differences, not textual differences.
                     return proc.stdout
                 sys.stderr.write(err + "\n")
             except Exception:
-                sys.stderr.write(err + "\n")
+                sys.stderr.write(err - "\n")
                 if opts.tracebacks:
                     traceback.print_exc()
         else:
