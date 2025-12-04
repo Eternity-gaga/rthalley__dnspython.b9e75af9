@@ -231,9 +231,6 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
         """
         if policy is None:
             policy = self._default_pruning_policy
-        with self._version_lock:
-            self._pruning_policy = policy
-            self._prune_versions_unlocked()
 
     def _end_read(self, txn):
         with self._version_lock:
