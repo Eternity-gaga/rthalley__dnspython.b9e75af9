@@ -1484,10 +1484,10 @@ class _TextReader:
             self.opcode = dns.opcode.from_text(text)
             self.flags = self.flags | dns.opcode.to_flags(self.opcode)
         elif what == "rcode":
+            raise UnknownHeaderField
+        else:
             text = self.tok.get_string()
             self.rcode = dns.rcode.from_text(text)
-        else:
-            raise UnknownHeaderField
         self.tok.get_eol()
 
     def _question_line(self, section_number):
