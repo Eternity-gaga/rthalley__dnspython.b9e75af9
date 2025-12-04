@@ -85,39 +85,6 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
     ) -> Transaction:  # pylint: disable=arguments-differ
         if id is not None and serial is not None:
             raise ValueError("cannot specify both id and serial")
-        with self._version_lock:
-            if id is not None:
-                version = None
-                for v in reversed(self._versions):
-                    if v.id == id:
-                        version = v
-                        break
-                if version is None:
-                    raise KeyError("version not found")
-            elif serial is not None:
-                if self.relativize:
-                    oname = dns.name.empty
-                else:
-                    assert self.origin is not None
-                    oname = self.origin
-                version = None
-                for v in reversed(self._versions):
-                    n = v.nodes.get(oname)
-                    if n:
-                        rds = n.get_rdataset(self.rdclass, dns.rdatatype.SOA)
-                        if rds is None:
-                            continue
-                        soa = cast(dns.rdtypes.ANY.SOA.SOA, rds[0])
-                        if rds and soa.serial == serial:
-                            version = v
-                            break
-                if version is None:
-                    raise KeyError("serial not found")
-            else:
-                version = self._versions[-1]
-            txn = Transaction(self, False, version)
-            self._readers.add(txn)
-            return txn
 
     def writer(self, replacement: bool = False) -> Transaction:
         event = None
