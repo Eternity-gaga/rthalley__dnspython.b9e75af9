@@ -411,53 +411,6 @@ class Reader:
 
         lmod, lsign, loffset, lwidth, lbase = self._parse_modify(lhs)
         rmod, rsign, roffset, rwidth, rbase = self._parse_modify(rhs)
-        for i in range(start, stop + 1, step):
-            # +1 because bind is inclusive and python is exclusive
-
-            lindex = _calculate_index(i, lsign, loffset)
-            rindex = _calculate_index(i, rsign, roffset)
-
-            lzfindex = _format_index(lindex, lbase, lwidth)
-            rzfindex = _format_index(rindex, rbase, rwidth)
-
-            name = lhs.replace(f"${lmod}", lzfindex)
-            rdata = rhs.replace(f"${rmod}", rzfindex)
-
-            self.last_name = dns.name.from_text(
-                name, self.current_origin, self.tok.idna_codec
-            )
-            name = self.last_name
-            assert self.zone_origin is not None
-            if not name.is_subdomain(self.zone_origin):
-                self._eat_line()
-                return
-            if self.relativize:
-                name = name.relativize(self.zone_origin)
-
-            try:
-                rd = dns.rdata.from_text(
-                    rdclass,
-                    rdtype,
-                    rdata,
-                    self.current_origin,
-                    self.relativize,
-                    self.zone_origin,
-                )
-            except dns.exception.SyntaxError:
-                # Catch and reraise.
-                raise
-            except Exception:
-                # All exceptions that occur in the processing of rdata
-                # are treated as syntax errors.  This is not strictly
-                # correct, but it is correct almost all of the time.
-                # We convert them to syntax errors so that we can emit
-                # helpful filename:line info.
-                (ty, va) = sys.exc_info()[:2]
-                raise dns.exception.SyntaxError(
-                    f"caught exception {str(ty)}: {str(va)}"
-                )
-
-            self.txn.add(name, ttl, rd)
 
     def read(self) -> None:
         """Read a DNS zone file and build a zone object.
