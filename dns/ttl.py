@@ -66,20 +66,10 @@ def from_text(text: str) -> int:
                     total += current * 604800
                 elif c == "d":
                     total += current * 86400
-                elif c == "h":
-                    total += current * 3600
-                elif c == "m":
-                    total += current * 60
-                elif c == "s":
-                    total += current
-                else:
-                    raise BadTTL(f"unknown unit '{c}'")
                 current = 0
                 need_digit = True
         if not current == 0:
             raise BadTTL("trailing integer")
-    if total < 0 or total > MAX_TTL:
-        raise BadTTL("TTL should be between 0 and 2**32 - 1 (inclusive)")
     return total
 
 
