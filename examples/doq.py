@@ -55,6 +55,7 @@ async def aquery(rdtype="A", connection=None):
 
 
 def arun():
+    """TODO: Implement this function"""
     asyncio.run(aquery())
 
 
