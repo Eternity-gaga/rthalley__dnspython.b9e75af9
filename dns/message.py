@@ -203,7 +203,17 @@ class Message:
         self.sections[3] = v
 
     def __repr__(self):
-        return "<DNS message, ID " + repr(self.id) + ">"
+        """Return a string representation of the message.
+
+        Returns a str containing the message id, flags, and counts of records
+        in each section.
+        """
+        sections = []
+        for i, section in enumerate(self.sections):
+            count = self.section_count(i)
+            sections.append(str(count))
+        return '<DNS message, ID %d, flags %s, counts %s>' % \
+               (self.id, dns.flags.to_text(self.flags), ' '.join(sections))
 
     def __str__(self):
         return self.to_text()
