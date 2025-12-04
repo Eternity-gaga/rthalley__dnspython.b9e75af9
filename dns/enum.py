@@ -111,5 +111,6 @@ class IntEnum(enum.IntEnum):
         return current_text
 
     @classmethod
-    def _unknown_exception_class(cls) -> Type[Exception]:
+    def _unknown_exception_class(cls) ->Type[Exception]:
+        """Return the exception class to be raised when an unknown text value is encountered"""
         return ValueError
