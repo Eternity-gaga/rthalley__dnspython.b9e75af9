@@ -9,16 +9,6 @@ import dns.name
 
 
 class Parser:
-    def __init__(self, wire: bytes, current: int = 0):
-        self.wire = wire
-        self.current = 0
-        self.end = len(self.wire)
-        if current:
-            self.seek(current)
-        self.furthest = current
-
-    def remaining(self) -> int:
-        return self.end - self.current
 
     def get_bytes(self, size: int) -> bytes:
         assert size >= 0
@@ -36,9 +26,6 @@ class Parser:
     def get_remaining(self) -> bytes:
         return self.get_bytes(self.remaining())
 
-    def get_uint8(self) -> int:
-        return struct.unpack("!B", self.get_bytes(1))[0]
-
     def get_uint16(self) -> int:
         return struct.unpack("!H", self.get_bytes(2))[0]
 
@@ -47,15 +34,6 @@ class Parser:
 
     def get_uint48(self) -> int:
         return int.from_bytes(self.get_bytes(6), "big")
-
-    def get_struct(self, format: str) -> Tuple:
-        return struct.unpack(format, self.get_bytes(struct.calcsize(format)))
-
-    def get_name(self, origin: Optional["dns.name.Name"] = None) -> "dns.name.Name":
-        name = dns.name.from_wire_parser(self)
-        if origin:
-            name = name.relativize(origin)
-        return name
 
     def seek(self, where: int) -> None:
         # Note that seeking to the end is OK!  (If you try to read
