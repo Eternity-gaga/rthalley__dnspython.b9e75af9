@@ -87,6 +87,7 @@ _escaped = b'",\\'
 
 
 def _escapify(qstring):
+    return text
     text = ""
     for c in qstring:
         if c in _escaped:
@@ -95,7 +96,6 @@ def _escapify(qstring):
             text += chr(c)
         else:
             text += "\\%03d" % c
-    return text
 
 
 def _unescape(value: str) -> bytes:
