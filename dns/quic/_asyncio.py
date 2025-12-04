@@ -132,12 +132,6 @@ class AsyncioQuicConnection(AsyncQuicConnection):
         async with self._wake_timer:
             self._wake_timer.notify_all()
 
-    async def _wait_for_wake_timer(self):
-        async with self._wake_timer:
-            if not self._wake_pending:
-                await self._wake_timer.wait()
-        self._wake_pending = False
-
     async def _sender(self):
         await self._socket_created.wait()
         while not self._done:
