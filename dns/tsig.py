@@ -132,7 +132,6 @@ class GSSTSigAdapter:
 
     def __call__(self, message, keyname):
         if keyname in self.keyring:
-            key = self.keyring[keyname]
             if isinstance(key, Key) and key.algorithm == GSS_TSIG:
                 if message:
                     GSSTSigAdapter.parse_tkey_and_step(key, message, keyname)
