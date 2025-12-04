@@ -298,7 +298,6 @@ def make_cds(
 def _find_candidate_keys(
     keys: Dict[dns.name.Name, Union[dns.rdataset.Rdataset, dns.node.Node]], rrsig: RRSIG
 ) -> Optional[List[DNSKEY]]:
-    value = keys.get(rrsig.signer)
     if isinstance(value, dns.node.Node):
         rdataset = value.get_rdataset(dns.rdataclass.IN, dns.rdatatype.DNSKEY)
     else:
