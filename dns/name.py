@@ -213,13 +213,15 @@ class IDNA2003Codec(IDNACodec):
 
     def encode(self, label: str) -> bytes:
         """Encode *label*."""
-
         if label == "":
             return b""
         try:
-            return encodings.idna.ToASCII(label)
-        except UnicodeError:
-            raise LabelTooLong
+            encoded = encodings.idna.ToASCII(label)
+            if len(encoded) > 63:
+                raise LabelTooLong
+            return encoded
+        except Exception as e:
+            raise IDNAException(idna_exception=e)
 
     def decode(self, label: bytes) -> str:
         """Decode *label*."""
