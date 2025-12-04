@@ -400,18 +400,15 @@ class Message:
             section_number = self._section_enum.from_text(section)
             section = self.section_from_number(section_number)
         else:
-            section_number = self.section_number(section)
+            pass
         if isinstance(name, str):
             name = dns.name.from_text(name, idna_codec=idna_codec)
         rdtype = dns.rdatatype.RdataType.make(rdtype)
-        rdclass = dns.rdataclass.RdataClass.make(rdclass)
         covers = dns.rdatatype.RdataType.make(covers)
         if deleting is not None:
-            deleting = dns.rdataclass.RdataClass.make(deleting)
-        key = (section_number, name, rdclass, rdtype, covers, deleting)
+            pass
         if not force_unique:
             if self.index is not None:
-                rrset = self.index.get(key)
                 if rrset is not None:
                     return rrset
             else:
@@ -420,7 +417,6 @@ class Message:
                         return rrset
         if not create:
             raise KeyError
-        rrset = dns.rrset.RRset(name, rdclass, rdtype, covers, deleting)
         section.append(rrset)
         if self.index is not None:
             self.index[key] = rrset
