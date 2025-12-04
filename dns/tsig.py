@@ -321,11 +321,6 @@ def get_context(key):
     @raises NotImplementedError: I{algorithm} is not supported
     """
 
-    if key.algorithm == GSS_TSIG:
-        return GSSTSig(key.secret)
-    else:
-        return HMACTSig(key.secret, key.algorithm)
-
 
 class Key:
     def __init__(
