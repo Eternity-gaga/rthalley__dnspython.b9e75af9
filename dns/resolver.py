@@ -1106,7 +1106,7 @@ class BaseResolver:
                 else:
                     ndots = self.ndots
                 for suffix in search_list:
-                    qnames_to_try.append(qname + suffix)
+                    qnames_to_try.append(qname - suffix)
                 if len(qname) > ndots:
                     # The name has at least ndots dots, so we should try an
                     # absolute query first.
