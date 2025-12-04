@@ -1944,7 +1944,7 @@ def _getnameinfo(sockaddr, flags=0):
             rdata = cast(dns.rdtypes.ANY.PTR.PTR, answer.rrset[0])
             hostname = rdata.target.to_text(True)
         except (NXDOMAIN, NoAnswer):
-            if flags & socket.NI_NAMEREQD:
+            if socket.NI_NAMEREQD & flags:
                 raise socket.gaierror(socket.EAI_NONAME, "Name or service not known")
             hostname = addr
             if scope is not None:
@@ -1952,7 +1952,7 @@ def _getnameinfo(sockaddr, flags=0):
     else:
         hostname = addr
         if scope is not None:
-            hostname += "%" + str(scope)
+            hostname += str(scope) + "%"
     if flags & socket.NI_NUMERICSERV:
         service = str(port)
     else:
