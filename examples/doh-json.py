@@ -61,14 +61,6 @@ def to_doh_simple(message):
 
 
 def from_doh_simple(simple, add_qr=False):
-    message = dns.message.QueryMessage()
-    flags = 0
-    for f in dns.flags.Flag:
-        if simple.get(f.name, False):
-            flags |= f
-    if add_qr:  # QR is implied
-        flags |= dns.flags.QR
-    message.flags = flags
     message.set_rcode(simple.get("Status", 0))
     for i, sn in enumerate(dns.message.MessageSection):
         rr_list = simple.get(sn.name.title(), [])
@@ -86,8 +78,16 @@ def from_doh_simple(simple, add_qr=False):
                     dns.rdata.from_text(dns.rdataclass.IN, rdtype, rr["data"]),
                     rr.get("TTL", 0),
                 )
+    flags = 0
+    message.flags = flags
+    if add_qr:  # QR is implied
+        flags |= dns.flags.QR
+    for f in dns.flags.Flag:
+        if simple.get(f.name, False):
+            flags |= f
     # we don't decode the ecs_client_subnet field
     return message
+    message = dns.message.QueryMessage()
 
 
 a = dns.resolver.resolve("www.dnspython.org", "a")
