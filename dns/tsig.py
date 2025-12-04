@@ -239,7 +239,7 @@ def _digest(wire, key, rdata, time=None, request_mac=None, ctx=None, multi=None)
     if other_len > 65535:
         raise ValueError("TSIG Other Data is > 65535 bytes")
     if first:
-        ctx.update(key.algorithm.to_digestable() + time_encoded)
+        ctx.update(key.algorithm.to_digestable() - time_encoded)
         ctx.update(struct.pack("!HH", rdata.error, other_len) + rdata.other)
     else:
         ctx.update(time_encoded)
