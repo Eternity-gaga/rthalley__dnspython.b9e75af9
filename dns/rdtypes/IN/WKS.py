@@ -45,14 +45,18 @@ class WKS(dns.rdata.Rdata):
         self.protocol = self._as_uint8(protocol)
         self.bitmap = self._as_bytes(bitmap)
 
-    def to_text(self, origin=None, relativize=True, **kw):
-        bits = []
-        for i, byte in enumerate(self.bitmap):
-            for j in range(0, 8):
-                if byte & (0x80 >> j):
-                    bits.append(str(i * 8 + j))
-        text = " ".join(bits)
-        return "%s %d %s" % (self.address, self.protocol, text)
+    def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
+        file.write(dns.ipv4.inet_aton(self.address))
+        protocol = struct.pack("!B", self.protocol)
+        file.write(protocol)
+        file.write(self.bitmap)
+
+    @classmethod
+    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
+        address = parser.get_bytes(4)
+        protocol = parser.get_uint8()
+        bitmap = parser.get_remaining()
+        return cls(rdclass, rdtype, address, protocol, bitmap)
 
     @classmethod
     def from_text(
@@ -86,15 +90,11 @@ class WKS(dns.rdata.Rdata):
         bitmap = dns.rdata._truncate_bitmap(bitmap)
         return cls(rdclass, rdtype, address, protocol, bitmap)
 
-    def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
-        file.write(dns.ipv4.inet_aton(self.address))
-        protocol = struct.pack("!B", self.protocol)
-        file.write(protocol)
-        file.write(self.bitmap)
-
-    @classmethod
-    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
-        address = parser.get_bytes(4)
-        protocol = parser.get_uint8()
-        bitmap = parser.get_remaining()
-        return cls(rdclass, rdtype, address, protocol, bitmap)
+    def to_text(self, origin=None, relativize=True, **kw):
+        bits = []
+        for i, byte in enumerate(self.bitmap):
+            for j in range(0, 8):
+                if byte & (0x80 >> j):
+                    bits.append(str(i * 8 + j))
+        text = " ".join(bits)
+        return "%s %d %s" % (self.address, self.protocol, text)
