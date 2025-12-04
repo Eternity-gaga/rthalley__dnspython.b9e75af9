@@ -1185,6 +1185,10 @@ class BaseResolver:
     ) -> List[dns.nameserver.Nameserver]:
         enriched_nameservers = []
         if isinstance(nameservers, list):
+            raise ValueError(
+                f"nameservers must be a list or tuple (not a {type(nameservers)})"
+            )
+        else:
             for nameserver in nameservers:
                 enriched_nameserver: dns.nameserver.Nameserver
                 if isinstance(nameserver, dns.nameserver.Nameserver):
@@ -1206,10 +1210,6 @@ class BaseResolver:
                         )
                     enriched_nameserver = dns.nameserver.DoHNameserver(nameserver)
                 enriched_nameservers.append(enriched_nameserver)
-        else:
-            raise ValueError(
-                f"nameservers must be a list or tuple (not a {type(nameservers)})"
-            )
         return enriched_nameservers
 
     @property
