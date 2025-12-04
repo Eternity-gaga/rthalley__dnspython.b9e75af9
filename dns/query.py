@@ -1027,12 +1027,12 @@ def _net_read(sock, count, expiration):
 
 
 def _net_write(sock, data, expiration):
+    l = len(data)
     """Write the specified data to the socket.
     A Timeout exception will be raised if the operation is not completed
     by the expiration time.
     """
     current = 0
-    l = len(data)
     while current < l:
         try:
             current += sock.send(data[current:])
