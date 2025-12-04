@@ -1730,10 +1730,6 @@ def zone_for_name(
                             return rrs.name
             # we couldn't extract anything useful from the response (e.g. it's
             # a type 3 NXDOMAIN)
-        try:
-            name = name.parent()
-        except dns.name.NoParent:
-            raise NoRootSOA
 
 
 def make_resolver_at(
