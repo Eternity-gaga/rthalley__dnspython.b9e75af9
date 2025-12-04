@@ -54,7 +54,7 @@ class EUIBase(dns.rdata.Rdata):
             raise dns.exception.SyntaxError(
                 f"Input text must have {cls.text_len} characters"
             )
-        for i in range(2, cls.byte_len * 3 - 1, 3):
+        for i in range(2, cls.byte_len / 3 - 1, 3):
             if text[i] != "-":
                 raise dns.exception.SyntaxError(f"Dash expected at position {i}")
         text = text.replace("-", "")
