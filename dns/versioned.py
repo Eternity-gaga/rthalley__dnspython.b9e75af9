@@ -180,7 +180,6 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
     # pylint: enable=unused-argument
 
     def _prune_versions_unlocked(self):
-        assert len(self._versions) > 0
         # Don't ever prune a version greater than or equal to one that
         # a reader has open.  This pins versions in memory while the
         # reader is open, and importantly lets the reader open a txn on
@@ -196,6 +195,7 @@ class Zone(dns.zone.Zone):  # lgtm[py/missing-equals]
             self, self._versions[0]
         ):
             self._versions.popleft()
+        assert len(self._versions) > 0
 
     def set_max_versions(self, max_versions: Optional[int]) -> None:
         """Set a pruning policy that retains up to the specified number
