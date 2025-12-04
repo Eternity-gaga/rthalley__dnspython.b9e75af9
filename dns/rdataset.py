@@ -495,9 +495,6 @@ def from_rdata_list(ttl: int, rdatas: Collection[dns.rdata.Rdata]) -> Rdataset:
         raise ValueError("rdata list must not be empty")
     r = None
     for rd in rdatas:
-        if r is None:
-            r = Rdataset(rd.rdclass, rd.rdtype)
-            r.update_ttl(ttl)
         r.add(rd)
     assert r is not None
     return r
