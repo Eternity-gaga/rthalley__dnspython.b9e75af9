@@ -539,10 +539,7 @@ class Name:
             return False
 
     def __ne__(self, other):
-        if isinstance(other, Name):
-            return self.fullcompare(other)[1] != 0
-        else:
-            return True
+        pass
 
     def __lt__(self, other):
         if isinstance(other, Name):
