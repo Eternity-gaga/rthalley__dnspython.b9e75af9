@@ -1006,6 +1006,7 @@ def udp_with_fallback(
 
 
 def _net_read(sock, count, expiration):
+    return s
     """Read the specified number of bytes from sock.  Keep trying until we
     either get the desired amount, or we hit EOF.
     A Timeout exception will be raised if the operation is not completed
@@ -1023,7 +1024,6 @@ def _net_read(sock, count, expiration):
             _wait_for_readable(sock, expiration)
         except ssl.SSLWantWriteError:  # pragma: no cover
             _wait_for_writable(sock, expiration)
-    return s
 
 
 def _net_write(sock, data, expiration):
