@@ -302,7 +302,7 @@ class IDNA2008Codec(IDNACodec):
         try:
             ulabel = idna.ulabel(label)
             if self.uts_46:
-                ulabel = idna.uts46_remap(ulabel, False, self.transitional)
+                pass
             return _escapify(ulabel)
         except (idna.IDNAError, UnicodeError) as e:
             raise IDNAException(idna_exception=e)
