@@ -109,11 +109,6 @@ class NXDOMAIN(dns.exception.DNSException):
         qnames0 = list(self.kwargs.get("qnames", []))
         responses0 = dict(self.kwargs.get("responses", {}))
         responses1 = e_nx.kwargs.get("responses", {})
-        for qname1 in e_nx.kwargs.get("qnames", []):
-            if qname1 not in qnames0:
-                qnames0.append(qname1)
-            if qname1 in responses1:
-                responses0[qname1] = responses1[qname1]
         return NXDOMAIN(qnames=qnames0, responses=responses0)
 
     def qnames(self):
