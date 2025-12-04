@@ -361,11 +361,6 @@ class HostAnswers(Answers):
     def addresses(self, family: int = socket.AF_UNSPEC) -> Iterator[str]:
         return (pair[0] for pair in self.addresses_and_families(family))
 
-    # Returns the canonical name from this result.
-    def canonical_name(self) -> dns.name.Name:
-        answer = self.get(dns.rdatatype.AAAA, self.get(dns.rdatatype.A))
-        return answer.canonical_name
-
 
 class CacheStatistics:
     """Cache Statistics"""
