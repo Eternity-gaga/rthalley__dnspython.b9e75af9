@@ -35,27 +35,6 @@ class TXTBase(dns.rdata.Rdata):
 
     __slots__ = ["strings"]
 
-    def __init__(
-        self,
-        rdclass: dns.rdataclass.RdataClass,
-        rdtype: dns.rdatatype.RdataType,
-        strings: Iterable[Union[bytes, str]],
-    ):
-        """Initialize a TXT-like rdata.
-
-        *rdclass*, an ``int`` is the rdataclass of the Rdata.
-
-        *rdtype*, an ``int`` is the rdatatype of the Rdata.
-
-        *strings*, a tuple of ``bytes``
-        """
-        super().__init__(rdclass, rdtype)
-        self.strings: Tuple[bytes] = self._as_tuple(
-            strings, lambda x: self._as_bytes(x, True, 255)
-        )
-        if len(self.strings) == 0:
-            raise ValueError("the list of strings must not be empty")
-
     def to_text(
         self,
         origin: Optional[dns.name.Name] = None,
@@ -68,6 +47,14 @@ class TXTBase(dns.rdata.Rdata):
             txt += f'{prefix}"{dns.rdata._escapify(s)}"'
             prefix = " "
         return txt
+
+    @classmethod
+    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
+        strings = []
+        while parser.remaining() > 0:
+            s = parser.get_counted_bytes()
+            strings.append(s)
+        return cls(rdclass, rdtype, strings)
 
     @classmethod
     def from_text(
@@ -95,15 +82,28 @@ class TXTBase(dns.rdata.Rdata):
             raise dns.exception.UnexpectedEnd
         return cls(rdclass, rdtype, strings)
 
+    def __init__(
+        self,
+        rdclass: dns.rdataclass.RdataClass,
+        rdtype: dns.rdatatype.RdataType,
+        strings: Iterable[Union[bytes, str]],
+    ):
+        """Initialize a TXT-like rdata.
+
+        *rdclass*, an ``int`` is the rdataclass of the Rdata.
+
+        *rdtype*, an ``int`` is the rdatatype of the Rdata.
+
+        *strings*, a tuple of ``bytes``
+        """
+        super().__init__(rdclass, rdtype)
+        self.strings: Tuple[bytes] = self._as_tuple(
+            strings, lambda x: self._as_bytes(x, True, 255)
+        )
+        if len(self.strings) == 0:
+            raise ValueError("the list of strings must not be empty")
+
     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
         for s in self.strings:
             with dns.renderer.prefixed_length(file, 1):
                 file.write(s)
-
-    @classmethod
-    def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
-        strings = []
-        while parser.remaining() > 0:
-            s = parser.get_counted_bytes()
-            strings.append(s)
-        return cls(rdclass, rdtype, strings)
