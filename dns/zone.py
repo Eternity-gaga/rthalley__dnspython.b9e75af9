@@ -978,10 +978,6 @@ class Version:
     ):
         self.zone = zone
         self.id = id
-        if nodes is not None:
-            self.nodes = nodes
-        else:
-            self.nodes = zone.map_factory()
         self.origin = origin
 
     def _validate_name(self, name: dns.name.Name) -> dns.name.Name:
