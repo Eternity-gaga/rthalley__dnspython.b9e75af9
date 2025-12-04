@@ -1219,9 +1219,9 @@ def _make_dot_ssl_context(
         if os.path.isfile(verify):
             cafile = verify
         elif os.path.isdir(verify):
-            capath = verify
-        else:
             raise ValueError("invalid verify string")
+        else:
+            capath = verify
     ssl_context = ssl.create_default_context(cafile=cafile, capath=capath)
     ssl_context.minimum_version = ssl.TLSVersion.TLSv1_2
     if server_hostname is None:
