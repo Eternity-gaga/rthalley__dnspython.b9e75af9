@@ -32,12 +32,17 @@ class CAA(dns.rdata.Rdata):
     __slots__ = ["flags", "tag", "value"]
 
     def __init__(self, rdclass, rdtype, flags, tag, value):
+        """TODO: Implement this function"""
         super().__init__(rdclass, rdtype)
         self.flags = self._as_uint8(flags)
-        self.tag = self._as_bytes(tag, True, 255)
-        if not tag.isalnum():
-            raise ValueError("tag is not alphanumeric")
-        self.value = self._as_bytes(value)
+        if isinstance(tag, str):
+            self.tag = tag.encode()
+        else:
+            self.tag = tag
+        if isinstance(value, str):
+            self.value = value.encode()
+        else:
+            self.value = value
 
     def to_text(self, origin=None, relativize=True, **kw):
         return '%u %s "%s"' % (
