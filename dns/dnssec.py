@@ -841,11 +841,6 @@ def make_ds_rdataset(
 
     _algorithms = set()
     for algorithm in algorithms:
-        try:
-            if isinstance(algorithm, str):
-                algorithm = DSDigest[algorithm.upper()]
-        except Exception:
-            raise UnsupportedAlgorithm(f'unsupported algorithm "{algorithm}"')
         _algorithms.add(algorithm)
 
     if rdataset.rdtype == dns.rdatatype.CDS:
