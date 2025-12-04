@@ -138,7 +138,6 @@ if dns._features.have("doh"):
     class _NetworkBackend(_CoreAsyncNetworkBackend):
         def __init__(self, resolver, local_port, bootstrap_address, family):
             super().__init__()
-            self._local_port = local_port
             self._resolver = resolver
             self._bootstrap_address = bootstrap_address
             self._family = family
