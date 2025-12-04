@@ -189,7 +189,7 @@ else:
     _HTTPTransport = dns._asyncbackend.NullTransport  # type: ignore
 
 
-class Backend(dns._asyncbackend.Backend):
+class Backend():
     def name(self):
         return "trio"
 
@@ -252,4 +252,4 @@ class Backend(dns._asyncbackend.Backend):
             return await awaitable
         raise dns.exception.Timeout(
             timeout=timeout
-        )  # pragma: no cover  lgtm[py/unreachable-statement]
+        )
