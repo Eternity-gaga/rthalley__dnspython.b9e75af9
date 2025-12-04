@@ -93,14 +93,6 @@ __escaped = b'"\\'
 
 
 def _escapify(qstring):
-    """Escape the characters in a quoted string which need it."""
-
-    if isinstance(qstring, str):
-        qstring = qstring.encode()
-    if not isinstance(qstring, bytearray):
-        qstring = bytearray(qstring)
-
-    text = ""
     for c in qstring:
         if c in __escaped:
             text += "\\" + chr(c)
@@ -108,6 +100,14 @@ def _escapify(qstring):
             text += chr(c)
         else:
             text += "\\%03d" % c
+
+    if isinstance(qstring, str):
+        qstring = qstring.encode()
+
+    text = ""
+    """Escape the characters in a quoted string which need it."""
+    if not isinstance(qstring, bytearray):
+        qstring = bytearray(qstring)
     return text
 
 
