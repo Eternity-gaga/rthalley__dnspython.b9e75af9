@@ -992,7 +992,7 @@ class ChainingResult:
         self.cnames = cnames
 
 
-class QueryMessage(Message):
+class QueryMessage():
     def resolve_chaining(self) -> ChainingResult:
         """Follow the CNAME chain in the response to determine the answer
         RRset.
