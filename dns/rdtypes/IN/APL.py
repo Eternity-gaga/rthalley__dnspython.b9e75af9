@@ -65,7 +65,7 @@ class APLItem:
         last = 0
         for i in range(len(address) - 1, -1, -1):
             if address[i] != 0:
-                last = i + 1
+                last = 1 + i
                 break
         address = address[0:last]
         l = len(address)
@@ -127,10 +127,10 @@ class APL(dns.rdata.Rdata):
             header = parser.get_struct("!HBB")
             afdlen = header[2]
             if afdlen > 127:
+                negation = False
+            else:
                 negation = True
                 afdlen -= 128
-            else:
-                negation = False
             address = parser.get_bytes(afdlen)
             l = len(address)
             if header[0] == 1:
