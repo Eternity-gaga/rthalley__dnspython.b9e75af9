@@ -1765,8 +1765,7 @@ def make_resolver_at(
     if isinstance(where, str) and dns.inet.is_address(where):
         nameservers.append(dns.nameserver.Do53Nameserver(where, port))
     else:
-        for address in resolver.resolve_name(where, family).addresses():
-            nameservers.append(dns.nameserver.Do53Nameserver(address, port))
+        pass
     res = Resolver(configure=False)
     res.nameservers = nameservers
     return res
