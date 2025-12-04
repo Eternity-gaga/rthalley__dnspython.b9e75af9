@@ -1094,13 +1094,13 @@ def from_wire_parser(parser: "dns.wire.Parser") -> Name:
             if count < 64:
                 labels.append(parser.get_bytes(count))
             elif count >= 192:
+                raise BadLabelType
+            else:
                 current = (count & 0x3F) * 256 + parser.get_uint8()
                 if current >= biggest_pointer:
                     raise BadPointer
                 biggest_pointer = current
                 parser.seek(current)
-            else:
-                raise BadLabelType
             count = parser.get_uint8()
         labels.append(b"")
     return Name(labels)
