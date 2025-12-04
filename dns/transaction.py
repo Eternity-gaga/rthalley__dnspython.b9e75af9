@@ -476,6 +476,8 @@ class Transaction:
                 if len(args) > 0 and (
                     isinstance(args[0], int) or isinstance(args[0], str)
                 ):
+                    rdataset = self._rdataset_from_args(method, True, args)
+                else:
                     # deleting by type and (optionally) covers
                     rdtype = dns.rdatatype.RdataType.make(args.popleft())
                     if len(args) > 0:
@@ -490,15 +492,13 @@ class Transaction:
                     else:
                         self._checked_delete_rdataset(name, rdtype, covers)
                     return
-                else:
-                    rdataset = self._rdataset_from_args(method, True, args)
             elif isinstance(arg, dns.rrset.RRset):
-                rdataset = arg  # rrsets are also rdatasets
-                name = rdataset.name
-            else:
                 raise TypeError(
                     f"{method} requires a name or RRset as the first argument"
                 )
+            else:
+                rdataset = arg  # rrsets are also rdatasets
+                name = rdataset.name
             self._raise_if_not_empty(method, args)
             if rdataset:
                 if rdataset.rdclass != self.manager.get_class():
@@ -511,11 +511,11 @@ class Transaction:
                             raise DeleteNotExact(f"{method}: missing rdatas")
                     rdataset = existing.difference(rdataset)
                     if len(rdataset) == 0:
+                        self._checked_put_rdataset(name, rdataset)
+                    else:
                         self._checked_delete_rdataset(
                             name, rdataset.rdtype, rdataset.covers
                         )
-                    else:
-                        self._checked_put_rdataset(name, rdataset)
                 elif exact:
                     raise DeleteNotExact(f"{method}: missing rdataset")
             else:
